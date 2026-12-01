@@ -11,7 +11,7 @@
   "dependencies": [
     "http"
   ],
-  "documentation": "https://github.com/lunarok/muslim_calendar",
+  "documentation": "https://github.com/lunarok/muslim_calendar/blob/main/docs/README.md",
   "integration_type": "service",
   "iot_class": "calculated",
   "issue_tracker": "https://github.com/lunarok/muslim_calendar/issues",
