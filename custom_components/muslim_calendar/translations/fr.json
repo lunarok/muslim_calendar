@@ -3,61 +3,239 @@
     "step": {
       "user": {
         "title": "Muslim Calendar",
-        "description": "Configurez l'integration Muslim Calendar pour votre localisation.",
+        "description": "Les heures de prière sont calculées sur ce Home Assistant, sans service internet. Tous les réglages se modifient ensuite dans les options.",
         "data": {
-          "location": "Localisation",
-          "lat": "Latitude (si personnalisee)",
-          "lon": "Longitude (si personnalisee)",
-          "method": "Methode de calcul",
-          "fajr_angle": "Angle Fajr (custom)",
-          "isha_angle": "Angle Isha (custom)",
-          "adjust_fajr": "Ajustement Fajr (minutes)",
-          "adjust_dhuhr": "Ajustement Dhuhr (minutes)",
-          "adjust_asr": "Ajustement Asr (minutes)",
-          "adjust_maghrib": "Ajustement Maghrib (minutes)",
-          "adjust_isha": "Ajustement Isha (minutes)",
-          "iqamah_fajr": "Iqamah Fajr (minutes)",
-          "iqamah_dhuhr": "Iqamah Dhuhr (minutes)",
-          "iqamah_asr": "Iqamah Asr (minutes)",
-          "iqamah_maghrib": "Iqamah Maghrib (minutes)",
-          "iqamah_isha": "Iqamah Isha (minutes)"
+          "location": "Lieu",
+          "coordinates": "Coordonnées personnalisées",
+          "method": "Méthode de calcul",
+          "asr_madhab": "Asr",
+          "fajr_angle": "Angle du Fajr",
+          "isha_angle": "Angle de l'Isha"
         },
         "data_description": {
-          "location": "Selectionnez zone.home ou un device tracker",
-          "lat": "Necessaire uniquement si localisation personnalisee",
-          "lon": "Necessaire uniquement si localisation personnalisee",
-          "method": "Methode de calcul des heures de priere"
+          "location": "La maison, une personne ou un téléphone : les heures suivent sa position, mise à jour chaque heure. Choisissez « Coordonnées personnalisées » pour utiliser la carte ci-dessous.",
+          "coordinates": "Utilisées seulement avec « Coordonnées personnalisées ».",
+          "method": "Prenez la méthode de votre mosquée ou de l'organisme officiel de votre pays.",
+          "asr_madhab": "Hanafite : l'Asr commence quand l'ombre vaut deux fois la taille des objets, plus tard que dans les autres écoles.",
+          "fajr_angle": "Utilisé seulement avec la méthode « Personnalisée » : profondeur du soleil sous l'horizon, en degrés.",
+          "isha_angle": "Utilisé seulement avec la méthode « Personnalisée » : profondeur du soleil sous l'horizon, en degrés."
+        },
+        "sections": {
+          "adjustments": {
+            "name": "Ajuster les heures",
+            "description": "Minutes à ajouter (ou à retirer, avec un signe moins) à chaque prière, pour suivre l'horaire de votre mosquée.",
+            "data": {
+              "adjust_fajr": "Ajustement Fajr",
+              "adjust_dhuhr": "Ajustement Dhuhr",
+              "adjust_asr": "Ajustement Asr",
+              "adjust_maghrib": "Ajustement Maghrib",
+              "adjust_isha": "Ajustement Isha",
+              "hijri_offset": "Décalage de la date hégirienne (jours)"
+            },
+            "data_description": {
+              "hijri_offset": "La date hégirienne suit le calendrier Umm al-Qura. Décalez-la d'un ou deux jours si votre pays suit l'observation de la lune."
+            }
+          },
+          "iqamah": {
+            "name": "Iqama",
+            "description": "Minutes entre l'adhan et l'iqama.",
+            "data": {
+              "iqamah_fajr": "Iqama Fajr",
+              "iqamah_dhuhr": "Iqama Dhuhr",
+              "iqamah_asr": "Iqama Asr",
+              "iqamah_maghrib": "Iqama Maghrib",
+              "iqamah_isha": "Iqama Isha"
+            }
+          },
+          "makruh": {
+            "name": "Moments makruh",
+            "description": "Durée des trois moments où la prière surérogatoire est déconseillée.",
+            "data": {
+              "tulu_offset": "Après le lever du soleil (tulu)",
+              "istiwa_offset": "Avant midi (istiwa)",
+              "ghurub_offset": "Avant le coucher du soleil (ghurub)"
+            }
+          }
         }
       }
     },
     "error": {
-      "location_required": "Les coordonnes sont requises pour une localisation personnalisee.",
-      "invalid_location": "Latitude ou longitude invalide."
+      "invalid_location": "Latitude ou longitude invalide.",
+      "location_not_available": "Ce lieu n'a pas de coordonnées pour l'instant. Choisissez-en un autre ou des coordonnées personnalisées."
     }
   },
   "options": {
     "step": {
       "init": {
-        "title": "Muslim Calendar - Options",
-        "description": "Modifiez les parametres.",
+        "title": "Options de Muslim Calendar",
+        "description": "L'intégration se recharge pour appliquer les changements.",
         "data": {
-          "location": "Localisation",
-          "lat": "Latitude",
-          "lon": "Longitude",
-          "method": "Methode de calcul",
-          "fajr_angle": "Angle Fajr (custom)",
-          "isha_angle": "Angle Isha (custom)",
-          "adjust_fajr": "Ajustement Fajr",
-          "adjust_dhuhr": "Ajustement Dhuhr",
-          "adjust_asr": "Ajustement Asr",
-          "adjust_maghrib": "Ajustement Maghrib",
-          "adjust_isha": "Ajustement Isha",
-          "iqamah_fajr": "Iqamah Fajr",
-          "iqamah_dhuhr": "Iqamah Dhuhr",
-          "iqamah_asr": "Iqamah Asr",
-          "iqamah_maghrib": "Iqamah Maghrib",
-          "iqamah_isha": "Iqamah Isha"
+          "location": "Lieu",
+          "coordinates": "Coordonnées personnalisées",
+          "method": "Méthode de calcul",
+          "asr_madhab": "Asr",
+          "fajr_angle": "Angle du Fajr",
+          "isha_angle": "Angle de l'Isha"
+        },
+        "data_description": {
+          "location": "La maison, une personne ou un téléphone : les heures suivent sa position, mise à jour chaque heure. Choisissez « Coordonnées personnalisées » pour utiliser la carte ci-dessous.",
+          "coordinates": "Utilisées seulement avec « Coordonnées personnalisées ».",
+          "method": "Prenez la méthode de votre mosquée ou de l'organisme officiel de votre pays.",
+          "asr_madhab": "Hanafite : l'Asr commence quand l'ombre vaut deux fois la taille des objets, plus tard que dans les autres écoles.",
+          "fajr_angle": "Utilisé seulement avec la méthode « Personnalisée » : profondeur du soleil sous l'horizon, en degrés.",
+          "isha_angle": "Utilisé seulement avec la méthode « Personnalisée » : profondeur du soleil sous l'horizon, en degrés."
+        },
+        "sections": {
+          "adjustments": {
+            "name": "Ajuster les heures",
+            "description": "Minutes à ajouter (ou à retirer, avec un signe moins) à chaque prière, pour suivre l'horaire de votre mosquée.",
+            "data": {
+              "adjust_fajr": "Ajustement Fajr",
+              "adjust_dhuhr": "Ajustement Dhuhr",
+              "adjust_asr": "Ajustement Asr",
+              "adjust_maghrib": "Ajustement Maghrib",
+              "adjust_isha": "Ajustement Isha",
+              "hijri_offset": "Décalage de la date hégirienne (jours)"
+            },
+            "data_description": {
+              "hijri_offset": "La date hégirienne suit le calendrier Umm al-Qura. Décalez-la d'un ou deux jours si votre pays suit l'observation de la lune."
+            }
+          },
+          "iqamah": {
+            "name": "Iqama",
+            "description": "Minutes entre l'adhan et l'iqama.",
+            "data": {
+              "iqamah_fajr": "Iqama Fajr",
+              "iqamah_dhuhr": "Iqama Dhuhr",
+              "iqamah_asr": "Iqama Asr",
+              "iqamah_maghrib": "Iqama Maghrib",
+              "iqamah_isha": "Iqama Isha"
+            }
+          },
+          "makruh": {
+            "name": "Moments makruh",
+            "description": "Durée des trois moments où la prière surérogatoire est déconseillée.",
+            "data": {
+              "tulu_offset": "Après le lever du soleil (tulu)",
+              "istiwa_offset": "Avant midi (istiwa)",
+              "ghurub_offset": "Avant le coucher du soleil (ghurub)"
+            }
+          }
         }
+      }
+    },
+    "error": {
+      "invalid_location": "Latitude ou longitude invalide.",
+      "location_not_available": "Ce lieu n'a pas de coordonnées pour l'instant. Choisissez-en un autre ou des coordonnées personnalisées."
+    }
+  },
+  "selector": {
+    "location": {
+      "options": {
+        "custom": "Coordonnées personnalisées"
+      }
+    },
+    "method": {
+      "options": {
+        "isna": "Amérique du Nord (ISNA)",
+        "mwl": "Ligue islamique mondiale",
+        "makkah": "Umm al-Qura, La Mecque",
+        "egypt": "Autorité générale égyptienne",
+        "karachi": "Université des sciences islamiques, Karachi",
+        "koc": "Koweït (KOC)",
+        "kuwait": "Koweït",
+        "qatar": "Qatar",
+        "singapore": "Singapour (MUIS)",
+        "france": "France (UOIF, 12°)",
+        "turkey": "Turquie (Diyanet)",
+        "jafari": "Chiite duodécimain (Jafari)",
+        "london": "Londres (LUMB)",
+        "dubai": "Dubaï",
+        "custom": "Personnalisée (angles du Fajr et de l'Isha)"
+      }
+    },
+    "asr_madhab": {
+      "options": {
+        "shafi": "Chaféite, malékite, hanbalite",
+        "hanafi": "Hanafite"
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "fajr": {
+        "name": "Fajr"
+      },
+      "shuruq": {
+        "name": "Chourouq"
+      },
+      "dhuhr": {
+        "name": "Dhuhr"
+      },
+      "asr": {
+        "name": "Asr"
+      },
+      "maghrib": {
+        "name": "Maghrib"
+      },
+      "isha": {
+        "name": "Isha"
+      },
+      "iqamah_fajr": {
+        "name": "Iqama Fajr"
+      },
+      "iqamah_dhuhr": {
+        "name": "Iqama Dhuhr"
+      },
+      "iqamah_asr": {
+        "name": "Iqama Asr"
+      },
+      "iqamah_maghrib": {
+        "name": "Iqama Maghrib"
+      },
+      "iqamah_isha": {
+        "name": "Iqama Isha"
+      },
+      "imsak": {
+        "name": "Imsak"
+      },
+      "tahajjud": {
+        "name": "Tahajjud"
+      },
+      "next_prayer": {
+        "name": "Prochaine prière"
+      },
+      "next_prayer_time": {
+        "name": "Heure de la prochaine prière"
+      },
+      "tomorrow_imsak": {
+        "name": "Imsak de demain"
+      },
+      "tomorrow_prayers": {
+        "name": "Prières de demain"
+      },
+      "hijri_date": {
+        "name": "Date hégirienne"
+      },
+      "tomorrow_hijri_date": {
+        "name": "Date hégirienne de demain"
+      },
+      "next_months": {
+        "name": "Prochains mois"
+      },
+      "events": {
+        "name": "Événements"
+      },
+      "makruh_ibadah": {
+        "name": "Moment makruh"
+      },
+      "qibla_direction": {
+        "name": "Direction de la qibla"
+      }
+    },
+    "calendar": {
+      "islamic_events": {
+        "name": "Événements islamiques"
       }
     }
   }

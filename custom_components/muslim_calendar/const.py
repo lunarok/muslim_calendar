@@ -1,31 +1,78 @@
-"""
-Muslim Calendar - Constantes partagees.
-"""
+"""Constants of the Muslim Calendar integration."""
+
+from __future__ import annotations
 
 DOMAIN = "muslim_calendar"
 DEVICE_NAME = "Muslim Calendar"
 DEVICE_MANUFACTURER = "Muslim Calendar"
 DEVICE_MODEL = "Islamic Prayer Times"
 
-DEFAULT_LOCATION = {"name": "Home (zone.home)", "lat": 47.4, "lon": -0.64}
+# Configuration keys. They are the keys stored since version 1 of the entry:
+# existing entries keep working without migration of their data.
+CONF_LOCATION = "location"
+CONF_LAT = "lat"
+CONF_LON = "lon"
+CONF_METHOD = "method"
+CONF_FAJR_ANGLE = "fajr_angle"
+CONF_ISHA_ANGLE = "isha_angle"
+CONF_ASR_MADHAB = "asr_madhab"
+CONF_HIJRI_OFFSET = "hijri_offset"
+CONF_TULU_OFFSET = "tulu_offset"
+CONF_ISTIWA_OFFSET = "istiwa_offset"
+CONF_GHURUB_OFFSET = "ghurub_offset"
 
-CALC_METHODS = {
-    "isna": "North America (ISNA)",
-    "mwl": "Muslim World League",
-    "makkah": "Umm Al-Qura, Makkah",
-    "egypt": "Egyptian General Authority",
-    "karachi": "University of Karachi",
-    "koc": "Kuwaiti Ministry (KOC)",
-    "kuwait": "Kuwait",
-    "qatar": "Qatar Calendar House",
-    "singapore": "Islamic Religious Council of Singapore",
-    "france": "UOIF (France)",
-    "turkey": "Turkey (Presidency of Religious Affairs)",
-    "jafari": "Shia Ithna Asheri (Jafari)",
-    "london": "London Unified Mosque Board",
-    "dubai": "Dubai International Awqaf",
-    "custom": "Custom (fajr_angle, isha_angle)",
-}
+LOCATION_CUSTOM = "custom"
+DEFAULT_LAT = 47.4
+DEFAULT_LON = -0.64
+
+PRAYERS = ("fajr", "dhuhr", "asr", "maghrib", "isha")
+# Times shown by the card and the prayer sensors, in the order of the day.
+DAY_TIMES = ("fajr", "shuruq", "dhuhr", "asr", "maghrib", "isha")
+
+DEFAULT_ADJUST = 0
+DEFAULT_IQAMAH = {"fajr": 10, "dhuhr": 10, "asr": 10, "maghrib": 5, "isha": 5}
+DEFAULT_TULU = 20
+DEFAULT_ISTIWA = 10
+DEFAULT_GHURUB = 15
+DEFAULT_ANGLE = 18.0
+DEFAULT_METHOD = "makkah"
+IMSAK_MINUTES = 10
+
+
+def adjust_key(prayer: str) -> str:
+    """Return the config key of the adjustment of a prayer, in minutes."""
+    return f"adjust_{prayer}"
+
+
+def iqamah_key(prayer: str) -> str:
+    """Return the config key of the iqamah delay of a prayer, in minutes."""
+    return f"iqamah_{prayer}"
+
+
+# Calculation methods. Labels are translated in translations/*.json
+# under selector.method.
+METHOD_CUSTOM = "custom"
+CALC_METHODS = (
+    "isna",
+    "mwl",
+    "makkah",
+    "egypt",
+    "karachi",
+    "koc",
+    "kuwait",
+    "qatar",
+    "singapore",
+    "france",
+    "turkey",
+    "jafari",
+    "london",
+    "dubai",
+    METHOD_CUSTOM,
+)
+
+MADHAB_SHAFI = "shafi"
+MADHAB_HANAFI = "hanafi"
+ASR_MADHABS = (MADHAB_SHAFI, MADHAB_HANAFI)
 
 HIJRI_MONTHS_EN = {
     1: "Muharram", 2: "Safar", 3: "Rabi al-Awwal", 4: "Rabi al-Akhir",
@@ -39,6 +86,9 @@ HIJRI_MONTH_KEYS = {
     9: "ramadan", 10: "shawwal", 11: "dhu_al_qadah", 12: "dhu_al_hijjah",
 }
 
+# Events on one Hijri day. The English names are the states of the events
+# sensor and the keys of its attributes: they stay in English so that
+# automations keep working; the card translates them.
 ISLAMIC_EVENTS = {
     (1, 1): {"name": "Islamic New Year", "arabic": "رأس السنة الهجرية"},
     (1, 10): {"name": "Ashura", "arabic": "عاشوراء"},
@@ -46,10 +96,14 @@ ISLAMIC_EVENTS = {
     (7, 27): {"name": "Al-Isra wal-Miraj", "arabic": "الإسراء والمعراج"},
     (8, 15): {"name": "Laylat al-Barahah", "arabic": "ليلة البَرَاءة"},
     (9, 1): {"name": "First Day of Ramadan", "arabic": "أول رمضان"},
-    (9, 21): {"name": "Last 10 Nights of Ramadan", "arabic": "العشر الأواخر من رمضان"},
     (9, 27): {"name": "Laylat al-Qadr", "arabic": "ليلة القدر"},
     (10, 1): {"name": "Eid al-Fitr", "arabic": "عيد الفطر"},
-    
     (12, 9): {"name": "Day of Arafat", "arabic": "يوم عرفة"},
     (12, 10): {"name": "Eid al-Adha", "arabic": "عيد الأضحى"},
 }
+
+# Events over a range of Hijri days: (month, first day, last day).
+ISLAMIC_PERIODS = (
+    (9, 21, 30, {"name": "Last 10 Nights of Ramadan", "arabic": "العشر الأواخر من رمضان"}),
+    (12, 1, 10, {"name": "10 Most Blessed Days", "arabic": "العشر ذي الحجة"}),
+)

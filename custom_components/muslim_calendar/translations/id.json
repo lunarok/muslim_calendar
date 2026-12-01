@@ -3,61 +3,239 @@
     "step": {
       "user": {
         "title": "Muslim Calendar",
-        "description": "Konfigurasikan integrasi Muslim Calendar untuk lokasi Anda.",
+        "description": "Jadwal salat dihitung di Home Assistant ini, tanpa layanan internet. Semua pengaturan dapat diubah nanti di opsi.",
         "data": {
           "location": "Lokasi",
-          "lat": "Lintang (jika kustom)",
-          "lon": "Bujur (jika kustom)",
+          "coordinates": "Koordinat khusus",
           "method": "Metode perhitungan",
-          "fajr_angle": "Sudut Fajr (kustom)",
-          "isha_angle": "Sudut Isha (kustom)",
-          "adjust_fajr": "Penyesuaian Fajr (menit)",
-          "adjust_dhuhr": "Penyesuaian Dhuhr (menit)",
-          "adjust_asr": "Penyesuaian Asr (menit)",
-          "adjust_maghrib": "Penyesuaian Maghrib (menit)",
-          "adjust_isha": "Penyesuaian Isha (menit)",
-          "iqamah_fajr": "Iqamah Fajr (menit)",
-          "iqamah_dhuhr": "Iqamah Dhuhr (menit)",
-          "iqamah_asr": "Iqamah Asr (menit)",
-          "iqamah_maghrib": "Iqamah Maghrib (menit)",
-          "iqamah_isha": "Iqamah Isha (menit)"
+          "asr_madhab": "Asar",
+          "fajr_angle": "Sudut Subuh",
+          "isha_angle": "Sudut Isya"
         },
         "data_description": {
-          "location": "Pilih zone.home atau pelacak perangkat",
-          "lat": "Hanya diperlukan untuk lokasi kustom",
-          "lon": "Hanya diperlukan untuk lokasi kustom",
-          "method": "Metode perhitungan waktu sholat"
+          "location": "Rumah, seseorang, atau ponsel: jadwal mengikuti posisinya, diperbarui setiap jam. Pilih “Koordinat khusus” untuk memakai peta di bawah.",
+          "coordinates": "Hanya dipakai dengan “Koordinat khusus”.",
+          "method": "Gunakan metode masjid Anda atau lembaga resmi negara Anda (Indonesia: Kemenag, sudut Subuh 20° dan Isya 18°, dengan metode Khusus).",
+          "asr_madhab": "Hanafi: Asar dimulai saat bayangan dua kali panjang benda, lebih lambat daripada mazhab lain.",
+          "fajr_angle": "Hanya dipakai dengan metode “Khusus”: kedalaman matahari di bawah ufuk, dalam derajat.",
+          "isha_angle": "Hanya dipakai dengan metode “Khusus”: kedalaman matahari di bawah ufuk, dalam derajat."
+        },
+        "sections": {
+          "adjustments": {
+            "name": "Sesuaikan waktu",
+            "description": "Menit yang ditambahkan (atau dikurangi, dengan tanda minus) pada setiap salat, agar sesuai jadwal masjid Anda.",
+            "data": {
+              "adjust_fajr": "Penyesuaian Subuh",
+              "adjust_dhuhr": "Penyesuaian Zuhur",
+              "adjust_asr": "Penyesuaian Asar",
+              "adjust_maghrib": "Penyesuaian Magrib",
+              "adjust_isha": "Penyesuaian Isya",
+              "hijri_offset": "Selisih tanggal Hijriah (hari)"
+            },
+            "data_description": {
+              "hijri_offset": "Tanggal Hijriah dihitung dengan kalender Umm al-Qura. Geser satu atau dua hari jika negara Anda mengikuti rukyat."
+            }
+          },
+          "iqamah": {
+            "name": "Ikamah",
+            "description": "Menit antara azan dan ikamah.",
+            "data": {
+              "iqamah_fajr": "Ikamah Subuh",
+              "iqamah_dhuhr": "Ikamah Zuhur",
+              "iqamah_asr": "Ikamah Asar",
+              "iqamah_maghrib": "Ikamah Magrib",
+              "iqamah_isha": "Ikamah Isya"
+            }
+          },
+          "makruh": {
+            "name": "Waktu makruh",
+            "description": "Lama tiga waktu yang dimakruhkan untuk salat sunah.",
+            "data": {
+              "tulu_offset": "Setelah matahari terbit (tulu)",
+              "istiwa_offset": "Sebelum zuhur (istiwa)",
+              "ghurub_offset": "Sebelum matahari terbenam (ghurub)"
+            }
+          }
         }
       }
     },
     "error": {
-      "location_required": "Koordinat diperlukan untuk lokasi kustom.",
-      "invalid_location": "Lintang atau bujur tidak valid."
+      "invalid_location": "Lintang atau bujur tidak valid.",
+      "location_not_available": "Lokasi ini belum punya koordinat. Pilih lokasi lain atau koordinat khusus."
     }
   },
   "options": {
     "step": {
       "init": {
-        "title": "Muslim Calendar - Opsi",
-        "description": "Ubah parameter.",
+        "title": "Opsi Muslim Calendar",
+        "description": "Integrasi dimuat ulang untuk menerapkan perubahan.",
         "data": {
           "location": "Lokasi",
-          "lat": "Lintang",
-          "lon": "Bujur",
+          "coordinates": "Koordinat khusus",
           "method": "Metode perhitungan",
-          "fajr_angle": "Sudut Fajr (kustom)",
-          "isha_angle": "Sudut Isha (kustom)",
-          "adjust_fajr": "Penyesuaian Fajr",
-          "adjust_dhuhr": "Penyesuaian Dhuhr",
-          "adjust_asr": "Penyesuaian Asr",
-          "adjust_maghrib": "Penyesuaian Maghrib",
-          "adjust_isha": "Penyesuaian Isha",
-          "iqamah_fajr": "Iqamah Fajr",
-          "iqamah_dhuhr": "Iqamah Dhuhr",
-          "iqamah_asr": "Iqamah Asr",
-          "iqamah_maghrib": "Iqamah Maghrib",
-          "iqamah_isha": "Iqamah Isha"
+          "asr_madhab": "Asar",
+          "fajr_angle": "Sudut Subuh",
+          "isha_angle": "Sudut Isya"
+        },
+        "data_description": {
+          "location": "Rumah, seseorang, atau ponsel: jadwal mengikuti posisinya, diperbarui setiap jam. Pilih “Koordinat khusus” untuk memakai peta di bawah.",
+          "coordinates": "Hanya dipakai dengan “Koordinat khusus”.",
+          "method": "Gunakan metode masjid Anda atau lembaga resmi negara Anda (Indonesia: Kemenag, sudut Subuh 20° dan Isya 18°, dengan metode Khusus).",
+          "asr_madhab": "Hanafi: Asar dimulai saat bayangan dua kali panjang benda, lebih lambat daripada mazhab lain.",
+          "fajr_angle": "Hanya dipakai dengan metode “Khusus”: kedalaman matahari di bawah ufuk, dalam derajat.",
+          "isha_angle": "Hanya dipakai dengan metode “Khusus”: kedalaman matahari di bawah ufuk, dalam derajat."
+        },
+        "sections": {
+          "adjustments": {
+            "name": "Sesuaikan waktu",
+            "description": "Menit yang ditambahkan (atau dikurangi, dengan tanda minus) pada setiap salat, agar sesuai jadwal masjid Anda.",
+            "data": {
+              "adjust_fajr": "Penyesuaian Subuh",
+              "adjust_dhuhr": "Penyesuaian Zuhur",
+              "adjust_asr": "Penyesuaian Asar",
+              "adjust_maghrib": "Penyesuaian Magrib",
+              "adjust_isha": "Penyesuaian Isya",
+              "hijri_offset": "Selisih tanggal Hijriah (hari)"
+            },
+            "data_description": {
+              "hijri_offset": "Tanggal Hijriah dihitung dengan kalender Umm al-Qura. Geser satu atau dua hari jika negara Anda mengikuti rukyat."
+            }
+          },
+          "iqamah": {
+            "name": "Ikamah",
+            "description": "Menit antara azan dan ikamah.",
+            "data": {
+              "iqamah_fajr": "Ikamah Subuh",
+              "iqamah_dhuhr": "Ikamah Zuhur",
+              "iqamah_asr": "Ikamah Asar",
+              "iqamah_maghrib": "Ikamah Magrib",
+              "iqamah_isha": "Ikamah Isya"
+            }
+          },
+          "makruh": {
+            "name": "Waktu makruh",
+            "description": "Lama tiga waktu yang dimakruhkan untuk salat sunah.",
+            "data": {
+              "tulu_offset": "Setelah matahari terbit (tulu)",
+              "istiwa_offset": "Sebelum zuhur (istiwa)",
+              "ghurub_offset": "Sebelum matahari terbenam (ghurub)"
+            }
+          }
         }
+      }
+    },
+    "error": {
+      "invalid_location": "Lintang atau bujur tidak valid.",
+      "location_not_available": "Lokasi ini belum punya koordinat. Pilih lokasi lain atau koordinat khusus."
+    }
+  },
+  "selector": {
+    "location": {
+      "options": {
+        "custom": "Koordinat khusus"
+      }
+    },
+    "method": {
+      "options": {
+        "isna": "Amerika Utara (ISNA)",
+        "mwl": "Liga Dunia Islam (MWL)",
+        "makkah": "Umm al-Qura, Makkah",
+        "egypt": "Otoritas Umum Survei Mesir",
+        "karachi": "Universitas Ilmu Islam, Karachi",
+        "koc": "Kuwait (KOC)",
+        "kuwait": "Kuwait",
+        "qatar": "Qatar",
+        "singapore": "Singapura (MUIS)",
+        "france": "Prancis (UOIF, 12°)",
+        "turkey": "Turki (Diyanet)",
+        "jafari": "Syiah Itsna Asyariyah (Ja'fari)",
+        "london": "London (LUMB)",
+        "dubai": "Dubai",
+        "custom": "Khusus (sudut Subuh dan Isya)"
+      }
+    },
+    "asr_madhab": {
+      "options": {
+        "shafi": "Syafi'i, Maliki, Hanbali",
+        "hanafi": "Hanafi"
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "fajr": {
+        "name": "Subuh"
+      },
+      "shuruq": {
+        "name": "Terbit"
+      },
+      "dhuhr": {
+        "name": "Zuhur"
+      },
+      "asr": {
+        "name": "Asar"
+      },
+      "maghrib": {
+        "name": "Magrib"
+      },
+      "isha": {
+        "name": "Isya"
+      },
+      "iqamah_fajr": {
+        "name": "Ikamah Subuh"
+      },
+      "iqamah_dhuhr": {
+        "name": "Ikamah Zuhur"
+      },
+      "iqamah_asr": {
+        "name": "Ikamah Asar"
+      },
+      "iqamah_maghrib": {
+        "name": "Ikamah Magrib"
+      },
+      "iqamah_isha": {
+        "name": "Ikamah Isya"
+      },
+      "imsak": {
+        "name": "Imsak"
+      },
+      "tahajjud": {
+        "name": "Tahajud"
+      },
+      "next_prayer": {
+        "name": "Salat berikutnya"
+      },
+      "next_prayer_time": {
+        "name": "Waktu salat berikutnya"
+      },
+      "tomorrow_imsak": {
+        "name": "Imsak besok"
+      },
+      "tomorrow_prayers": {
+        "name": "Salat besok"
+      },
+      "hijri_date": {
+        "name": "Tanggal Hijriah"
+      },
+      "tomorrow_hijri_date": {
+        "name": "Tanggal Hijriah besok"
+      },
+      "next_months": {
+        "name": "Bulan berikutnya"
+      },
+      "events": {
+        "name": "Peristiwa"
+      },
+      "makruh_ibadah": {
+        "name": "Waktu makruh"
+      },
+      "qibla_direction": {
+        "name": "Arah kiblat"
+      }
+    },
+    "calendar": {
+      "islamic_events": {
+        "name": "Hari besar Islam"
       }
     }
   }

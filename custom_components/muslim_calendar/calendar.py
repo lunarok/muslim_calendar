@@ -1,112 +1,74 @@
-"""
-Calendar platform for Muslim Calendar.
-Creates a native Home Assistant Calendar entity with Islamic events.
-"""
+"""Calendar of Muslim Calendar: Islamic events and the start of each Hijri month."""
 
-import logging
+from __future__ import annotations
+
 from datetime import date, datetime, timedelta
+from typing import Any
 
 from homeassistant.components.calendar import CalendarEntity, CalendarEvent
 from homeassistant.core import HomeAssistant
-from homeassistant.helpers.entity_platform import AddEntitiesCallback
-from homeassistant.util import dt as dt_util
-from homeassistant.config_entries import ConfigEntry
+from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 
-from .const import DOMAIN
-from . import MuslimCalendarDataUpdateCoordinator
-
-_LOGGER = logging.getLogger(__name__)
+from .coordinator import MuslimCalendarConfigEntry
+from .entity import MuslimCalendarEntity
 
 
 async def async_setup_entry(
     hass: HomeAssistant,
-    entry: ConfigEntry,
-    async_add_entities: AddEntitiesCallback,
+    entry: MuslimCalendarConfigEntry,
+    async_add_entities: AddConfigEntryEntitiesCallback,
 ) -> None:
-    """Set up the Muslim Calendar calendar platform."""
-    coordinator: MuslimCalendarDataUpdateCoordinator = hass.data[DOMAIN][entry.entry_id]
-    async_add_entities([MuslimCalendarCalendarEntity(coordinator)], True)
+    """Set up the calendar."""
+    async_add_entities([MuslimCalendarCalendar(entry.runtime_data, "islamic_events", "calendar")])
 
 
-class MuslimCalendarCalendarEntity(CalendarEntity):
-    """Native Home Assistant Calendar entity for Islamic events."""
+def _all_day(day: date, summary: str, description: str, uid: str) -> CalendarEvent:
+    # The end of an all-day event is exclusive: the next day.
+    return CalendarEvent(
+        start=day,
+        end=day + timedelta(days=1),
+        summary=summary,
+        description=description,
+        uid=uid,
+    )
 
-    _attr_has_entity_name = True
-    _attr_name = "Islamic Events"
-    _attr_unique_id = f"{DOMAIN}_calendar"
-    _attr_icon = "mdi:calendar"
 
-    def __init__(self, coordinator: MuslimCalendarDataUpdateCoordinator):
-        self.coordinator = coordinator
+class MuslimCalendarCalendar(MuslimCalendarEntity, CalendarEntity):
+    """Islamic events and Hijri month starts, as all-day events."""
 
-    @property
-    def device_info(self):
-        return self.coordinator._get_device_info()
+    _attr_icon = "mdi:calendar-star"
+
+    def _events(self) -> list[CalendarEvent]:
+        data: dict[str, Any] = self.coordinator.data
+        events = [
+            _all_day(
+                date.fromisoformat(ev["gregorian"]),
+                ev["name"],
+                ev["arabic"],
+                f"event_{ev['hijri']}_{ev['name']}",
+            )
+            for ev in data["all_events"]
+        ]
+        events.extend(
+            _all_day(
+                date.fromisoformat(ms["gregorian"]),
+                f"Start of {ms['month_name']}",
+                "",
+                f"month_{ms['hijri']}",
+            )
+            for ms in data["month_starts"]
+        )
+        return sorted(events, key=lambda ev: ev.start)
 
     @property
     def event(self) -> CalendarEvent | None:
-        """Return the next upcoming event."""
-        data = self.coordinator.data
-        if not data:
-            return None
-        next_ev = data.get("next_event")
-        if not next_ev:
-            return None
-        try:
-            event_date = datetime.strptime(next_ev.get("gregorian", ""), "%Y-%m-%d").date()
-            return CalendarEvent(
-                summary=next_ev.get("name", ""),
-                start=event_date,
-                end=event_date,
-                description=next_ev.get("arabic", ""),
-                uid=next_ev.get("hijri", ""),
-            )
-        except (ValueError, TypeError):
-            return None
+        """The current or next event."""
+        today = self.coordinator.data["today"]
+        return next((ev for ev in self._events() if ev.end > today), None)
 
     async def async_get_events(
         self, hass: HomeAssistant, start_date: datetime, end_date: datetime
     ) -> list[CalendarEvent]:
-        """Get all events in a specific time frame."""
-        data = self.coordinator.data
-        if not data:
-            return []
-        all_events = data.get("all_events", [])
-        month_starts = data.get("month_starts", [])
-        events = []
-
-        # Add Islamic events
-        for ev in all_events:
-            try:
-                event_date = datetime.strptime(ev.get("gregorian", ""), "%Y-%m-%d").date()
-                if start_date.date() <= event_date <= end_date.date():
-                    events.append(CalendarEvent(
-                        summary=ev.get("name", ""),
-                        start=event_date,
-                        end=event_date,
-                        description=ev.get("arabic", ""),
-                        uid=f"event_{ev.get('hijri', '')}",
-                    ))
-            except (ValueError, TypeError):
-                pass
-
-        # Add month starts
-        for ms in month_starts:
-            try:
-                ms_date = datetime.strptime(ms.get("gregorian", ""), "%Y-%m-%d").date()
-                if start_date.date() <= ms_date <= end_date.date():
-                    events.append(CalendarEvent(
-                        summary=f"Start of {ms.get('month_name', '')}",
-                        start=ms_date,
-                        end=ms_date,
-                        description="",
-                        uid=f"month_{ms.get('hijri', '')}",
-                    ))
-            except (ValueError, TypeError):
-                pass
-
-        return events
-
-    async def async_update(self) -> None:
-        """Update entity state."""
-        await self.coordinator.async_request_refresh()
+        """Events between two dates."""
+        start, end = start_date.date(), end_date.date()
+        return [ev for ev in self._events() if ev.start <= end and ev.end > start]

@@ -1,10 +1,23 @@
 {
-  "name": "Muslim Calendar",
-  "version": "2.0.10",
-  "description": "Islamic prayer times and Hijri calendar for Home Assistant. 100% local calculation, 15 methods, native calendar.",
-  "icon": "mdi:mosque-outline",
-  "requirements": ["hijridate>=2.3.0", "adhanpy>=1.0.0"],
   "domain": "muslim_calendar",
+  "name": "Muslim Calendar",
+  "after_dependencies": [
+    "frontend"
+  ],
+  "codeowners": [
+    "@lunarok"
+  ],
   "config_flow": true,
-  "iot_class": "local_polling"
+  "dependencies": [
+    "http"
+  ],
+  "documentation": "https://github.com/lunarok/muslim_calendar",
+  "integration_type": "service",
+  "iot_class": "calculated",
+  "issue_tracker": "https://github.com/lunarok/muslim_calendar/issues",
+  "requirements": [
+    "adhanpy>=1.0.5,<2",
+    "hijridate>=2.3.0"
+  ],
+  "version": "2.1.0"
 }
