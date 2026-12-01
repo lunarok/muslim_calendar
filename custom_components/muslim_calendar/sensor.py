@@ -15,6 +15,7 @@ from homeassistant.components.sensor import (
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 
+from . import names
 from .const import DAY_TIMES, HIJRI_MONTH_KEYS, PRAYERS
 from .coordinator import MuslimCalendarConfigEntry, MuslimCalendarCoordinator
 from .entity import MuslimCalendarEntity
@@ -27,6 +28,11 @@ def _hhmm(value: datetime | None) -> str:
     return value.strftime("%H:%M") if value else "--:--"
 
 
+def _hijri_date(data: Data, key: str) -> str:
+    info = data[key]
+    return names.hijri_date(info["day"], info["month"], info["year"], data["names_language"])
+
+
 def _hijri_attrs(info: dict[str, Any]) -> dict[str, Any]:
     return {
         "hijri_day": info["day"],
@@ -35,6 +41,8 @@ def _hijri_attrs(info: dict[str, Any]) -> dict[str, Any]:
         "hijri_month_key": info["month_key"],
         "hijri_year": info["year"],
         "hijri_date_full": info["date_full"],
+        "hijri_month_arabic": names.month_name(info["month"], "ar"),
+        "hijri_date_arabic": names.hijri_date(info["day"], info["month"], info["year"], "ar"),
     }
 
 
@@ -174,7 +182,7 @@ SENSORS: tuple[MuslimCalendarSensorDescription, ...] = (
         translation_key="hijri_date",
         unique_id="hijri_date",
         icon="mdi:calendar",
-        value_fn=lambda data: data["hijri_info"]["date_full"],
+        value_fn=lambda data: _hijri_date(data, "hijri_info"),
         attrs_fn=lambda data: _hijri_attrs(data["hijri_info"]),
     ),
     MuslimCalendarSensorDescription(
@@ -182,15 +190,33 @@ SENSORS: tuple[MuslimCalendarSensorDescription, ...] = (
         translation_key="tomorrow_hijri_date",
         unique_id="tomorrow_hijri_date",
         icon="mdi:calendar",
-        value_fn=lambda data: data["tomorrow_hijri_info"]["date_full"],
+        value_fn=lambda data: _hijri_date(data, "tomorrow_hijri_info"),
         attrs_fn=lambda data: _hijri_attrs(data["tomorrow_hijri_info"]),
+    ),
+    MuslimCalendarSensorDescription(
+        key="hijri_month",
+        translation_key="hijri_month",
+        unique_id="hijri_month",
+        icon="mdi:moon-waxing-crescent",
+        device_class=SensorDeviceClass.ENUM,
+        options=list(HIJRI_MONTH_KEYS.values()),
+        value_fn=lambda data: data["hijri_info"]["month_key"],
+        attrs_fn=lambda data: {
+            "hijri_month": data["hijri_info"]["month"],
+            "hijri_day": data["hijri_info"]["day"],
+            "hijri_year": data["hijri_info"]["year"],
+        },
     ),
     MuslimCalendarSensorDescription(
         key="next_months",
         translation_key="next_months",
         unique_id="next_months",
         icon="mdi:calendar-month",
-        value_fn=lambda data: (data["next_month"] or {}).get("month_name"),
+        value_fn=lambda data: (
+            names.month_name(data["next_month"]["month"], data["names_language"])
+            if data["next_month"]
+            else None
+        ),
         attrs_fn=_next_months_attrs,
     ),
     MuslimCalendarSensorDescription(
@@ -198,7 +224,11 @@ SENSORS: tuple[MuslimCalendarSensorDescription, ...] = (
         translation_key="events",
         unique_id="events",
         icon="mdi:star-crescent",
-        value_fn=lambda data: (data["next_event"] or {}).get("name", "None"),
+        value_fn=lambda data: (
+            names.event_name(data["next_event"]["name"], data["names_language"])
+            if data["next_event"]
+            else "None"
+        ),
         attrs_fn=_events_attrs,
     ),
     MuslimCalendarSensorDescription(

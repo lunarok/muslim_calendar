@@ -19,5 +19,5 @@
     "adhanpy>=1.0.5,<2",
     "hijridate>=2.3.0"
   ],
-  "version": "2.1.0"
+  "version": "2.2.0"
 }

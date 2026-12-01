@@ -9,6 +9,7 @@
           "coordinates": "Coordonnées personnalisées",
           "method": "Méthode de calcul",
           "asr_madhab": "Asr",
+          "names_language": "Langue des noms de mois et d'événements",
           "fajr_angle": "Angle du Fajr",
           "isha_angle": "Angle de l'Isha"
         },
@@ -17,6 +18,7 @@
           "coordinates": "Utilisées seulement avec « Coordonnées personnalisées ».",
           "method": "Prenez la méthode de votre mosquée ou de l'organisme officiel de votre pays.",
           "asr_madhab": "Hanafite : l'Asr commence quand l'ombre vaut deux fois la taille des objets, plus tard que dans les autres écoles.",
+          "names_language": "Pour les états de la date hégirienne, des mois, des événements et du calendrier. Les attributs restent en anglais, et les noms arabes sont aussi dans les attributs.",
           "fajr_angle": "Utilisé seulement avec la méthode « Personnalisée » : profondeur du soleil sous l'horizon, en degrés.",
           "isha_angle": "Utilisé seulement avec la méthode « Personnalisée » : profondeur du soleil sous l'horizon, en degrés."
         },
@@ -74,6 +76,7 @@
           "coordinates": "Coordonnées personnalisées",
           "method": "Méthode de calcul",
           "asr_madhab": "Asr",
+          "names_language": "Langue des noms de mois et d'événements",
           "fajr_angle": "Angle du Fajr",
           "isha_angle": "Angle de l'Isha"
         },
@@ -82,6 +85,7 @@
           "coordinates": "Utilisées seulement avec « Coordonnées personnalisées ».",
           "method": "Prenez la méthode de votre mosquée ou de l'organisme officiel de votre pays.",
           "asr_madhab": "Hanafite : l'Asr commence quand l'ombre vaut deux fois la taille des objets, plus tard que dans les autres écoles.",
+          "names_language": "Pour les états de la date hégirienne, des mois, des événements et du calendrier. Les attributs restent en anglais, et les noms arabes sont aussi dans les attributs.",
           "fajr_angle": "Utilisé seulement avec la méthode « Personnalisée » : profondeur du soleil sous l'horizon, en degrés.",
           "isha_angle": "Utilisé seulement avec la méthode « Personnalisée » : profondeur du soleil sous l'horizon, en degrés."
         },
@@ -159,6 +163,14 @@
         "shafi": "Chaféite, malékite, hanbalite",
         "hanafi": "Hanafite"
       }
+    },
+    "names_language": {
+      "options": {
+        "en": "Anglais",
+        "ar": "Arabe",
+        "fr": "Français",
+        "id": "Indonésien"
+      }
     }
   },
   "entity": {
@@ -231,6 +243,23 @@
       },
       "qibla_direction": {
         "name": "Direction de la qibla"
+      },
+      "hijri_month": {
+        "name": "Mois hégirien",
+        "state": {
+          "muharram": "Mouharram",
+          "safar": "Safar",
+          "rabi_al_awwal": "Rabi al-Awwal",
+          "rabi_al_akhir": "Rabi al-Akhir",
+          "jumada_al_awwal": "Joumada al-Oula",
+          "jumada_al_akhir": "Joumada al-Akhira",
+          "rajab": "Rajab",
+          "shaban": "Chaabane",
+          "ramadan": "Ramadan",
+          "shawwal": "Chawwal",
+          "dhu_al_qadah": "Dhou al-Qi'da",
+          "dhu_al_hijjah": "Dhou al-Hijja"
+        }
       }
     },
     "calendar": {

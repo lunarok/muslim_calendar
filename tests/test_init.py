@@ -46,6 +46,8 @@ V2_UNIQUE_IDS = {
     "muslim_calendar_qibla_direction",
     "muslim_calendar_calendar",
 }
+# Added in 2.2.
+NEW_UNIQUE_IDS = {"muslim_calendar_hijri_month"}
 
 
 async def _setup(hass: HomeAssistant, entry: MockConfigEntry) -> None:
@@ -65,7 +67,7 @@ async def test_unique_ids_and_migration(
 
     registry = er.async_get(hass)
     entries = er.async_entries_for_config_entry(registry, v2_entry.entry_id)
-    assert {e.unique_id for e in entries} == V2_UNIQUE_IDS
+    assert {e.unique_id for e in entries} == V2_UNIQUE_IDS | NEW_UNIQUE_IDS
 
     by_uid = {e.unique_id: e.entity_id for e in entries}
     fajr = hass.states.get(by_uid["muslim_calendar_prayer_0_prayer_times_fajr"])
@@ -76,7 +78,12 @@ async def test_unique_ids_and_migration(
     nxt = hass.states.get(by_uid["muslim_calendar_next_prayer"])
     assert nxt.state == "Fajr"
     assert nxt.attributes["next_prayer_time"] == "07:17"
-    assert hass.states.get(by_uid["muslim_calendar_hijri_date"]).state == "21 Jumada al-Akhir 1448"
+    hijri = hass.states.get(by_uid["muslim_calendar_hijri_date"])
+    assert hijri.state == "21 Jumada al-Akhir 1448"
+    assert hijri.attributes["hijri_date_arabic"] == "21 جمادى الآخرة 1448 هـ"
+    month = hass.states.get(by_uid["muslim_calendar_hijri_month"])
+    assert month.state == "jumada_al_akhir"
+    assert month.attributes["hijri_month"] == 6
 
 
 async def test_next_prayer_follows_the_clock(
@@ -121,3 +128,27 @@ async def test_unload(hass: HomeAssistant, time_zone) -> None:
     await _setup(hass, entry)
     assert await hass.config_entries.async_unload(entry.entry_id)
     assert entry.state is ConfigEntryState.NOT_LOADED
+
+
+async def test_names_in_arabic(
+    hass: HomeAssistant, time_zone, freezer: FrozenDateTimeFactory
+) -> None:
+    """States of the Hijri date and events in Arabic; attributes stay English."""
+    freezer.move_to(datetime(2026, 12, 1, 20, 0, tzinfo=dt_util.get_default_time_zone()))
+    entry = MockConfigEntry(
+        domain=DOMAIN, data={**V2_DATA, "names_language": "ar"}, minor_version=2
+    )
+    entry.add_to_hass(hass)
+    await _setup(hass, entry)
+    registry = er.async_get(hass)
+
+    def state(uid: str):
+        return hass.states.get(registry.async_get_entity_id("sensor", DOMAIN, uid))
+
+    assert state("muslim_calendar_hijri_date").state == "21 جمادى الآخرة 1448 هـ"
+    assert state("muslim_calendar_next_months").state == "رجب"
+    events = state("muslim_calendar_events")
+    assert events.state == "الإسراء والمعراج"
+    assert events.attributes["next_event_name"] == "Al-Isra wal-Miraj"
+    calendar = registry.async_get_entity_id("calendar", DOMAIN, "muslim_calendar_calendar")
+    assert hass.states.get(calendar).attributes["message"] == "بداية رجب"

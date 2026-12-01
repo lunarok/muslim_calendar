@@ -16,6 +16,7 @@ FORM = {
     "coordinates": {"latitude": 47.47098, "longitude": -0.636},
     "method": "custom",
     "asr_madhab": "hanafi",
+    "names_language": "ar",
     "fajr_angle": 12.0,
     "isha_angle": 12.0,
     "adjustments": {
@@ -52,6 +53,7 @@ async def test_create_custom_location(hass: HomeAssistant) -> None:
     assert data["hijri_offset"] == -1
     assert data["fajr_angle"] == 12.0
     assert data["asr_madhab"] == "hanafi"
+    assert data["names_language"] == "ar"
     assert "adjustments" not in data
 
 
@@ -80,3 +82,19 @@ async def test_options(hass: HomeAssistant) -> None:
     assert result["type"] is FlowResultType.CREATE_ENTRY
     assert entry.options["method"] == "mwl"
     assert entry.options["iqamah_fajr"] == 15
+
+
+async def test_names_language_defaults(hass: HomeAssistant) -> None:
+    """A new entry follows the language of Home Assistant; an old one stays English."""
+    hass.config.language = "fr"
+    result = await hass.config_entries.flow.async_init(
+        DOMAIN, context={"source": config_entries.SOURCE_USER}
+    )
+    schema = result["data_schema"].schema
+    assert next(k for k in schema if k == "names_language").default() == "fr"
+
+    entry = MockConfigEntry(domain=DOMAIN, data=V2_DATA, minor_version=2)
+    entry.add_to_hass(hass)
+    result = await hass.config_entries.options.async_init(entry.entry_id)
+    schema = result["data_schema"].schema
+    assert next(k for k in schema if k == "names_language").default() == "en"

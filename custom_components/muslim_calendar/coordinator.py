@@ -32,6 +32,7 @@ from .const import (
     CONF_LOCATION,
     CONF_LON,
     CONF_METHOD,
+    CONF_NAMES_LANGUAGE,
     CONF_TULU_OFFSET,
     DEFAULT_ADJUST,
     DEFAULT_GHURUB,
@@ -51,6 +52,7 @@ from .const import (
     adjust_key,
     iqamah_key,
 )
+from .names import DEFAULT_NAMES_LANGUAGE
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -152,6 +154,7 @@ class MuslimCalendarCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             raise UpdateFailed(f"Prayer times calculation failed: {err}") from err
         self._day = day
         self._settings_cache = settings
+        static["names_language"] = self.config.get(CONF_NAMES_LANGUAGE, DEFAULT_NAMES_LANGUAGE)
         return {**static, **self._dynamic(dt_util.now(tz))}
 
     def _dynamic(self, now: datetime) -> dict[str, Any]:
