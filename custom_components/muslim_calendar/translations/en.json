@@ -3,61 +3,239 @@
     "step": {
       "user": {
         "title": "Muslim Calendar",
-        "description": "Configure the Muslim Calendar integration for your location.",
+        "description": "Prayer times are calculated on this Home Assistant, without any internet service. Every setting can be changed later in the options.",
         "data": {
           "location": "Location",
-          "lat": "Latitude (if custom)",
-          "lon": "Longitude (if custom)",
+          "coordinates": "Custom coordinates",
           "method": "Calculation method",
-          "fajr_angle": "Fajr angle (custom)",
-          "isha_angle": "Isha angle (custom)",
-          "adjust_fajr": "Fajr adjustment (minutes)",
-          "adjust_dhuhr": "Dhuhr adjustment (minutes)",
-          "adjust_asr": "Asr adjustment (minutes)",
-          "adjust_maghrib": "Maghrib adjustment (minutes)",
-          "adjust_isha": "Isha adjustment (minutes)",
-          "iqamah_fajr": "Iqamah Fajr (minutes)",
-          "iqamah_dhuhr": "Iqamah Dhuhr (minutes)",
-          "iqamah_asr": "Iqamah Asr (minutes)",
-          "iqamah_maghrib": "Iqamah Maghrib (minutes)",
-          "iqamah_isha": "Iqamah Isha (minutes)"
+          "asr_madhab": "Asr",
+          "fajr_angle": "Fajr angle",
+          "isha_angle": "Isha angle"
         },
         "data_description": {
-          "location": "Select zone.home or a device tracker",
-          "lat": "Required only for custom location",
-          "lon": "Required only for custom location",
-          "method": "Prayer times calculation method"
+          "location": "Home, a person or a phone: times follow its position, updated every hour. Choose “Custom coordinates” to use the map below.",
+          "coordinates": "Used only with “Custom coordinates”.",
+          "method": "Use the method of your mosque or of the official body of your country.",
+          "asr_madhab": "Hanafi: Asr starts when shadows are twice the length of objects, later than in the other schools.",
+          "fajr_angle": "Used only with the “Custom” method: depth of the sun below the horizon, in degrees.",
+          "isha_angle": "Used only with the “Custom” method: depth of the sun below the horizon, in degrees."
+        },
+        "sections": {
+          "adjustments": {
+            "name": "Adjust the times",
+            "description": "Minutes to add (or remove, with a minus sign) to each prayer, to match the timetable of your mosque.",
+            "data": {
+              "adjust_fajr": "Fajr adjustment",
+              "adjust_dhuhr": "Dhuhr adjustment",
+              "adjust_asr": "Asr adjustment",
+              "adjust_maghrib": "Maghrib adjustment",
+              "adjust_isha": "Isha adjustment",
+              "hijri_offset": "Hijri date offset (days)"
+            },
+            "data_description": {
+              "hijri_offset": "The Hijri date is calculated with the Umm al-Qura calendar. Shift it by a day or two if your country follows the moon sighting."
+            }
+          },
+          "iqamah": {
+            "name": "Iqamah",
+            "description": "Minutes between the adhan and the iqamah.",
+            "data": {
+              "iqamah_fajr": "Iqamah Fajr",
+              "iqamah_dhuhr": "Iqamah Dhuhr",
+              "iqamah_asr": "Iqamah Asr",
+              "iqamah_maghrib": "Iqamah Maghrib",
+              "iqamah_isha": "Iqamah Isha"
+            }
+          },
+          "makruh": {
+            "name": "Makruh times",
+            "description": "Length of the three times when voluntary prayer is disliked.",
+            "data": {
+              "tulu_offset": "After sunrise (tulu)",
+              "istiwa_offset": "Before noon (istiwa)",
+              "ghurub_offset": "Before sunset (ghurub)"
+            }
+          }
         }
       }
     },
     "error": {
-      "location_required": "Coordinates are required for custom location.",
-      "invalid_location": "Latitude or longitude invalid."
+      "invalid_location": "Invalid latitude or longitude.",
+      "location_not_available": "This location has no coordinates right now. Choose another one or custom coordinates."
     }
   },
   "options": {
     "step": {
       "init": {
-        "title": "Muslim Calendar - Options",
-        "description": "Modify the parameters.",
+        "title": "Muslim Calendar options",
+        "description": "The integration reloads to apply the changes.",
         "data": {
           "location": "Location",
-          "lat": "Latitude",
-          "lon": "Longitude",
+          "coordinates": "Custom coordinates",
           "method": "Calculation method",
-          "fajr_angle": "Fajr angle (custom)",
-          "isha_angle": "Isha angle (custom)",
-          "adjust_fajr": "Fajr adjustment",
-          "adjust_dhuhr": "Dhuhr adjustment",
-          "adjust_asr": "Asr adjustment",
-          "adjust_maghrib": "Maghrib adjustment",
-          "adjust_isha": "Isha adjustment",
-          "iqamah_fajr": "Iqamah Fajr",
-          "iqamah_dhuhr": "Iqamah Dhuhr",
-          "iqamah_asr": "Iqamah Asr",
-          "iqamah_maghrib": "Iqamah Maghrib",
-          "iqamah_isha": "Iqamah Isha"
+          "asr_madhab": "Asr",
+          "fajr_angle": "Fajr angle",
+          "isha_angle": "Isha angle"
+        },
+        "data_description": {
+          "location": "Home, a person or a phone: times follow its position, updated every hour. Choose “Custom coordinates” to use the map below.",
+          "coordinates": "Used only with “Custom coordinates”.",
+          "method": "Use the method of your mosque or of the official body of your country.",
+          "asr_madhab": "Hanafi: Asr starts when shadows are twice the length of objects, later than in the other schools.",
+          "fajr_angle": "Used only with the “Custom” method: depth of the sun below the horizon, in degrees.",
+          "isha_angle": "Used only with the “Custom” method: depth of the sun below the horizon, in degrees."
+        },
+        "sections": {
+          "adjustments": {
+            "name": "Adjust the times",
+            "description": "Minutes to add (or remove, with a minus sign) to each prayer, to match the timetable of your mosque.",
+            "data": {
+              "adjust_fajr": "Fajr adjustment",
+              "adjust_dhuhr": "Dhuhr adjustment",
+              "adjust_asr": "Asr adjustment",
+              "adjust_maghrib": "Maghrib adjustment",
+              "adjust_isha": "Isha adjustment",
+              "hijri_offset": "Hijri date offset (days)"
+            },
+            "data_description": {
+              "hijri_offset": "The Hijri date is calculated with the Umm al-Qura calendar. Shift it by a day or two if your country follows the moon sighting."
+            }
+          },
+          "iqamah": {
+            "name": "Iqamah",
+            "description": "Minutes between the adhan and the iqamah.",
+            "data": {
+              "iqamah_fajr": "Iqamah Fajr",
+              "iqamah_dhuhr": "Iqamah Dhuhr",
+              "iqamah_asr": "Iqamah Asr",
+              "iqamah_maghrib": "Iqamah Maghrib",
+              "iqamah_isha": "Iqamah Isha"
+            }
+          },
+          "makruh": {
+            "name": "Makruh times",
+            "description": "Length of the three times when voluntary prayer is disliked.",
+            "data": {
+              "tulu_offset": "After sunrise (tulu)",
+              "istiwa_offset": "Before noon (istiwa)",
+              "ghurub_offset": "Before sunset (ghurub)"
+            }
+          }
         }
+      }
+    },
+    "error": {
+      "invalid_location": "Invalid latitude or longitude.",
+      "location_not_available": "This location has no coordinates right now. Choose another one or custom coordinates."
+    }
+  },
+  "selector": {
+    "location": {
+      "options": {
+        "custom": "Custom coordinates"
+      }
+    },
+    "method": {
+      "options": {
+        "isna": "North America (ISNA)",
+        "mwl": "Muslim World League",
+        "makkah": "Umm al-Qura, Makkah",
+        "egypt": "Egyptian General Authority of Survey",
+        "karachi": "University of Islamic Sciences, Karachi",
+        "koc": "Kuwait (KOC)",
+        "kuwait": "Kuwait",
+        "qatar": "Qatar",
+        "singapore": "Singapore (MUIS)",
+        "france": "France (UOIF, 12°)",
+        "turkey": "Turkey (Diyanet)",
+        "jafari": "Shia Ithna Ashari (Jafari)",
+        "london": "London (LUMB)",
+        "dubai": "Dubai",
+        "custom": "Custom (Fajr and Isha angles)"
+      }
+    },
+    "asr_madhab": {
+      "options": {
+        "shafi": "Shafi'i, Maliki, Hanbali",
+        "hanafi": "Hanafi"
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "fajr": {
+        "name": "Fajr"
+      },
+      "shuruq": {
+        "name": "Shuruq"
+      },
+      "dhuhr": {
+        "name": "Dhuhr"
+      },
+      "asr": {
+        "name": "Asr"
+      },
+      "maghrib": {
+        "name": "Maghrib"
+      },
+      "isha": {
+        "name": "Isha"
+      },
+      "iqamah_fajr": {
+        "name": "Iqamah Fajr"
+      },
+      "iqamah_dhuhr": {
+        "name": "Iqamah Dhuhr"
+      },
+      "iqamah_asr": {
+        "name": "Iqamah Asr"
+      },
+      "iqamah_maghrib": {
+        "name": "Iqamah Maghrib"
+      },
+      "iqamah_isha": {
+        "name": "Iqamah Isha"
+      },
+      "imsak": {
+        "name": "Imsak"
+      },
+      "tahajjud": {
+        "name": "Tahajjud"
+      },
+      "next_prayer": {
+        "name": "Next prayer"
+      },
+      "next_prayer_time": {
+        "name": "Next prayer time"
+      },
+      "tomorrow_imsak": {
+        "name": "Tomorrow Imsak"
+      },
+      "tomorrow_prayers": {
+        "name": "Tomorrow prayers"
+      },
+      "hijri_date": {
+        "name": "Hijri date"
+      },
+      "tomorrow_hijri_date": {
+        "name": "Tomorrow Hijri date"
+      },
+      "next_months": {
+        "name": "Next months"
+      },
+      "events": {
+        "name": "Events"
+      },
+      "makruh_ibadah": {
+        "name": "Makruh ibadah"
+      },
+      "qibla_direction": {
+        "name": "Qibla direction"
+      }
+    },
+    "calendar": {
+      "islamic_events": {
+        "name": "Islamic events"
       }
     }
   }
