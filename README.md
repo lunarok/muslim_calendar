@@ -4,6 +4,9 @@ Home Assistant integration for Islamic prayer times, the Hijri calendar, Islamic
 
 It ships with its own Lovelace card, loaded automatically: no resource to add by hand.
 
+📖 **User guide**: [Français](docs/fr/README.md) · [English](docs/en/README.md) ·
+[Bahasa Indonesia](docs/id/README.md) · [العربية](docs/ar/README.md)
+
 ## Features
 
 - **Prayer times** of the day and of tomorrow, with 15 calculation methods and custom angles
@@ -96,7 +99,7 @@ Entity names follow the language of Home Assistant. The states of the Hijri date
 | Iqamah Fajr … Isha | time of today | |
 | Imsak | 10 min before Fajr | |
 | Tahajjud | last third of the current night | |
-| Next prayer | `Fajr` … `Isha` | `next_prayer_key`, `next_prayer_time`, `next_prayer_timestamp`, `next_prayer_minutes_until`, `next_prayer_iqamah` |
+| Next prayer | `Fajr` … `Isha` | `next_prayer_key`, `next_prayer_name`, `next_prayer_time`, `next_prayer_timestamp`, `next_prayer_minutes_until`, `next_prayer_iqamah` |
 | Next prayer time | `HH:MM` | |
 | Tomorrow Imsak | time of tomorrow | |
 | Tomorrow prayers | Fajr of tomorrow | `Fajr` … `Isha` |

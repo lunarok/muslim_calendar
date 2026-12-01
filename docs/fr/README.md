@@ -1,0 +1,254 @@
+# Muslim Calendar : guide d'utilisation
+
+🌐 **Français** · [English](../en/README.md) · [Bahasa Indonesia](../id/README.md) · [العربية](../ar/README.md)
+
+Muslim Calendar calcule dans Home Assistant les **heures de prière**, la
+**date hégirienne**, les **événements islamiques** et la **direction de la
+qibla**. Tout est calculé localement : aucun service internet n'est appelé.
+
+- [1. Installation](#1-installation)
+- [2. Configuration](#2-configuration)
+- [3. La carte](#3-la-carte)
+- [4. Les capteurs](#4-les-capteurs)
+- [5. Langue des noms hégiriens](#5-langue-des-noms-hégiriens)
+- [6. Automatisations : l'adhan et le reste](#6-automatisations--ladhan-et-le-reste)
+- [7. Questions fréquentes](#7-questions-fréquentes)
+
+---
+
+## 1. Installation
+
+Muslim Calendar demande **Home Assistant 2025.3** ou plus récent.
+
+1. Ouvrez **HACS** → menu ⋮ → **Dépôts personnalisés**.
+2. Ajoutez `https://github.com/lunarok/muslim_calendar` avec le type **Intégration**.
+3. Cherchez **Muslim Calendar**, cliquez sur **Télécharger**, puis
+   **redémarrez Home Assistant**.
+4. **Paramètres → Appareils et services → Ajouter une intégration → Muslim
+   Calendar**.
+
+La carte est fournie avec l'intégration et chargée automatiquement.
+
+> Vous utilisiez la **Prayer Horizon Card** ? Supprimez-la de HACS (et sa
+> ressource Lovelace si vous l'aviez ajoutée à la main). Les tableaux de bord
+> qui utilisent `custom:prayer-horizon-card` continuent de fonctionner.
+
+## 2. Configuration
+
+Tous les réglages se modifient ensuite avec **Configurer** sur la page de
+l'intégration ; elle se recharge pour les appliquer. Vous pouvez ajouter
+l'intégration plusieurs fois, par exemple pour la maison et pour un proche
+dans une autre ville.
+
+| Réglage | Conseil |
+|---|---|
+| **Lieu** | la maison, une personne ou un téléphone (les heures suivent sa position, mise à jour chaque heure), ou des coordonnées personnalisées sur la carte |
+| **Méthode de calcul** | prenez celle de votre mosquée ou de l'organisme officiel de votre pays (en France : souvent `france`, UOIF 12°) |
+| **Asr** | chaféite, malékite, hanbalite (ombre = 1×) ou hanafite (ombre = 2×, plus tard) |
+| **Angles Fajr / Isha** | seulement avec la méthode « Personnalisée » |
+| **Langue des noms de mois et d'événements** | voir [§ 5](#5-langue-des-noms-hégiriens) |
+| **Ajuster les heures** | minutes à ajouter ou retirer à chaque prière, pour coller à l'horaire de votre mosquée |
+| **Décalage de la date hégirienne** | −2 à +2 jours si votre pays suit l'observation de la lune |
+| **Iqama** | minutes entre l'adhan et l'iqama (10 ; 5 pour Maghrib et Isha) |
+| **Moments makruh** | durée des moments après le lever du soleil, avant midi et avant le coucher |
+
+Méthodes disponibles : `isna`, `mwl`, `makkah` (Umm al-Qura), `egypt`,
+`karachi`, `kuwait`, `qatar`, `singapore`, `france`, `turkey` (Diyanet),
+`jafari`, `london`, `dubai` et `custom`.
+
+## 3. La carte
+
+Modifier un tableau de bord → **Ajouter une carte** → **Muslim Calendar**.
+Elle affiche les prières du jour, la prochaine avec un compte à rebours, la
+date hégirienne, les prochains événements et une boussole de la qibla. Elle
+suit la langue et le thème de Home Assistant.
+
+```yaml
+type: custom:muslim-calendar-card
+device: <id de l'appareil>   # facultatif : le premier appareil Muslim Calendar
+show_clock: true             # facultatif
+show_events: true            # facultatif
+show_qibla: true             # facultatif
+```
+
+La carte retrouve seule les entités de l'appareil, même renommées.
+
+## 4. Les capteurs
+
+| Capteur | État | Utile pour |
+|---|---|---|
+| Fajr, Chourouq, Dhuhr, Asr, Maghrib, Isha | heure du jour | déclencher l'adhan |
+| Iqama Fajr… Isha | heure de l'iqama | rappel avant l'iqama |
+| Imsak | 10 min avant Fajr | suhur pendant le Ramadan |
+| Tahajjud | début du dernier tiers de la nuit | réveil pour la prière de nuit |
+| Prochaine prière | `Fajr`… `Isha` | attributs `next_prayer_key`, `next_prayer_name`, `next_prayer_time`, `next_prayer_minutes_until`, `next_prayer_iqamah` |
+| Heure de la prochaine prière | `HH:MM` | affichage |
+| Imsak de demain, Prières de demain | heures de demain | préparer le réveil |
+| Date hégirienne (et de demain) | `21 Joumada al-Akhira 1448` | affichage ; attributs `hijri_day`, `hijri_month`, `hijri_year`, `hijri_date_arabic`… |
+| Mois hégirien | `ramadan`, `shawwal`… (affiché traduit) | automatisations du Ramadan |
+| Prochains mois | prochain mois hégirien | attribut `month_<mois>` : date de début |
+| Événements | prochain événement | attributs `next_event_name`, `next_event_date`, `event_<événement>` |
+| Moment makruh | `1` pendant un moment makruh, sinon `0` | |
+| Direction de la qibla | degrés depuis le nord | |
+| Événements islamiques (calendrier) | événements et débuts de mois | calendrier de Home Assistant |
+
+Les heures sont de vrais horodatages : utilisez-les directement dans un
+déclencheur « heure » (`at: sensor.…_fajr`), avec un décalage si besoin.
+
+## 5. Langue des noms hégiriens
+
+Le réglage **Langue des noms de mois et d'événements** choisit la langue de
+l'**état** des capteurs Date hégirienne, Prochains mois, Événements et du
+calendrier : français, anglais, arabe ou indonésien (par défaut, la langue
+de Home Assistant). Par exemple, en arabe : `21 جمادى الآخرة 1448 هـ`.
+
+Les **attributs** restent en anglais pour que les automatisations ne
+dépendent pas de la langue, et les noms arabes sont toujours dans
+`hijri_date_arabic`, `hijri_month_arabic` et `next_event_arabic`.
+
+> Dans une automatisation, testez le capteur **Mois hégirien** (`ramadan`)
+> ou les attributs, jamais l'état traduit d'une date.
+
+## 6. Automatisations : l'adhan et le reste
+
+Remplacez `muslim_calendar` par le nom de votre appareil dans les
+identifiants (Paramètres → Entités). Pour un fichier audio, déposez-le dans
+**Médias → Médias locaux** (dossier `media/` de Home Assistant).
+
+### Adhan sur une enceinte, à chaque prière
+
+```yaml
+alias: "Adhan"
+triggers:
+  - trigger: time
+    at: sensor.muslim_calendar_dhuhr
+  - trigger: time
+    at: sensor.muslim_calendar_asr
+  - trigger: time
+    at: sensor.muslim_calendar_maghrib
+  - trigger: time
+    at: sensor.muslim_calendar_isha
+actions:
+  - action: media_player.play_media
+    target:
+      entity_id: media_player.salon
+    data:
+      media_content_id: media-source://media_source/local/adhan.mp3
+      media_content_type: music
+```
+
+Pour Fajr, faites une seconde automatisation avec un adhan propre au Fajr
+(*as-salātu khayrun min an-nawm*) et un volume plus bas, par exemple en
+ajoutant avant la lecture :
+
+```yaml
+  - action: media_player.volume_set
+    target:
+      entity_id: media_player.chambre
+    data:
+      volume_level: 0.25
+```
+
+### Allumer une lumière et couper la télé à l'adhan
+
+```yaml
+alias: "Adhan : lumière et télé"
+triggers:
+  - trigger: time
+    at: sensor.muslim_calendar_maghrib
+actions:
+  - action: light.turn_on
+    target:
+      entity_id: light.salon
+  - action: media_player.media_pause
+    target:
+      entity_id: media_player.television
+```
+
+### Rappel 15 minutes avant la prochaine prière
+
+```yaml
+alias: "Prière dans 15 minutes"
+triggers:
+  - trigger: numeric_state
+    entity_id: sensor.muslim_calendar_next_prayer
+    attribute: next_prayer_minutes_until
+    below: 15
+actions:
+  - action: notify.notify
+    data:
+      message: >-
+        {{ state_attr('sensor.muslim_calendar_next_prayer', 'next_prayer_name') }}
+        dans {{ state_attr('sensor.muslim_calendar_next_prayer', 'next_prayer_minutes_until') }} minutes
+```
+
+### Ramadan : réveil pour le suhur
+
+```yaml
+alias: "Suhur"
+triggers:
+  - trigger: time
+    at: sensor.muslim_calendar_imsak
+    offset: "-00:45:00"
+conditions:
+  - condition: state
+    entity_id: sensor.muslim_calendar_hijri_month
+    state: ramadan
+actions:
+  - action: light.turn_on
+    target:
+      entity_id: light.cuisine
+```
+
+### Décorations allumées pendant tout le Ramadan
+
+```yaml
+alias: "Lanternes du Ramadan"
+triggers:
+  - trigger: state
+    entity_id: sensor.muslim_calendar_hijri_month
+actions:
+  - action: >-
+      {{ 'switch.turn_on' if trigger.to_state.state == 'ramadan' else 'switch.turn_off' }}
+    target:
+      entity_id: switch.lanternes
+```
+
+### Lier à Halaqa
+
+Avec l'intégration [Halaqa](https://github.com/lunarok/ha-halaqa), lancez
+l'écoute en boucle du passage à mémoriser 20 minutes après Fajr :
+
+```yaml
+alias: "Hifz après Fajr"
+triggers:
+  - trigger: time
+    at: sensor.muslim_calendar_fajr
+    offset: "00:20:00"
+actions:
+  - action: halaqa.play
+    data:
+      device_id: <équipement hifz>
+```
+
+## 7. Questions fréquentes
+
+**Les heures diffèrent de celles de ma mosquée.**
+Vérifiez la méthode de calcul et l'Asr, puis ajustez chaque prière de
+quelques minutes dans **Ajuster les heures**.
+
+**La date hégirienne a un jour d'écart.**
+Utilisez le **décalage de la date hégirienne** (±1 ou ±2 jours).
+
+**Les heures suivent un téléphone mais ne bougent pas.**
+La position est relue chaque heure. Vérifiez que le traqueur du téléphone a
+des coordonnées (une zone sans GPS n'en a pas).
+
+**La carte ne s'affiche pas après une mise à jour.**
+Videz le cache du navigateur (ou de l'application mobile).
+
+---
+
+Méthodes, attributs détaillés et développement : voir le
+[README](../../README.md). Un problème, une idée ?
+[Ouvrez un ticket](https://github.com/lunarok/muslim_calendar/issues).

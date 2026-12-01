@@ -1,0 +1,253 @@
+# Muslim Calendar: panduan pengguna
+
+🌐 [Français](../fr/README.md) · [English](../en/README.md) · **Bahasa Indonesia** · [العربية](../ar/README.md)
+
+Muslim Calendar menghitung **jadwal salat**, **tanggal Hijriah**, **hari
+besar Islam**, dan **arah kiblat** langsung di Home Assistant. Semuanya
+dihitung secara lokal: tidak ada layanan internet yang dipanggil.
+
+- [1. Instalasi](#1-instalasi)
+- [2. Pengaturan](#2-pengaturan)
+- [3. Kartu](#3-kartu)
+- [4. Sensor](#4-sensor)
+- [5. Bahasa nama Hijriah](#5-bahasa-nama-hijriah)
+- [6. Otomasi: azan dan lainnya](#6-otomasi-azan-dan-lainnya)
+- [7. Pertanyaan umum](#7-pertanyaan-umum)
+
+---
+
+## 1. Instalasi
+
+Muslim Calendar memerlukan **Home Assistant 2025.3** atau lebih baru.
+
+1. Buka **HACS** → menu ⋮ → **Custom repositories** (repositori khusus).
+2. Tambahkan `https://github.com/lunarok/muslim_calendar` dengan jenis **Integration**.
+3. Cari **Muslim Calendar**, klik **Download**, lalu **mulai ulang Home
+   Assistant**.
+4. **Pengaturan → Perangkat & layanan → Tambahkan integrasi → Muslim
+   Calendar**.
+
+Kartu sudah disertakan dalam integrasi dan dimuat otomatis.
+
+> Sebelumnya memakai **Prayer Horizon Card**? Hapus dari HACS (dan resource
+> Lovelace-nya jika ditambahkan manual). Dasbor yang memakai
+> `custom:prayer-horizon-card` tetap berfungsi.
+
+## 2. Pengaturan
+
+Semua pengaturan dapat diubah nanti lewat **Konfigurasi** di halaman
+integrasi; integrasi dimuat ulang untuk menerapkannya. Integrasi dapat
+ditambahkan beberapa kali, misalnya untuk rumah dan untuk keluarga di kota
+lain.
+
+| Pengaturan | Saran |
+|---|---|
+| **Lokasi** | rumah, seseorang, atau ponsel (jadwal mengikuti posisinya, diperbarui setiap jam), atau koordinat khusus di peta |
+| **Metode perhitungan** | pakai metode masjid Anda atau lembaga resmi negara Anda (di Indonesia, Kemenag memakai Subuh 20° / Isya 18°: pilih **Khusus** dengan sudut itu) |
+| **Asar** | Syafi'i, Maliki, Hanbali (bayangan = 1×) atau Hanafi (bayangan = 2×, lebih lambat) |
+| **Sudut Subuh / Isya** | hanya untuk metode « Khusus » |
+| **Bahasa nama bulan dan peristiwa** | lihat [§ 5](#5-bahasa-nama-hijriah) |
+| **Sesuaikan waktu** | menit yang ditambah atau dikurangi pada setiap salat, agar sesuai jadwal masjid |
+| **Selisih tanggal Hijriah** | −2 sampai +2 hari jika negara Anda mengikuti rukyat |
+| **Ikamah** | menit antara azan dan ikamah (10; 5 untuk Magrib dan Isya) |
+| **Waktu makruh** | lama waktu setelah matahari terbit, sebelum tengah hari, dan sebelum terbenam |
+
+Metode yang tersedia: `isna`, `mwl`, `makkah` (Umm al-Qura), `egypt`,
+`karachi`, `kuwait`, `qatar`, `singapore` (MUIS), `france`, `turkey`
+(Diyanet), `jafari`, `london`, `dubai`, dan `custom`.
+
+## 3. Kartu
+
+Edit dasbor → **Tambah kartu** → **Muslim Calendar**. Kartu menampilkan
+jadwal salat hari ini, salat berikutnya dengan hitung mundur, tanggal
+Hijriah, hari besar berikutnya, dan kompas kiblat. Kartu mengikuti bahasa
+dan tema Home Assistant.
+
+```yaml
+type: custom:muslim-calendar-card
+device: <id perangkat>   # opsional: perangkat Muslim Calendar pertama
+show_clock: true         # opsional
+show_events: true        # opsional
+show_qibla: true         # opsional
+```
+
+Kartu menemukan entitas perangkat sendiri, meskipun namanya diubah.
+
+## 4. Sensor
+
+| Sensor | Status | Berguna untuk |
+|---|---|---|
+| Subuh, Terbit, Zuhur, Asar, Magrib, Isya | waktu hari ini | memicu azan |
+| Ikamah Subuh… Isya | waktu ikamah | pengingat sebelum ikamah |
+| Imsak | 10 menit sebelum Subuh | sahur di bulan Ramadan |
+| Tahajud | awal sepertiga malam terakhir | bangun untuk salat malam |
+| Salat berikutnya | `Fajr`… `Isha` | atribut `next_prayer_key`, `next_prayer_name`, `next_prayer_time`, `next_prayer_minutes_until`, `next_prayer_iqamah` |
+| Waktu salat berikutnya | `HH:MM` | tampilan |
+| Imsak besok, Salat besok | waktu besok | menyiapkan alarm |
+| Tanggal Hijriah (dan besok) | `21 Jumadilakhir 1448` | tampilan; atribut `hijri_day`, `hijri_month`, `hijri_year`, `hijri_date_arabic`… |
+| Bulan Hijriah | `ramadan`, `shawwal`… (ditampilkan terjemahannya) | otomasi Ramadan |
+| Bulan berikutnya | bulan Hijriah berikutnya | atribut `month_<bulan>`: tanggal mulai |
+| Peristiwa | hari besar berikutnya | atribut `next_event_name`, `next_event_date`, `event_<peristiwa>` |
+| Waktu makruh | `1` saat waktu makruh, selain itu `0` | |
+| Arah kiblat | derajat dari utara | |
+| Hari besar Islam (kalender) | hari besar dan awal bulan | kalender Home Assistant |
+
+Waktu salat adalah *timestamp* sungguhan: pakai langsung dalam pemicu
+« waktu » (`at: sensor.…_fajr`), dengan selisih jika perlu.
+
+## 5. Bahasa nama Hijriah
+
+Pengaturan **Bahasa nama bulan dan peristiwa** menentukan bahasa **status**
+sensor Tanggal Hijriah, Bulan berikutnya, Peristiwa, dan kalender:
+Indonesia, Inggris, Prancis, atau Arab (bawaan: bahasa Home Assistant).
+Contoh dalam bahasa Arab: `21 جمادى الآخرة 1448 هـ`.
+
+**Atribut** tetap dalam bahasa Inggris agar otomasi tidak bergantung pada
+bahasa, dan nama Arab selalu ada di `hijri_date_arabic`,
+`hijri_month_arabic`, dan `next_event_arabic`.
+
+> Dalam otomasi, gunakan sensor **Bulan Hijriah** (`ramadan`) atau atribut,
+> jangan status tanggal yang sudah diterjemahkan.
+
+## 6. Otomasi: azan dan lainnya
+
+Ganti `muslim_calendar` dengan nama perangkat Anda pada ID entitas
+(Pengaturan → Entitas). Untuk file audio, unggah di **Media → Media lokal**
+(folder `media/` Home Assistant).
+
+### Azan di speaker setiap waktu salat
+
+```yaml
+alias: "Azan"
+triggers:
+  - trigger: time
+    at: sensor.muslim_calendar_dhuhr
+  - trigger: time
+    at: sensor.muslim_calendar_asr
+  - trigger: time
+    at: sensor.muslim_calendar_maghrib
+  - trigger: time
+    at: sensor.muslim_calendar_isha
+actions:
+  - action: media_player.play_media
+    target:
+      entity_id: media_player.ruang_tamu
+    data:
+      media_content_id: media-source://media_source/local/azan.mp3
+      media_content_type: music
+```
+
+Untuk Subuh, buat otomasi kedua dengan azan Subuh (*aṣ-ṣalātu khairun
+minan-naum*) dan volume lebih pelan, misalnya dengan menambahkan sebelum
+pemutaran:
+
+```yaml
+  - action: media_player.volume_set
+    target:
+      entity_id: media_player.kamar
+    data:
+      volume_level: 0.25
+```
+
+### Menyalakan lampu dan menjeda TV saat azan
+
+```yaml
+alias: "Azan: lampu dan TV"
+triggers:
+  - trigger: time
+    at: sensor.muslim_calendar_maghrib
+actions:
+  - action: light.turn_on
+    target:
+      entity_id: light.ruang_tamu
+  - action: media_player.media_pause
+    target:
+      entity_id: media_player.televisi
+```
+
+### Pengingat 15 menit sebelum salat berikutnya
+
+```yaml
+alias: "Salat 15 menit lagi"
+triggers:
+  - trigger: numeric_state
+    entity_id: sensor.muslim_calendar_next_prayer
+    attribute: next_prayer_minutes_until
+    below: 15
+actions:
+  - action: notify.notify
+    data:
+      message: >-
+        {{ state_attr('sensor.muslim_calendar_next_prayer', 'next_prayer_name') }}
+        {{ state_attr('sensor.muslim_calendar_next_prayer', 'next_prayer_minutes_until') }} menit lagi
+```
+
+### Ramadan: bangun untuk sahur
+
+```yaml
+alias: "Sahur"
+triggers:
+  - trigger: time
+    at: sensor.muslim_calendar_imsak
+    offset: "-00:45:00"
+conditions:
+  - condition: state
+    entity_id: sensor.muslim_calendar_hijri_month
+    state: ramadan
+actions:
+  - action: light.turn_on
+    target:
+      entity_id: light.dapur
+```
+
+### Lampu hias menyala selama Ramadan
+
+```yaml
+alias: "Lampu Ramadan"
+triggers:
+  - trigger: state
+    entity_id: sensor.muslim_calendar_hijri_month
+actions:
+  - action: >-
+      {{ 'switch.turn_on' if trigger.to_state.state == 'ramadan' else 'switch.turn_off' }}
+    target:
+      entity_id: switch.lampu_hias
+```
+
+### Terhubung dengan Halaqa
+
+Dengan integrasi [Halaqa](https://github.com/lunarok/ha-halaqa), putar
+berulang bagian hafalan 20 menit setelah Subuh:
+
+```yaml
+alias: "Hifz setelah Subuh"
+triggers:
+  - trigger: time
+    at: sensor.muslim_calendar_fajr
+    offset: "00:20:00"
+actions:
+  - action: halaqa.play
+    data:
+      device_id: <perangkat hifz>
+```
+
+## 7. Pertanyaan umum
+
+**Jadwal berbeda dengan masjid saya.**
+Periksa metode perhitungan dan Asar, lalu sesuaikan setiap salat beberapa
+menit di **Sesuaikan waktu**.
+
+**Tanggal Hijriah selisih satu hari.**
+Gunakan **Selisih tanggal Hijriah** (±1 atau ±2 hari).
+
+**Jadwal mengikuti ponsel tetapi tidak berubah.**
+Posisi dibaca ulang setiap jam. Pastikan pelacak ponsel memiliki koordinat
+(pelacak berbasis zona saja tidak punya).
+
+**Kartu tidak muncul setelah pembaruan.**
+Bersihkan cache browser (atau aplikasi seluler).
+
+---
+
+Metode, atribut lengkap, dan pengembangan: lihat [README](../../README.md).
+Ada masalah atau ide? [Buka issue](https://github.com/lunarok/muslim_calendar/issues).
