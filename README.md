@@ -189,6 +189,14 @@ cd card && npm ci && npm run typecheck && npm run build
 
 The built card is committed: CI checks it matches the sources.
 
+### Releasing
+
+HACS installs Muslim Calendar from GitHub releases. Bump `version` in
+`custom_components/muslim_calendar/manifest.json` and `card/package.json`, add
+the notes in `docs/releases/vX.Y.Z.md`, merge, then Actions → **Release** →
+**Run workflow**: it checks the version is new, runs the full validation and
+creates the tag and the release (tick « draft » to review it first).
+
 ## Credits
 
 - [adhanpy](https://github.com/alphahm/adhanpy): prayer times

@@ -1,6 +1,6 @@
 {
   "name": "muslim-calendar-card",
-  "version": "2.1.0",
+  "version": "2.2.1",
   "private": true,
   "description": "Lovelace card of the Muslim Calendar integration: prayer times, Hijri date, Islamic events and Qibla",
   "type": "module",

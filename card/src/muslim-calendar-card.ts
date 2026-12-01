@@ -220,7 +220,8 @@ export class MuslimCalendarCard extends LitElement {
     const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
     const upcoming = Object.entries(events.attributes)
       .filter(([name, value]) => name.startsWith("event_") && typeof value === "string" && value)
-      .map(([name, value]) => ({ key: name.slice(6), date: new Date(`${value}T00:00:00`) }))
+      // event_eid_al-adha -> eid_al_adha: label keys use underscores only
+      .map(([name, value]) => ({ key: name.slice(6).replace(/-/g, "_"), date: new Date(`${value}T00:00:00`) }))
       .filter((ev) => !isNaN(ev.date.getTime()) && ev.date >= today)
       .sort((a, b) => a.date.getTime() - b.date.getTime())
       .slice(0, 2);

@@ -56,6 +56,13 @@ def _next_months_attrs(data: Data) -> dict[str, Any]:
     return attrs
 
 
+def event_attribute_key(name: str) -> str:
+    """Attribute key of an event from its English name (``Laylat al-Barahah``
+    -> ``laylat_al-barahah``). Part of the public API: automations and the
+    card read ``event_<key>``, so the hyphens stay."""
+    return name.lower().replace(" ", "_").replace("'", "")
+
+
 def _events_attrs(data: Data) -> dict[str, Any]:
     nxt = data["next_event"] or {}
     attrs = {
@@ -65,8 +72,7 @@ def _events_attrs(data: Data) -> dict[str, Any]:
         "next_event_arabic": nxt.get("arabic", ""),
     }
     for name, event in data["event_by_type"].items():
-        key = name.lower().replace(" ", "_").replace("'", "")
-        attrs[f"event_{key}"] = event["gregorian"]
+        attrs[f"event_{event_attribute_key(name)}"] = event["gregorian"]
     return attrs
 
 
