@@ -9,6 +9,7 @@ from homeassistant.components.calendar import CalendarEntity, CalendarEvent
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 
+from . import names
 from .coordinator import MuslimCalendarConfigEntry
 from .entity import MuslimCalendarEntity
 
@@ -40,11 +41,12 @@ class MuslimCalendarCalendar(MuslimCalendarEntity, CalendarEntity):
 
     def _events(self) -> list[CalendarEvent]:
         data: dict[str, Any] = self.coordinator.data
+        lang = data["names_language"]
         events = [
             _all_day(
                 date.fromisoformat(ev["gregorian"]),
-                ev["name"],
-                ev["arabic"],
+                names.event_name(ev["name"], lang),
+                "" if lang == "ar" else ev["arabic"],
                 f"event_{ev['hijri']}_{ev['name']}",
             )
             for ev in data["all_events"]
@@ -52,7 +54,7 @@ class MuslimCalendarCalendar(MuslimCalendarEntity, CalendarEntity):
         events.extend(
             _all_day(
                 date.fromisoformat(ms["gregorian"]),
-                f"Start of {ms['month_name']}",
+                names.month_start(ms["month"], lang),
                 "",
                 f"month_{ms['hijri']}",
             )

@@ -9,6 +9,7 @@
           "coordinates": "Koordinat khusus",
           "method": "Metode perhitungan",
           "asr_madhab": "Asar",
+          "names_language": "Bahasa nama bulan dan peristiwa",
           "fajr_angle": "Sudut Subuh",
           "isha_angle": "Sudut Isya"
         },
@@ -17,6 +18,7 @@
           "coordinates": "Hanya dipakai dengan “Koordinat khusus”.",
           "method": "Gunakan metode masjid Anda atau lembaga resmi negara Anda (Indonesia: Kemenag, sudut Subuh 20° dan Isya 18°, dengan metode Khusus).",
           "asr_madhab": "Hanafi: Asar dimulai saat bayangan dua kali panjang benda, lebih lambat daripada mazhab lain.",
+          "names_language": "Untuk status tanggal Hijriah, bulan, peristiwa, dan kalender. Atribut tetap dalam bahasa Inggris, dan nama Arab juga ada di atribut.",
           "fajr_angle": "Hanya dipakai dengan metode “Khusus”: kedalaman matahari di bawah ufuk, dalam derajat.",
           "isha_angle": "Hanya dipakai dengan metode “Khusus”: kedalaman matahari di bawah ufuk, dalam derajat."
         },
@@ -74,6 +76,7 @@
           "coordinates": "Koordinat khusus",
           "method": "Metode perhitungan",
           "asr_madhab": "Asar",
+          "names_language": "Bahasa nama bulan dan peristiwa",
           "fajr_angle": "Sudut Subuh",
           "isha_angle": "Sudut Isya"
         },
@@ -82,6 +85,7 @@
           "coordinates": "Hanya dipakai dengan “Koordinat khusus”.",
           "method": "Gunakan metode masjid Anda atau lembaga resmi negara Anda (Indonesia: Kemenag, sudut Subuh 20° dan Isya 18°, dengan metode Khusus).",
           "asr_madhab": "Hanafi: Asar dimulai saat bayangan dua kali panjang benda, lebih lambat daripada mazhab lain.",
+          "names_language": "Untuk status tanggal Hijriah, bulan, peristiwa, dan kalender. Atribut tetap dalam bahasa Inggris, dan nama Arab juga ada di atribut.",
           "fajr_angle": "Hanya dipakai dengan metode “Khusus”: kedalaman matahari di bawah ufuk, dalam derajat.",
           "isha_angle": "Hanya dipakai dengan metode “Khusus”: kedalaman matahari di bawah ufuk, dalam derajat."
         },
@@ -159,6 +163,14 @@
         "shafi": "Syafi'i, Maliki, Hanbali",
         "hanafi": "Hanafi"
       }
+    },
+    "names_language": {
+      "options": {
+        "en": "Inggris",
+        "ar": "Arab",
+        "fr": "Prancis",
+        "id": "Indonesia"
+      }
     }
   },
   "entity": {
@@ -231,6 +243,23 @@
       },
       "qibla_direction": {
         "name": "Arah kiblat"
+      },
+      "hijri_month": {
+        "name": "Bulan Hijriah",
+        "state": {
+          "muharram": "Muharram",
+          "safar": "Safar",
+          "rabi_al_awwal": "Rabiulawal",
+          "rabi_al_akhir": "Rabiulakhir",
+          "jumada_al_awwal": "Jumadilawal",
+          "jumada_al_akhir": "Jumadilakhir",
+          "rajab": "Rajab",
+          "shaban": "Syakban",
+          "ramadan": "Ramadan",
+          "shawwal": "Syawal",
+          "dhu_al_qadah": "Zulkaidah",
+          "dhu_al_hijjah": "Zulhijah"
+        }
       }
     },
     "calendar": {

@@ -9,6 +9,7 @@
           "coordinates": "Custom coordinates",
           "method": "Calculation method",
           "asr_madhab": "Asr",
+          "names_language": "Language of month and event names",
           "fajr_angle": "Fajr angle",
           "isha_angle": "Isha angle"
         },
@@ -17,6 +18,7 @@
           "coordinates": "Used only with “Custom coordinates”.",
           "method": "Use the method of your mosque or of the official body of your country.",
           "asr_madhab": "Hanafi: Asr starts when shadows are twice the length of objects, later than in the other schools.",
+          "names_language": "For the states of the Hijri date, month, events and the calendar. Attributes stay in English, and the Arabic names are also in the attributes.",
           "fajr_angle": "Used only with the “Custom” method: depth of the sun below the horizon, in degrees.",
           "isha_angle": "Used only with the “Custom” method: depth of the sun below the horizon, in degrees."
         },
@@ -74,6 +76,7 @@
           "coordinates": "Custom coordinates",
           "method": "Calculation method",
           "asr_madhab": "Asr",
+          "names_language": "Language of month and event names",
           "fajr_angle": "Fajr angle",
           "isha_angle": "Isha angle"
         },
@@ -82,6 +85,7 @@
           "coordinates": "Used only with “Custom coordinates”.",
           "method": "Use the method of your mosque or of the official body of your country.",
           "asr_madhab": "Hanafi: Asr starts when shadows are twice the length of objects, later than in the other schools.",
+          "names_language": "For the states of the Hijri date, month, events and the calendar. Attributes stay in English, and the Arabic names are also in the attributes.",
           "fajr_angle": "Used only with the “Custom” method: depth of the sun below the horizon, in degrees.",
           "isha_angle": "Used only with the “Custom” method: depth of the sun below the horizon, in degrees."
         },
@@ -159,6 +163,14 @@
         "shafi": "Shafi'i, Maliki, Hanbali",
         "hanafi": "Hanafi"
       }
+    },
+    "names_language": {
+      "options": {
+        "en": "English",
+        "ar": "Arabic",
+        "fr": "French",
+        "id": "Indonesian"
+      }
     }
   },
   "entity": {
@@ -231,6 +243,23 @@
       },
       "qibla_direction": {
         "name": "Qibla direction"
+      },
+      "hijri_month": {
+        "name": "Hijri month",
+        "state": {
+          "muharram": "Muharram",
+          "safar": "Safar",
+          "rabi_al_awwal": "Rabi al-Awwal",
+          "rabi_al_akhir": "Rabi al-Akhir",
+          "jumada_al_awwal": "Jumada al-Awwal",
+          "jumada_al_akhir": "Jumada al-Akhir",
+          "rajab": "Rajab",
+          "shaban": "Sha'ban",
+          "ramadan": "Ramadan",
+          "shawwal": "Shawwal",
+          "dhu_al_qadah": "Dhu al-Qa'dah",
+          "dhu_al_hijjah": "Dhu al-Hijjah"
+        }
       }
     },
     "calendar": {

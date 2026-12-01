@@ -42,6 +42,7 @@ from .const import (
     CONF_LOCATION,
     CONF_LON,
     CONF_METHOD,
+    CONF_NAMES_LANGUAGE,
     CONF_TULU_OFFSET,
     DEFAULT_ADJUST,
     DEFAULT_ANGLE,
@@ -59,6 +60,7 @@ from .const import (
     iqamah_key,
 )
 from .coordinator import entry_config
+from .names import DEFAULT_NAMES_LANGUAGE, NAMES_LANGUAGES
 
 CONF_COORDINATES = "coordinates"
 SECTION_ADJUSTMENTS = "adjustments"
@@ -109,6 +111,14 @@ def build_schema(hass: HomeAssistant, config: dict[str, Any]) -> vol.Schema:
     if location not in {o["value"] for o in options}:
         location = LOCATION_CUSTOM
     lat = config.get(CONF_LAT, hass.config.latitude)
+    # Entries of version 2.0 had English names; new ones follow Home Assistant.
+    ha_lang = (hass.config.language or "").split("-")[0]
+    names_language = config.get(
+        CONF_NAMES_LANGUAGE,
+        DEFAULT_NAMES_LANGUAGE
+        if CONF_METHOD in config or ha_lang not in NAMES_LANGUAGES
+        else ha_lang,
+    )
     lon = config.get(CONF_LON, hass.config.longitude)
 
     adjustments = {
@@ -145,6 +155,11 @@ def build_schema(hass: HomeAssistant, config: dict[str, Any]) -> vol.Schema:
                     mode=SelectSelectorMode.LIST,
                 )
             ),
+            vol.Required(CONF_NAMES_LANGUAGE, default=names_language): SelectSelector(
+                SelectSelectorConfig(
+                    options=list(NAMES_LANGUAGES), translation_key=CONF_NAMES_LANGUAGE
+                )
+            ),
             vol.Required(CONF_FAJR_ANGLE, default=float(config.get(CONF_FAJR_ANGLE, DEFAULT_ANGLE))): _angle(),
             vol.Required(CONF_ISHA_ANGLE, default=float(config.get(CONF_ISHA_ANGLE, DEFAULT_ANGLE))): _angle(),
             vol.Required(SECTION_ADJUSTMENTS): section(vol.Schema(adjustments), {"collapsed": True}),
@@ -179,6 +194,7 @@ def parse_input(
     data[CONF_LON] = lon
     data[CONF_METHOD] = user_input[CONF_METHOD]
     data[CONF_ASR_MADHAB] = user_input[CONF_ASR_MADHAB]
+    data[CONF_NAMES_LANGUAGE] = user_input[CONF_NAMES_LANGUAGE]
     if user_input[CONF_METHOD] == METHOD_CUSTOM:
         data[CONF_FAJR_ANGLE] = float(user_input[CONF_FAJR_ANGLE])
         data[CONF_ISHA_ANGLE] = float(user_input[CONF_ISHA_ANGLE])
