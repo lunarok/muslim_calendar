@@ -35,7 +35,9 @@ from .const import (
     CONF_ASR_MADHAB,
     CONF_FAJR_ANGLE,
     CONF_GHURUB_OFFSET,
+    CONF_HIJRI_DAY_START,
     CONF_HIJRI_OFFSET,
+    CONF_IMSAK_OFFSET,
     CONF_ISHA_ANGLE,
     CONF_ISTIWA_OFFSET,
     CONF_LAT,
@@ -47,11 +49,14 @@ from .const import (
     DEFAULT_ADJUST,
     DEFAULT_ANGLE,
     DEFAULT_GHURUB,
+    DEFAULT_HIJRI_DAY_START,
+    DEFAULT_IMSAK,
     DEFAULT_IQAMAH,
     DEFAULT_ISTIWA,
     DEFAULT_METHOD,
     DEFAULT_TULU,
     DOMAIN,
+    HIJRI_DAY_STARTS,
     LOCATION_CUSTOM,
     MADHAB_SHAFI,
     METHOD_CUSTOM,
@@ -128,6 +133,21 @@ def build_schema(hass: HomeAssistant, config: dict[str, Any]) -> vol.Schema:
     adjustments[
         vol.Required(CONF_HIJRI_OFFSET, default=int(config.get(CONF_HIJRI_OFFSET, 0)))
     ] = NumberSelector(NumberSelectorConfig(min=-2, max=2, step=1, mode=NumberSelectorMode.BOX))
+    adjustments[
+        vol.Required(
+            CONF_HIJRI_DAY_START,
+            default=config.get(CONF_HIJRI_DAY_START, DEFAULT_HIJRI_DAY_START),
+        )
+    ] = SelectSelector(
+        SelectSelectorConfig(
+            options=list(HIJRI_DAY_STARTS),
+            translation_key=CONF_HIJRI_DAY_START,
+            mode=SelectSelectorMode.LIST,
+        )
+    )
+    adjustments[
+        vol.Required(CONF_IMSAK_OFFSET, default=int(config.get(CONF_IMSAK_OFFSET, DEFAULT_IMSAK)))
+    ] = _minutes(0, 60)
     iqamah = {
         vol.Required(iqamah_key(p), default=int(config.get(iqamah_key(p), DEFAULT_IQAMAH[p]))): _minutes(0, 120)
         for p in PRAYERS
@@ -200,7 +220,7 @@ def parse_input(
         data[CONF_ISHA_ANGLE] = float(user_input[CONF_ISHA_ANGLE])
     for name in SECTIONS:
         for key, value in user_input.get(name, {}).items():
-            data[key] = int(value)
+            data[key] = value if key == CONF_HIJRI_DAY_START else int(value)
     return data, errors
 
 
@@ -214,7 +234,7 @@ class MuslimCalendarConfigFlow(ConfigFlow, domain=DOMAIN):
     """Add a location."""
 
     VERSION = 1
-    MINOR_VERSION = 2
+    MINOR_VERSION = 3
 
     async def async_step_user(
         self, user_input: dict[str, Any] | None = None

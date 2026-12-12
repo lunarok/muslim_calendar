@@ -14,7 +14,7 @@
           "isha_angle": "Angle de l'Isha"
         },
         "data_description": {
-          "location": "La maison, une personne ou un téléphone : les heures suivent sa position, mise à jour chaque heure. Choisissez « Coordonnées personnalisées » pour utiliser la carte ci-dessous.",
+          "location": "La maison, une personne ou un téléphone : les heures suivent sa position et sont recalculées dès qu'elle bouge. Choisissez « Coordonnées personnalisées » pour utiliser la carte ci-dessous.",
           "coordinates": "Utilisées seulement avec « Coordonnées personnalisées ».",
           "method": "Prenez la méthode de votre mosquée ou de l'organisme officiel de votre pays.",
           "asr_madhab": "Hanafite : l'Asr commence quand l'ombre vaut deux fois la taille des objets, plus tard que dans les autres écoles.",
@@ -32,10 +32,14 @@
               "adjust_asr": "Ajustement Asr",
               "adjust_maghrib": "Ajustement Maghrib",
               "adjust_isha": "Ajustement Isha",
-              "hijri_offset": "Décalage de la date hégirienne (jours)"
+              "hijri_offset": "Décalage de la date hégirienne (jours)",
+              "hijri_day_start": "Début du jour hégirien",
+              "imsak_offset": "Imsak (minutes avant le Fajr)"
             },
             "data_description": {
-              "hijri_offset": "La date hégirienne suit le calendrier Umm al-Qura. Décalez-la d'un ou deux jours si votre pays suit l'observation de la lune."
+              "hijri_offset": "La date hégirienne suit le calendrier Umm al-Qura. Décalez-la d'un ou deux jours si votre pays suit l'observation de la lune.",
+              "hijri_day_start": "En droit musulman, le jour commence au coucher du soleil : la date hégirienne change au Maghrib, et les nuits comme Laylat al-Qadr commencent la veille au soir. Choisissez minuit pour garder la date hégirienne sur le jour grégorien.",
+              "imsak_offset": "Début du jeûne pendant le Ramadan. 10 minutes est une précaution courante ; certains utilisent 0, d'autres 15 ou 20 : suivez votre mosquée."
             }
           },
           "iqamah": {
@@ -81,7 +85,7 @@
           "isha_angle": "Angle de l'Isha"
         },
         "data_description": {
-          "location": "La maison, une personne ou un téléphone : les heures suivent sa position, mise à jour chaque heure. Choisissez « Coordonnées personnalisées » pour utiliser la carte ci-dessous.",
+          "location": "La maison, une personne ou un téléphone : les heures suivent sa position et sont recalculées dès qu'elle bouge. Choisissez « Coordonnées personnalisées » pour utiliser la carte ci-dessous.",
           "coordinates": "Utilisées seulement avec « Coordonnées personnalisées ».",
           "method": "Prenez la méthode de votre mosquée ou de l'organisme officiel de votre pays.",
           "asr_madhab": "Hanafite : l'Asr commence quand l'ombre vaut deux fois la taille des objets, plus tard que dans les autres écoles.",
@@ -99,10 +103,14 @@
               "adjust_asr": "Ajustement Asr",
               "adjust_maghrib": "Ajustement Maghrib",
               "adjust_isha": "Ajustement Isha",
-              "hijri_offset": "Décalage de la date hégirienne (jours)"
+              "hijri_offset": "Décalage de la date hégirienne (jours)",
+              "hijri_day_start": "Début du jour hégirien",
+              "imsak_offset": "Imsak (minutes avant le Fajr)"
             },
             "data_description": {
-              "hijri_offset": "La date hégirienne suit le calendrier Umm al-Qura. Décalez-la d'un ou deux jours si votre pays suit l'observation de la lune."
+              "hijri_offset": "La date hégirienne suit le calendrier Umm al-Qura. Décalez-la d'un ou deux jours si votre pays suit l'observation de la lune.",
+              "hijri_day_start": "En droit musulman, le jour commence au coucher du soleil : la date hégirienne change au Maghrib, et les nuits comme Laylat al-Qadr commencent la veille au soir. Choisissez minuit pour garder la date hégirienne sur le jour grégorien.",
+              "imsak_offset": "Début du jeûne pendant le Ramadan. 10 minutes est une précaution courante ; certains utilisent 0, d'autres 15 ou 20 : suivez votre mosquée."
             }
           },
           "iqamah": {
@@ -170,6 +178,12 @@
         "ar": "Arabe",
         "fr": "Français",
         "id": "Indonésien"
+      }
+    },
+    "hijri_day_start": {
+      "options": {
+        "maghrib": "Maghrib (coucher du soleil)",
+        "midnight": "Minuit"
       }
     }
   },
@@ -266,6 +280,17 @@
       "islamic_events": {
         "name": "Événements islamiques"
       }
+    },
+    "binary_sensor": {
+      "makruh_time": {
+        "name": "Moment makruh"
+      }
+    }
+  },
+  "issues": {
+    "deprecated_makruh_sensor": {
+      "title": "Capteur makruh remplacé par un capteur binaire",
+      "description": "`{old}` (0/1) est remplacé par `{new}` (activé/désactivé), dont l'attribut `current` indique le moment makruh en cours (tulu, istiwa ou ghurub). Mettez à jour vos automatisations et tableaux de bord : l'ancien capteur sera supprimé en version 2.4. Désactivez-le pour masquer ce message."
     }
   }
 }

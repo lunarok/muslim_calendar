@@ -42,13 +42,15 @@ lain.
 
 | Pengaturan | Saran |
 |---|---|
-| **Lokasi** | rumah, seseorang, atau ponsel (jadwal mengikuti posisinya, diperbarui setiap jam), atau koordinat khusus di peta |
+| **Lokasi** | rumah, seseorang, atau ponsel (jadwal dan kiblat mengikuti posisinya dan dihitung ulang begitu posisinya berubah), atau koordinat khusus di peta |
 | **Metode perhitungan** | pakai metode masjid Anda atau lembaga resmi negara Anda (di Indonesia, Kemenag memakai Subuh 20° / Isya 18°: pilih **Khusus** dengan sudut itu) |
 | **Asar** | Syafi'i, Maliki, Hanbali (bayangan = 1×) atau Hanafi (bayangan = 2×, lebih lambat) |
 | **Sudut Subuh / Isya** | hanya untuk metode « Khusus » |
 | **Bahasa nama bulan dan peristiwa** | lihat [§ 5](#5-bahasa-nama-hijriah) |
 | **Sesuaikan waktu** | menit yang ditambah atau dikurangi pada setiap salat, agar sesuai jadwal masjid |
 | **Selisih tanggal Hijriah** | −2 sampai +2 hari jika negara Anda mengikuti rukyat |
+| **Awal hari Hijriah** | **Magrib** (bawaan untuk entri baru): tanggal Hijriah berganti saat matahari terbenam dan malam-malam (Lailatul Qadar, Nisfu Syakban, Isra Mikraj, sepuluh malam terakhir) dimulai sejak petang sebelumnya. **Tengah malam**: perilaku sebelum 2.3, dipertahankan untuk entri yang sudah ada |
+| **Imsak** | menit sebelum Subuh (bawaan 10; 0, 15, atau 20 tergantung masjid) |
 | **Ikamah** | menit antara azan dan ikamah (10; 5 untuk Magrib dan Isya) |
 | **Waktu makruh** | lama waktu setelah matahari terbit, sebelum tengah hari, dan sebelum terbenam |
 
@@ -79,7 +81,7 @@ Kartu menemukan entitas perangkat sendiri, meskipun namanya diubah.
 |---|---|---|
 | Subuh, Terbit, Zuhur, Asar, Magrib, Isya | waktu hari ini | memicu azan |
 | Ikamah Subuh… Isya | waktu ikamah | pengingat sebelum ikamah |
-| Imsak | 10 menit sebelum Subuh | sahur di bulan Ramadan |
+| Imsak | beberapa menit sebelum Subuh (dapat diatur, bawaan 10) | sahur di bulan Ramadan |
 | Tahajud | awal sepertiga malam terakhir | bangun untuk salat malam |
 | Salat berikutnya | `Fajr`… `Isha` | atribut `next_prayer_key`, `next_prayer_name`, `next_prayer_time`, `next_prayer_minutes_until`, `next_prayer_iqamah` |
 | Waktu salat berikutnya | `HH:MM` | tampilan |
@@ -87,8 +89,9 @@ Kartu menemukan entitas perangkat sendiri, meskipun namanya diubah.
 | Tanggal Hijriah (dan besok) | `21 Jumadilakhir 1448` | tampilan; atribut `hijri_day`, `hijri_month`, `hijri_year`, `hijri_date_arabic`… |
 | Bulan Hijriah | `ramadan`, `shawwal`… (ditampilkan terjemahannya) | otomasi Ramadan |
 | Bulan berikutnya | bulan Hijriah berikutnya | atribut `month_<bulan>`: tanggal mulai |
-| Peristiwa | hari besar berikutnya | atribut `next_event_name`, `next_event_date`, `event_<peristiwa>` |
-| Waktu makruh | `1` saat waktu makruh, selain itu `0` | |
+| Peristiwa | hari besar berikutnya | atribut `next_event_name`, `next_event_date`, `event_<peristiwa>`; sejak 2.3 `next_event_start`, `next_event_end` (malam dimulai saat Magrib sehari sebelumnya) dan `next_event_night` |
+| Waktu makruh (sensor biner) | aktif saat waktu makruh | atribut `current`: `tulu`, `istiwa`, atau `ghurub` |
+| Makruh ibadah (usang) | `1` saat waktu makruh, selain itu `0` | diganti sensor biner, dihapus di 2.4; tidak dibuat untuk entri baru |
 | Arah kiblat | derajat dari utara | |
 | Hari besar Islam (kalender) | hari besar dan awal bulan | kalender Home Assistant |
 
@@ -241,7 +244,7 @@ menit di **Sesuaikan waktu**.
 Gunakan **Selisih tanggal Hijriah** (±1 atau ±2 hari).
 
 **Jadwal mengikuti ponsel tetapi tidak berubah.**
-Posisi dibaca ulang setiap jam. Pastikan pelacak ponsel memiliki koordinat
+Posisi diikuti secara langsung (mulai perpindahan sekitar 1 km). Pastikan pelacak ponsel memiliki koordinat
 (pelacak berbasis zona saja tidak punya).
 
 **Kartu tidak muncul setelah pembaruan.**

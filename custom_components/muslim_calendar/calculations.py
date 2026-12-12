@@ -23,13 +23,16 @@ from adhanpy.util.DateComponents import DateComponents
 from adhanpy.util.TimeComponents import TimeComponents
 
 from .const import (
+    DAY_START_MAGHRIB,
+    DAY_START_MIDNIGHT,
+    DEFAULT_IMSAK,
     HIJRI_MONTH_KEYS,
     HIJRI_MONTHS_EN,
-    IMSAK_MINUTES,
     ISLAMIC_EVENTS,
     ISLAMIC_PERIODS,
     MADHAB_HANAFI,
     METHOD_CUSTOM,
+    NIGHT_EVENTS,
     PRAYERS,
 )
 
@@ -77,6 +80,8 @@ class Settings:
     tulu: int = 20
     istiwa: int = 10
     ghurub: int = 15
+    imsak: int = DEFAULT_IMSAK
+    day_start: str = DAY_START_MIDNIGHT
 
 
 def _parameters(settings: Settings) -> tuple[CalculationParameters, float | None]:
@@ -214,9 +219,21 @@ def in_forbidden_slot(slots: dict[str, datetime], now: datetime) -> bool:
     )
 
 
-def imsak(fajr: datetime) -> datetime:
-    """Imsak: a few minutes before Fajr."""
-    return fajr - timedelta(minutes=IMSAK_MINUTES)
+def imsak(fajr: datetime, minutes: int = DEFAULT_IMSAK) -> datetime:
+    """Imsak: a few minutes before Fajr (10 by default, set in the options)."""
+    return fajr - timedelta(minutes=minutes)
+
+
+def current_slot(slots: dict[str, datetime], now: datetime) -> str | None:
+    """Name of the makruh slot we are in (tulu, istiwa, ghurub), or None."""
+    return next(
+        (
+            name
+            for name in ("tulu", "istiwa", "ghurub")
+            if slots[f"{name}_start"] <= now < slots[f"{name}_end"]
+        ),
+        None,
+    )
 
 
 # --------------------------------------------------------------------------
@@ -244,8 +261,23 @@ def hijri_info(day: date, offset: int = 0) -> dict[str, Any]:
     }
 
 
+def hijri_day_of(day: Day, settings: Settings, now: datetime) -> date:
+    """Gregorian day whose Hijri date is the current one.
+
+    With the day starting at Maghrib, the evening already belongs to the
+    Hijri date of tomorrow.
+    """
+    if settings.day_start == DAY_START_MAGHRIB and now >= day.times["maghrib"]:
+        return day.today + timedelta(days=1)
+    return day.today
+
+
 def find_events(start: date, days: int = 400, offset: int = 0) -> list[dict[str, Any]]:
-    """Islamic events from ``start`` on, one entry per day of each event."""
+    """Islamic events from ``start`` on, one entry per day of each event.
+
+    ``night`` is True for the events that are a night: the night before the
+    Gregorian day of their Hijri date.
+    """
     events = []
     for i in range(days):
         day = start + timedelta(days=i)
@@ -265,6 +297,7 @@ def find_events(start: date, days: int = 400, offset: int = 0) -> list[dict[str,
             events.append(
                 {
                     **info,
+                    "night": info["name"] in NIGHT_EVENTS,
                     "date": day.isoformat(),
                     "gregorian": day.isoformat(),
                     "hijri": f"{h.day:02d}-{h.month:02d}-{h.year}",
@@ -273,15 +306,27 @@ def find_events(start: date, days: int = 400, offset: int = 0) -> list[dict[str,
     return events
 
 
-def find_month_starts(start: date, count: int = 12, offset: int = 0) -> list[dict[str, Any]]:
-    """First Gregorian day of the next ``count`` Hijri months."""
+def _hijri_or_none(day: date, offset: int) -> hijridate.Hijri | None:
+    try:
+        return hijri(day, offset)
+    except (OverflowError, ValueError):
+        return None
+
+
+def find_month_starts(
+    start: date, count: int = 12, offset: int = 0, days: int = 400
+) -> list[dict[str, Any]]:
+    """First Gregorian day of the next ``count`` Hijri months (after ``start``)."""
     starts: list[dict[str, Any]] = []
-    previous = hijri(start, offset).month
+    previous = _hijri_or_none(start, offset)
     day = start
-    while len(starts) < count and day < start + timedelta(days=400):
+    while len(starts) < count and day < start + timedelta(days=days):
         day += timedelta(days=1)
-        h = hijri(day, offset)
-        if h.month != previous:
+        h = _hijri_or_none(day, offset)
+        if h is None:
+            previous = None
+            continue
+        if previous is not None and h.month != previous.month:
             starts.append(
                 {
                     "date": day.isoformat(),
@@ -291,8 +336,66 @@ def find_month_starts(start: date, count: int = 12, offset: int = 0) -> list[dic
                     "hijri": f"01-{h.month:02d}-{h.year}",
                 }
             )
-        previous = h.month
+        previous = h
     return starts
+
+
+def event_span(
+    event: dict[str, Any], settings: Settings, tz: ZoneInfo
+) -> tuple[datetime, datetime, bool]:
+    """Start, end and all-day flag of an event.
+
+    A day is all day. With the Hijri day starting at Maghrib, a night runs
+    from Maghrib of the evening before to Fajr of its Gregorian day.
+    """
+    day = date.fromisoformat(event["gregorian"])
+    if event.get("night") and settings.day_start == DAY_START_MAGHRIB:
+        eve = day_times(settings, day - timedelta(days=1), tz)
+        morning = day_times(settings, day, tz)
+        return eve["maghrib"], morning["fajr"], False
+    start = datetime(day.year, day.month, day.day, tzinfo=tz)
+    return start, start + timedelta(days=1), True
+
+
+def with_spans(
+    events: list[dict[str, Any]], settings: Settings, tz: ZoneInfo
+) -> list[dict[str, Any]]:
+    """Events with their ``start``, ``end`` and ``all_day``."""
+    result = []
+    for event in events:
+        start, end, all_day = event_span(event, settings, tz)
+        result.append({**event, "start": start, "end": end, "all_day": all_day})
+    return result
+
+
+# Longest range the calendar computes at once: ten years.
+MAX_CALENDAR_DAYS = 3660
+
+
+def calendar_items(
+    settings: Settings, start: date, end: date, tz: ZoneInfo
+) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
+    """Events and month starts between two days, both included.
+
+    Computed on demand, so the calendar shows past months and years ahead.
+    Days outside the Umm al-Qura table (1924-2077) have no event.
+    """
+    end = min(end, start + timedelta(days=MAX_CALENDAR_DAYS))
+    days = (end - start).days + 1
+    if days <= 0:
+        return [], []
+    # Nights start the evening before: look one day further.
+    events = find_events(start, days + 1, settings.hijri_offset)
+    first = datetime(start.year, start.month, start.day, tzinfo=tz)
+    events = [
+        ev
+        for ev in with_spans(events, settings, tz)
+        if ev["start"].date() <= end and ev["end"] > first
+    ]
+    months = find_month_starts(
+        start - timedelta(days=1), count=days, offset=settings.hijri_offset, days=days
+    )
+    return events, [m for m in months if m["gregorian"] <= end.isoformat()]
 
 
 def qibla_direction(lat: float, lon: float) -> float:

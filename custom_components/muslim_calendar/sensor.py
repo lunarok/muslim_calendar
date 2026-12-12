@@ -70,6 +70,10 @@ def _events_attrs(data: Data) -> dict[str, Any]:
         "next_event_date": nxt.get("gregorian", ""),
         "next_event_hijri": nxt.get("hijri", ""),
         "next_event_arabic": nxt.get("arabic", ""),
+        # Added in 2.3: a night starts at Maghrib of the evening before.
+        "next_event_start": nxt["start"].isoformat() if nxt else "",
+        "next_event_end": nxt["end"].isoformat() if nxt else "",
+        "next_event_night": bool(nxt.get("night")),
     }
     for name, event in data["event_by_type"].items():
         attrs[f"event_{event_attribute_key(name)}"] = event["gregorian"]
@@ -95,6 +99,8 @@ class MuslimCalendarSensorDescription(SensorEntityDescription):
     unique_id: str
     value_fn: Callable[[Data], Any]
     attrs_fn: Callable[[Data], dict[str, Any]] | None = None
+    # Only for the entry that existed before 2.3.
+    legacy_only: bool = False
 
 
 _ICONS = {
@@ -244,8 +250,11 @@ SENSORS: tuple[MuslimCalendarSensorDescription, ...] = (
         icon="mdi:cancel",
         value_fn=lambda data: data["forbidden_now"],
         attrs_fn=lambda data: {
-            key: _hhmm(value) for key, value in data["forbidden_slots"].items()
+            **{key: _hhmm(value) for key, value in data["forbidden_slots"].items()},
+            "current": data["forbidden_current"],
         },
+        # Replaced by a binary sensor in 2.3; kept one version for automations.
+        legacy_only=True,
     ),
     MuslimCalendarSensorDescription(
         key="qibla_direction",
@@ -271,7 +280,9 @@ async def async_setup_entry(
     """Set up the sensors."""
     coordinator = entry.runtime_data
     async_add_entities(
-        MuslimCalendarSensor(coordinator, description) for description in SENSORS
+        MuslimCalendarSensor(coordinator, description)
+        for description in SENSORS
+        if coordinator.uses_legacy_ids or not description.legacy_only
     )
 
 

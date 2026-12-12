@@ -21,6 +21,12 @@ CONF_NAMES_LANGUAGE = "names_language"
 CONF_TULU_OFFSET = "tulu_offset"
 CONF_ISTIWA_OFFSET = "istiwa_offset"
 CONF_GHURUB_OFFSET = "ghurub_offset"
+CONF_IMSAK_OFFSET = "imsak_offset"
+CONF_HIJRI_DAY_START = "hijri_day_start"
+# Stored by the migration to 1.3: True for the entry that owns the unique IDs
+# of version 2.0 (``muslim_calendar_<key>``). Entries created later use IDs
+# scoped by their entry ID, so that several entries can coexist.
+CONF_LEGACY_IDS = "legacy_unique_ids"
 
 LOCATION_CUSTOM = "custom"
 DEFAULT_LAT = 47.4
@@ -37,7 +43,14 @@ DEFAULT_ISTIWA = 10
 DEFAULT_GHURUB = 15
 DEFAULT_ANGLE = 18.0
 DEFAULT_METHOD = "makkah"
-IMSAK_MINUTES = 10
+DEFAULT_IMSAK = 10
+
+# When the Hijri day starts. In Islamic law the day starts at sunset
+# (Maghrib); entries created before 2.3 keep midnight until changed.
+DAY_START_MAGHRIB = "maghrib"
+DAY_START_MIDNIGHT = "midnight"
+HIJRI_DAY_STARTS = (DAY_START_MAGHRIB, DAY_START_MIDNIGHT)
+DEFAULT_HIJRI_DAY_START = DAY_START_MAGHRIB
 
 
 def adjust_key(prayer: str) -> str:
@@ -102,6 +115,12 @@ ISLAMIC_EVENTS = {
     (12, 9): {"name": "Day of Arafat", "arabic": "يوم عرفة"},
     (12, 10): {"name": "Eid al-Adha", "arabic": "عيد الأضحى"},
 }
+
+# Events that are a night: the night before the Gregorian day of the Hijri
+# date (Laylat al-Qadr of the 27th starts at Maghrib of the 26th).
+NIGHT_EVENTS = frozenset(
+    {"Al-Isra wal-Miraj", "Laylat al-Barahah", "Laylat al-Qadr", "Last 10 Nights of Ramadan"}
+)
 
 # Events over a range of Hijri days: (month, first day, last day).
 ISLAMIC_PERIODS = (
