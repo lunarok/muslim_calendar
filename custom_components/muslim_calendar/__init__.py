@@ -21,7 +21,9 @@ from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers import issue_registry as ir
 from homeassistant.helpers.typing import ConfigType
 
+from .assist import async_register_intents, async_update_sentences
 from .const import (
+    CONF_ASSIST_SENTENCES,
     CONF_DEVICE_IDENTIFIER,
     CONF_EXTRA_EVENTS,
     CONF_HIJRI_DAY_START,
@@ -34,6 +36,7 @@ from .const import (
     CONF_NAMES_LANGUAGE,
     CONF_UNIQUE_ID_PREFIX,
     DAY_START_MIDNIGHT,
+    DEFAULT_ASSIST_SENTENCES,
     DEFAULT_TITLE,
     DOMAIN,
     LOCATION_CUSTOM,
@@ -54,6 +57,7 @@ PLATFORMS: list[Platform] = [
     Platform.CALENDAR,
     Platform.EVENT,
     Platform.SENSOR,
+    Platform.SWITCH,
 ]
 
 # Version of the entry since 2.5 (one entry, subentries).
@@ -77,6 +81,7 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
     """Load the card in the frontend and register the actions."""
     await async_register_frontend(hass)
     async_setup_services(hass)
+    async_register_intents(hass)
     await async_merge_entries(hass)
     return True
 
@@ -95,6 +100,15 @@ async def async_setup_entry(hass: HomeAssistant, entry: MuslimCalendarConfigEntr
         coordinator.async_start_clock()
     entry.async_on_unload(entry.add_update_listener(_async_reload))
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
+    # Sentences of the local Assist agent (2.7).
+    entry.async_create_task(
+        hass,
+        async_update_sentences(
+            hass,
+            bool(entry_config(entry).get(CONF_ASSIST_SENTENCES, DEFAULT_ASSIST_SENTENCES)),
+        ),
+        f"{DOMAIN} Assist sentences",
+    )
     return True
 
 
@@ -106,6 +120,19 @@ async def _async_reload(hass: HomeAssistant, entry: MuslimCalendarConfigEntry) -
 async def async_unload_entry(hass: HomeAssistant, entry: MuslimCalendarConfigEntry) -> bool:
     """Unload a config entry."""
     return await hass.config_entries.async_unload_platforms(entry, PLATFORMS)
+
+
+async def async_remove_entry(hass: HomeAssistant, entry: MuslimCalendarConfigEntry) -> None:
+    """Remove the Assist sentences written by the integration.
+
+    An entry of 2.4 merged into another one is removed too: the sentences
+    stay as long as an entry remains.
+    """
+    if not any(
+        other.entry_id != entry.entry_id
+        for other in hass.config_entries.async_entries(DOMAIN)
+    ):
+        await async_update_sentences(hass, False)
 
 
 async def async_migrate_entry(hass: HomeAssistant, entry: MuslimCalendarConfigEntry) -> bool:

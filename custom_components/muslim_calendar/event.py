@@ -3,6 +3,8 @@
 They fire with the bus event ``muslim_calendar_prayer``. In an automation,
 the trigger is a change of state of ``event.<location>_adhan`` with the
 attribute ``event_type`` (``fajr``... ``isha``, ``jumua`` on Fridays).
+Since 2.7 an adhan has the attribute ``adhan_enabled``: the state of the
+adhan switch of its prayer.
 """
 
 from __future__ import annotations
@@ -13,7 +15,7 @@ from homeassistant.components.event import EventEntity
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 
-from .const import JUMUA, KIND_ADHAN, KIND_IQAMAH, PRAYERS
+from .const import ATTR_ADHAN_ENABLED, JUMUA, KIND_ADHAN, KIND_IQAMAH, PRAYERS
 from .coordinator import MuslimCalendarConfigEntry, MuslimCalendarCoordinator
 from .entity import MuslimCalendarEntity
 
@@ -59,5 +61,9 @@ class PrayerEvent(MuslimCalendarEntity, EventEntity):
     def _on_prayer(self, prayer: str, kind: str, at: datetime) -> None:
         if kind != self._kind or prayer not in self._attr_event_types:
             return
-        self._trigger_event(prayer, {"time": at.isoformat()})
+        data: dict[str, object] = {"time": at.isoformat()}
+        if kind == KIND_ADHAN:
+            # For the adhan blueprint: the switch of the prayer (2.7).
+            data[ATTR_ADHAN_ENABLED] = self.coordinator.adhan_enabled.get(prayer, True)
+        self._trigger_event(prayer, data)
         self.async_write_ha_state()

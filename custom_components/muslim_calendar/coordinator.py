@@ -10,7 +10,8 @@ more than about 1 km recomputes the day at once.
 Since 2.5 there is one coordinator per location (config subentry). Its
 settings are the shared settings of the entry (Hijri calendar, names,
 additional events) with the settings of the location over them. At each
-adhan and iqamah it fires ``muslim_calendar_prayer`` on the bus.
+adhan and iqamah it fires ``muslim_calendar_prayer`` on the bus and, since
+2.7, plays the adhan when the location has players and its switch is on.
 """
 
 from __future__ import annotations
@@ -23,7 +24,13 @@ from typing import Any
 from zoneinfo import ZoneInfo
 
 from homeassistant.config_entries import ConfigEntry, ConfigSubentry
-from homeassistant.core import CALLBACK_TYPE, Event, EventStateChangedData, HomeAssistant, callback
+from homeassistant.core import (
+    CALLBACK_TYPE,
+    Event,
+    EventStateChangedData,
+    HomeAssistant,
+    callback,
+)
 from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers.device_registry import DeviceEntryType, DeviceInfo
 from homeassistant.helpers.event import (
@@ -34,7 +41,11 @@ from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, Upda
 from homeassistant.util import dt as dt_util
 
 from . import calculations as calc
+from .adhan import AdhanPlayer
 from .const import (
+    ADHAN_DEFAULT_OFF,
+    ADHAN_PRAYERS,
+    ATTR_ADHAN_ENABLED,
     CONF_ASR_MADHAB,
     CONF_DEVICE_IDENTIFIER,
     CONF_EXTRA_EVENTS,
@@ -48,9 +59,9 @@ from .const import (
     CONF_ISTIWA_OFFSET,
     CONF_JUMUA_TIME,
     CONF_LAT,
-    CONF_MAKRUH_FASTS,
     CONF_LOCATION,
     CONF_LON,
+    CONF_MAKRUH_FASTS,
     CONF_METHOD,
     CONF_MONTH_STARTS,
     CONF_NAMES_LANGUAGE,
@@ -64,9 +75,9 @@ from .const import (
     DEFAULT_IMSAK,
     DEFAULT_IQAMAH,
     DEFAULT_ISTIWA,
-    DEFAULT_MAKRUH_FASTS,
     DEFAULT_LAT,
     DEFAULT_LON,
+    DEFAULT_MAKRUH_FASTS,
     DEFAULT_METHOD,
     DEFAULT_TULU,
     DEVICE_MANUFACTURER,
@@ -74,6 +85,7 @@ from .const import (
     DOMAIN,
     EVENT_PRAYER,
     JUMUA_DURATION_MINUTES,
+    KIND_ADHAN,
     LOCATION_CUSTOM,
     MADHAB_SHAFI,
     PRAYERS,
@@ -138,6 +150,12 @@ class MuslimCalendarCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         self._unsub_minute: CALLBACK_TYPE | None = None
         self._last_tick: datetime | None = None
         self._prayer_listeners: list[PrayerListener] = []
+        # Player of the adhan and state of its switches (2.7), restored by
+        # the switches.
+        self.adhan = AdhanPlayer(hass, self.config, subentry.title)
+        self.adhan_enabled: dict[str, bool] = {
+            prayer: prayer not in ADHAN_DEFAULT_OFF for prayer in ADHAN_PRAYERS
+        }
         self.unique_id_prefix: str = subentry.data.get(
             CONF_UNIQUE_ID_PREFIX, subentry.subentry_id
         )
@@ -365,18 +383,20 @@ class MuslimCalendarCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         for at, prayer, kind in self.data["prayer_moments"]:
             if not last < at <= now:
                 continue
-            self.hass.bus.async_fire(
-                EVENT_PRAYER,
-                {
-                    "entry_id": self.config_entry.entry_id,
-                    "subentry_id": self.subentry.subentry_id,
-                    "device_id": self.device_id,
-                    "location": self.subentry.title,
-                    "prayer": prayer,
-                    "kind": kind,
-                    "time": at.isoformat(),
-                },
-            )
+            data = {
+                "entry_id": self.config_entry.entry_id,
+                "subentry_id": self.subentry.subentry_id,
+                "device_id": self.device_id,
+                "location": self.subentry.title,
+                "prayer": prayer,
+                "kind": kind,
+                "time": at.isoformat(),
+            }
+            enabled = self.adhan_enabled.get(prayer, True)
+            if kind == KIND_ADHAN:
+                data[ATTR_ADHAN_ENABLED] = enabled
+            self.hass.bus.async_fire(EVENT_PRAYER, data)
+            self.adhan.on_prayer(prayer, kind, at, enabled)
             for listener in list(self._prayer_listeners):
                 listener(prayer, kind, at)
 

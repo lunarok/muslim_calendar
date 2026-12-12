@@ -68,3 +68,25 @@ get_hijri:
       example: "2027-03-10"
       selector:
         date:
+
+play_adhan:
+  fields:
+    device_id:
+      required: false
+      selector:
+        device:
+          integration: muslim_calendar
+          multiple: true
+    prayer:
+      required: false
+      default: dhuhr
+      selector:
+        select:
+          translation_key: adhan_prayer
+          options:
+            - fajr
+            - dhuhr
+            - asr
+            - maghrib
+            - isha
+            - jumua

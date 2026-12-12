@@ -22,7 +22,9 @@ It ships with its own Lovelace card, loaded automatically: no resource to add by
 - **Islamic events** and **Hijri month starts**, as sensors and as a native **calendar**, with optional additional events (Tasu'a, Tarwiyah, Tashriq, white days, Mondays and Thursdays, six days of Shawwal, odd nights)
 - **Prayer events** at each adhan and iqamah (`muslim_calendar_prayer` and event entities), and **Jumu'a**
 - **Fasting** (recommended and forbidden days, with the coming ones), **Ramadan** and **sacred nights** binary sensors, and **iftar and imsak countdowns** every day
-- **Actions** `get_times` (timetable of a day, a month or a year) and `get_hijri`
+- **Adhan**: played by the integration on the players of each location, with an adhan for Fajr, a volume, and a switch per prayer
+- **Assist**: "at what time is Asr?", "when does Ramadan start?", with the local agent (English, French, Indonesian, Arabic) or an AI agent
+- **Actions** `get_times` (timetable of a day, a month or a year), `get_hijri` and `play_adhan`
 - **Qibla direction**
 - **Card**: prayer times, next prayer, timeline with the makruh times, Ramadan countdowns and fasting, Hijri date, next events, Qibla compass, and printable timetables of the month and of Ramadan
 - Configured from the UI, in English, French, Indonesian and Arabic (partly in German, Spanish, Italian, Malay, Turkish, Chinese, Urdu and Persian)
@@ -176,13 +178,39 @@ Entity names follow the language of Home Assistant. The states of the Hijri date
 | Fasting recommended (binary sensor) | `on` when fasting today is a Sunnah | `reasons`, `forbidden`, `forbidden_reason`, `tomorrow`, `tomorrow_reasons`, `tomorrow_forbidden` |
 | Ramadan (binary sensor) | `on` in Ramadan (from Maghrib of the eve when the day starts at Maghrib) | `day`, `last_ten_nights`, `fasting_today`, `fasting_day`, `fasting_tomorrow` |
 | Sacred night (binary sensor) | `on` from Maghrib to Fajr of a sacred night | `name`, `arabic`, `start`, `end`, `nights` |
-| Adhan, Iqamah (event) | last adhan or iqamah | `event_type` (`fajr` … `isha`, `jumua`), `time` |
+| Adhan, Iqamah (event) | last adhan or iqamah | `event_type` (`fajr` … `isha`, `jumua`), `time`, `adhan_enabled` (adhan) |
+| Adhan Fajr … Isha, Adhan Jumua (switch) | `on` when the adhan of the prayer is played (Jumu'a off by default: Dhuhr already plays on Fridays); kept after a restart | |
 | Qibla direction | degrees from North | `qibla_degrees`, `qibla_cardinal` |
 | Islamic events (calendar) | events and month starts, any range; nights from Maghrib to Fajr when the day starts at Maghrib | |
 
+## Adhan
+
+In the settings of a location (⋮ → **Reconfigure**), the **Adhan** section sets:
+
+- **Players**: where the adhan plays. Empty: nothing plays, the prayer events still fire.
+- **Adhan** and **Adhan of Fajr**: audio files picked from your media (for example *My media*, the `media/` folder). No adhan ships with the integration. Fajr uses the first one when it has none.
+- **Volume**: set for the adhan, then set back when it ends (at the latest after 7 minutes). 0 keeps the volume of the player.
+
+At the adhan of a prayer whose **Adhan** switch is on, it plays on every player at once. A player that supports announcements (Sonos, Music Assistant, ESPHome, Google Cast…) pauses its music and resumes it by itself; any other player that is playing is paused first and stays paused: Home Assistant has no generic way to resume it.
+
+The switches turn an adhan off from a dashboard or an automation (guests, holidays, Fajr in a bedroom). The action `muslim_calendar.play_adhan` (`device_id`, `prayer`) plays an adhan at once, whatever its switch, to test the settings.
+
+## Assist
+
+Muslim Calendar answers four questions, in the language of the question (English, French, Indonesian or Arabic; English otherwise), for every location:
+
+| Question | Intent |
+|---|---|
+| "At what time is Asr?" (the next one: tomorrow's when today's is past; also imsak, sunrise, Jumu'a) | `MuslimCalendarPrayerTime` |
+| "What is the next prayer?" | `MuslimCalendarNextPrayer` |
+| "What is the Hijri date?" | `MuslimCalendarHijriDate` |
+| "When does Ramadan start?" (Eids, Arafat, Islamic New Year, Ashura, Mawlid, Isra and Mi'raj, mid-Sha'ban, Laylat al-Qadr) | `MuslimCalendarNextEvent` |
+
+An **AI agent** (OpenAI, Anthropic, Google…) with the Assist API gets them as tools: nothing to set. The **local agent** of Home Assistant only knows the sentences of the files in `custom_sentences/`; Home Assistant offers no other way for a custom integration to add sentences. So with the option **Assist sentences** (on by default), the integration writes `custom_sentences/<language>/muslim_calendar.yaml` for `en`, `fr`, `id` and `ar`, updates them at each start, and removes them when the option is turned off or the integration is removed. To change the sentences, remove the first line of a file (`# Managed by Muslim Calendar`): it is then yours and never touched again.
+
 ## Prayer events and actions
 
-At each adhan and iqamah of a location, the integration fires `muslim_calendar_prayer` with `entry_id`, `subentry_id`, `device_id`, `location`, `prayer` (`fajr` … `isha`, `jumua` on Friday at the Jumu'a time), `kind` (`adhan` or `iqamah`) and `time`; the event entities **Adhan** and **Iqamah** of the location fire too. Nothing fires for a time that passed while Home Assistant was stopped.
+At each adhan and iqamah of a location, the integration fires `muslim_calendar_prayer` with `entry_id`, `subentry_id`, `device_id`, `location`, `prayer` (`fajr` … `isha`, `jumua` on Friday at the Jumu'a time), `kind` (`adhan` or `iqamah`), `time` and, for an adhan, `adhan_enabled` (its switch); the event entities **Adhan** and **Iqamah** of the location fire too. Nothing fires for a time that passed while Home Assistant was stopped.
 
 `muslim_calendar.get_times` returns, for one location (`device_id`) or all of them, the times of `days` days (1 to 366) from `date` (today by default): `fajr`, `shuruq`, `dhuhr`, `asr`, `maghrib`, `isha`, `imsak`, `iqamah`, `jumua` on Fridays (local `HH:MM`), `hijri` and `hijri_date`.
 

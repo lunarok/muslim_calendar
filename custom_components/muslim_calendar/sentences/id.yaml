@@ -1,0 +1,66 @@
+# Managed by Muslim Calendar: this file is rewritten at each start and removed when the option "Assist sentences" is off. Remove this line to keep your own changes.
+language: id
+intents:
+  MuslimCalendarPrayerTime:
+    data:
+      - sentences:
+          - "(jam berapa|pukul berapa|kapan) [waktu] [salat|sholat|shalat] {mc_prayer:prayer} [hari ini|nanti|besok]"
+          - "[waktu] [salat|sholat|shalat] {mc_prayer:prayer} [hari ini|besok] (jam berapa|pukul berapa|kapan)"
+  MuslimCalendarNextPrayer:
+    data:
+      - sentences:
+          - "(apa|kapan|jam berapa) [waktu] (salat|sholat|shalat) (berikutnya|selanjutnya)"
+          - "[waktu] (salat|sholat|shalat) (berikutnya|selanjutnya) [apa|kapan|jam berapa]"
+  MuslimCalendarHijriDate:
+    data:
+      - sentences:
+          - "(tanggal|tgl) (hijriah|hijriyah|islam) [hari ini] [berapa]"
+          - "(hari ini|sekarang) tanggal berapa (hijriah|hijriyah)"
+          - "berapa tanggal (hijriah|hijriyah) [hari ini]"
+  MuslimCalendarNextEvent:
+    data:
+      - sentences:
+          - "kapan {mc_event:event} [dimulai|tiba|jatuh]"
+          - "berapa hari lagi [menuju|sampai] {mc_event:event}"
+          - "{mc_event:event} (kapan|tanggal berapa)"
+lists:
+  mc_prayer:
+    values:
+      - in: "(subuh|shubuh|fajar|fajr)"
+        out: fajr
+      - in: "(terbit|syuruq|matahari terbit)"
+        out: shuruq
+      - in: "(zuhur|dzuhur|dhuhur|lohor|zuhr)"
+        out: dhuhr
+      - in: "(asar|ashar|asr)"
+        out: asr
+      - in: "(magrib|maghrib)"
+        out: maghrib
+      - in: "(isya|isyak|isha)"
+        out: isha
+      - in: "(imsak|imsyak)"
+        out: imsak
+      - in: "(jumat|jumatan|jum'at)"
+        out: jumua
+  mc_event:
+    values:
+      - in: "(ramadan|ramadhan|puasa ramadan|awal ramadan|awal puasa)"
+        out: ramadan
+      - in: "(idulfitri|idul fitri|lebaran)"
+        out: eid_al_fitr
+      - in: "(iduladha|idul adha|lebaran haji)"
+        out: eid_al_adha
+      - in: "(hari arafah|arafah|puasa arafah)"
+        out: arafat
+      - in: "(tahun baru islam|tahun baru hijriah|satu muharram)"
+        out: islamic_new_year
+      - in: "(asyura|ashura)"
+        out: ashura
+      - in: "(maulid nabi|maulid|maulud)"
+        out: mawlid
+      - in: "(isra mikraj|isra miraj|isra' mi'raj)"
+        out: isra_miraj
+      - in: "(nisfu syakban|nisfu sya'ban)"
+        out: laylat_al_baraah
+      - in: "(lailatulqadar|lailatul qadar|malam lailatul qadar)"
+        out: laylat_al_qadr

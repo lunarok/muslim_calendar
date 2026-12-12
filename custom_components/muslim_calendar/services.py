@@ -13,6 +13,9 @@ all of them, as a response (print a timetable, answer with Assist...).
 
 ``get_hijri`` (2.5): the Hijri date of a Gregorian day, its events and
 whether fasting is recommended.
+
+``play_adhan`` (2.7): plays the adhan of a prayer at once on the players of
+a location, whatever its switch, to test the settings.
 """
 
 from __future__ import annotations
@@ -36,6 +39,7 @@ from homeassistant.util import dt as dt_util
 from . import calculations as calc
 from . import names
 from .const import (
+    ADHAN_PRAYERS,
     CONF_EXTRA_EVENTS,
     CONF_HIJRI_OFFSET,
     CONF_MAKRUH_FASTS,
@@ -55,6 +59,8 @@ from .names import DEFAULT_NAMES_LANGUAGE
 SERVICE_SET_MONTH_START = "set_month_start"
 SERVICE_GET_TIMES = "get_times"
 SERVICE_GET_HIJRI = "get_hijri"
+SERVICE_PLAY_ADHAN = "play_adhan"
+ATTR_PRAYER = "prayer"
 ATTR_DEVICE_ID = "device_id"
 ATTR_DAYS = "days"
 MAX_DAYS = 366
@@ -88,6 +94,13 @@ GET_TIMES_SCHEMA = vol.Schema(
 )
 
 GET_HIJRI_SCHEMA = vol.Schema({vol.Optional(ATTR_DATE): cv.date})
+
+PLAY_ADHAN_SCHEMA = vol.Schema(
+    {
+        vol.Optional(ATTR_DEVICE_ID): vol.All(cv.ensure_list, [cv.string]),
+        vol.Optional(ATTR_PRAYER, default="dhuhr"): vol.In(ADHAN_PRAYERS),
+    }
+)
 
 
 def _entries(hass: HomeAssistant, entry_id: str | None) -> list[MuslimCalendarConfigEntry]:
@@ -187,6 +200,26 @@ def async_setup_services(hass: HomeAssistant) -> None:
         get_hijri,
         schema=GET_HIJRI_SCHEMA,
         supports_response=SupportsResponse.ONLY,
+    )
+
+
+    async def play_adhan(call: ServiceCall) -> None:
+        coordinators = [
+            c for c in _coordinators(hass, call.data.get(ATTR_DEVICE_ID)) if c.adhan.configured
+        ]
+        if not coordinators:
+            raise ServiceValidationError(
+                translation_domain=DOMAIN, translation_key="adhan_not_configured"
+            )
+        for coordinator in coordinators:
+            # The volume is set back at the end of the adhan: don't wait.
+            hass.async_create_background_task(
+                coordinator.adhan.async_play(call.data[ATTR_PRAYER]),
+                f"{DOMAIN} adhan test {coordinator.subentry.title}",
+            )
+
+    hass.services.async_register(
+        DOMAIN, SERVICE_PLAY_ADHAN, play_adhan, schema=PLAY_ADHAN_SCHEMA
     )
 
 

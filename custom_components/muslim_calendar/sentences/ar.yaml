@@ -1,0 +1,64 @@
+# Managed by Muslim Calendar: this file is rewritten at each start and removed when the option "Assist sentences" is off. Remove this line to keep your own changes.
+language: ar
+intents:
+  MuslimCalendarPrayerTime:
+    data:
+      - sentences:
+          - "(متى|في أي ساعة|كم الساعة|ما هو) [موعد|وقت|أذان] [صلاة] {mc_prayer:prayer} [اليوم|الليلة|غدا]"
+          - "(ما|ما هو) (موعد|وقت) [صلاة|أذان] {mc_prayer:prayer} [اليوم|غدا]"
+  MuslimCalendarNextPrayer:
+    data:
+      - sentences:
+          - "(ما|ما هي|ماهي|متى) [موعد] الصلاة (القادمة|التالية)"
+  MuslimCalendarHijriDate:
+    data:
+      - sentences:
+          - "(ما|ما هو|كم) التاريخ الهجري [اليوم]"
+          - "(ما|كم) تاريخ اليوم (بالهجري|بالتقويم الهجري)"
+  MuslimCalendarNextEvent:
+    data:
+      - sentences:
+          - "متى (يبدأ|يكون|تكون|يأتي|تأتي|موعد) {mc_event:event}"
+          - "متى {mc_event:event}"
+          - "كم يوما (على|حتى|باقي على|بقي على) {mc_event:event}"
+lists:
+  mc_prayer:
+    values:
+      - in: "(الفجر|الصبح)"
+        out: fajr
+      - in: "(الشروق|شروق الشمس)"
+        out: shuruq
+      - in: "الظهر"
+        out: dhuhr
+      - in: "العصر"
+        out: asr
+      - in: "المغرب"
+        out: maghrib
+      - in: "العشاء"
+        out: isha
+      - in: "(الإمساك|الامساك)"
+        out: imsak
+      - in: "الجمعة"
+        out: jumua
+  mc_event:
+    values:
+      - in: "(رمضان|شهر رمضان)"
+        out: ramadan
+      - in: "عيد الفطر"
+        out: eid_al_fitr
+      - in: "(عيد الأضحى|عيد الاضحى)"
+        out: eid_al_adha
+      - in: "(يوم عرفة|عرفة)"
+        out: arafat
+      - in: "(رأس السنة الهجرية|راس السنة الهجرية|السنة الهجرية الجديدة)"
+        out: islamic_new_year
+      - in: "عاشوراء"
+        out: ashura
+      - in: "(المولد النبوي|المولد)"
+        out: mawlid
+      - in: "(الإسراء والمعراج|الاسراء والمعراج)"
+        out: isra_miraj
+      - in: "(ليلة النصف من شعبان|النصف من شعبان)"
+        out: laylat_al_baraah
+      - in: "ليلة القدر"
+        out: laylat_al_qadr

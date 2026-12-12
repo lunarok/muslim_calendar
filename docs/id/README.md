@@ -12,7 +12,8 @@ dihitung secara lokal: tidak ada layanan internet yang dipanggil.
 - [4. Sensor](#4-sensor)
 - [5. Bahasa nama Hijriah](#5-bahasa-nama-hijriah)
 - [6. Otomasi: azan dan lainnya](#6-otomasi-azan-dan-lainnya)
-- [7. Pertanyaan umum](#7-pertanyaan-umum)
+- [7. Assist: bertanya dengan suara](#7-assist-bertanya-dengan-suara)
+- [8. Pertanyaan umum](#8-pertanyaan-umum)
 
 ---
 
@@ -156,6 +157,22 @@ bahasa, dan nama Arab selalu ada di `hijri_date_arabic`,
 Ganti `muslim_calendar` dengan nama perangkat Anda pada ID entitas
 (Pengaturan → Entitas). Untuk file audio, unggah di **Media → Media lokal**
 (folder `media/` Home Assistant).
+
+### Azan diputar oleh integrasi (2.7, tanpa otomasi)
+
+Di pengaturan lokasi (⋮ → **Konfigurasi ulang**), buka bagian **Azan**:
+pilih **pemutar**, **azan** (dan, jika ingin, **azan Subuh** yang berbeda)
+dari media Anda, serta **volume** (0 mempertahankan volume pemutar; jika
+tidak, volume dikembalikan setelah azan selesai).
+
+Setiap salat punya sakelar **Azan Subuh** … **Azan Isya** (dan **Azan
+Jumat**, mati secara bawaan karena Zuhur sudah diputar pada hari Jumat):
+matikan salah satunya untuk melewati azan itu. Untuk menguji, jalankan
+aksi **Muslim Calendar: Putar azan** (`muslim_calendar.play_adhan`).
+
+Speaker yang mendukung pengumuman (Sonos, Music Assistant, ESPHome, Google
+Cast…) menjeda musiknya lalu melanjutkannya. Pemutar lain yang sedang
+memutar akan dijeda, dan tetap dijeda.
 
 ### Azan dengan peristiwa salat (paling sederhana)
 
@@ -323,7 +340,23 @@ actions:
       device_id: <perangkat hifz>
 ```
 
-## 7. Pertanyaan umum
+## 7. Assist: bertanya dengan suara
+
+Tanyakan kepada Assist, dalam bahasa Indonesia, Inggris, Prancis atau Arab:
+
+- "Jam berapa salat Asar?" (juga Subuh, imsak, terbit, Jumat…);
+- "Kapan salat berikutnya?";
+- "Tanggal hijriah hari ini";
+- "Kapan Ramadan?" (juga Idulfitri, Iduladha, Arafah, tahun baru Islam,
+  Asyura, Maulid, Isra Mikraj, Nisfu Syakban, Lailatulqadar).
+
+- **Agen lokal Home Assistant**: opsi **Kalimat Assist** (aktif secara
+  bawaan) menulis berkas `custom_sentences/<bahasa>/muslim_calendar.yaml`.
+  Untuk mengubah kalimat, hapus baris pertama berkas
+  (`# Managed by Muslim Calendar`): berkas itu tidak akan diubah lagi.
+- **Agen AI** (OpenAI, Anthropic, Google…): tidak perlu apa-apa.
+
+## 8. Pertanyaan umum
 
 **Jadwal berbeda dengan masjid saya.**
 Periksa metode perhitungan dan Asar, lalu sesuaikan setiap salat beberapa

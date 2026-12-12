@@ -9,7 +9,6 @@ from pytest_homeassistant_custom_component.common import MockConfigEntry
 
 from custom_components.muslim_calendar.const import DOMAIN
 
-
 FORM = {
     "name": "Home",
     "location": "custom",
@@ -35,6 +34,7 @@ FORM = {
         "jumua_time": "13:30:00",
     },
     "makruh": {"tulu_offset": 20, "istiwa_offset": 10, "ghurub_offset": 15},
+    "adhan": {"adhan_volume": 0},
 }
 SHARED = {
     "names_language": "ar",
@@ -42,6 +42,7 @@ SHARED = {
     "hijri_offset": -1,
     "extra_events": ["white_days", "tasua"],
     "makruh_fasts": True,
+    "assist_sentences": True,
 }
 
 
@@ -166,3 +167,48 @@ async def test_names_language_defaults(hass: HomeAssistant) -> None:
     result = await hass.config_entries.options.async_init(entry.entry_id)
     schema = result["data_schema"].schema
     assert next(k for k in schema if k == "names_language").default() == "en"
+
+
+async def test_adhan_section(hass: HomeAssistant) -> None:
+    """2.7: players, media and volume of the adhan; cleared fields are removed."""
+    entry = MockConfigEntry(domain=DOMAIN, version=2, minor_version=1, options=SHARED)
+    entry.add_to_hass(hass)
+    media = {
+        "media_content_id": "media-source://media_source/local/adhan.mp3",
+        "media_content_type": "audio/mpeg",
+        "metadata": {"title": "adhan.mp3"},
+    }
+    result = await hass.config_entries.subentries.async_init(
+        (entry.entry_id, "location"), context={"source": config_entries.SOURCE_USER}
+    )
+    result = await hass.config_entries.subentries.async_configure(
+        result["flow_id"],
+        {
+            **FORM,
+            "adhan": {
+                "adhan_players": ["media_player.living_room"],
+                "adhan_media": media,
+                "adhan_volume": 40,
+            },
+        },
+    )
+    assert result["type"] is FlowResultType.CREATE_ENTRY
+    (location,) = entry.subentries.values()
+    assert location.data["adhan_players"] == ["media_player.living_room"]
+    assert location.data["adhan_media"] == {
+        "media_content_id": media["media_content_id"],
+        "media_content_type": "audio/mpeg",
+    }
+    assert "adhan_media_fajr" not in location.data
+    assert location.data["adhan_volume"] == 40
+    assert "adhan" not in location.data
+
+    result = await entry.start_subentry_reconfigure_flow(hass, location.subentry_id)
+    result = await hass.config_entries.subentries.async_configure(
+        result["flow_id"], {**FORM, "adhan": {"adhan_volume": 0}}
+    )
+    assert result["reason"] == "reconfigure_successful"
+    data = entry.subentries[location.subentry_id].data
+    assert "adhan_players" not in data
+    assert "adhan_media" not in data
+    assert data["adhan_volume"] == 0

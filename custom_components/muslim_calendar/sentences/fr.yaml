@@ -1,0 +1,69 @@
+# Managed by Muslim Calendar: this file is rewritten at each start and removed when the option "Assist sentences" is off. Remove this line to keep your own changes.
+language: fr
+intents:
+  MuslimCalendarPrayerTime:
+    data:
+      - sentences:
+          - "à quelle heure (est|sera|c'est|a lieu) [la prière (de |du |d')][le |la |l']{mc_prayer:prayer} [aujourd'hui|ce soir|demain]"
+          - "(quand est|quand a lieu|c'est quand|il est quand) [la prière (de |du |d')][le |la |l']{mc_prayer:prayer} [aujourd'hui|ce soir|demain]"
+          - "(quelle est l'heure|l'heure) (de |du |d')[la prière (de |du |d')][l']{mc_prayer:prayer} [aujourd'hui|demain]"
+          - "[la prière (de |du |d')][le |la |l']{mc_prayer:prayer} c'est à quelle heure"
+  MuslimCalendarNextPrayer:
+    data:
+      - sentences:
+          - "(quelle est|c'est quoi|c'est quand|quand est|à quelle heure est) la prochaine prière"
+          - "prochaine prière"
+  MuslimCalendarHijriDate:
+    data:
+      - sentences:
+          - "(quelle est la|quelle) date (hégirienne|islamique|musulmane) [aujourd'hui]"
+          - "quel jour (sommes nous|on est|est on) [aujourd'hui] dans le calendrier (hégirien|islamique|musulman)"
+          - "(on est|nous sommes) le combien dans le calendrier (hégirien|islamique|musulman)"
+  MuslimCalendarNextEvent:
+    data:
+      - sentences:
+          - "(quand|à quelle date) (commence|débute|est|tombe|sera|aura lieu) [le prochain |la prochaine |le |la |l']{mc_event:event}"
+          - "c'est quand [le prochain |la prochaine |le |la |l']{mc_event:event}"
+          - "dans combien de jours (commence|débute|est|tombe) [le prochain |la prochaine |le |la |l']{mc_event:event}"
+          - "combien de jours (avant|jusqu'à|jusqu'au) [le prochain |la prochaine |le |la |l']{mc_event:event}"
+lists:
+  mc_prayer:
+    values:
+      - in: "(fajr|fadjr|sobh|soubh|subh)"
+        out: fajr
+      - in: "(lever du soleil|chourouk|chourouq|shuruq)"
+        out: shuruq
+      - in: "(dhohr|dhuhr|dohr|zohr|zuhr|duhr)"
+        out: dhuhr
+      - in: "(asr|asar)"
+        out: asr
+      - in: "(maghrib|maghreb)"
+        out: maghrib
+      - in: "(icha|isha|ichaa)"
+        out: isha
+      - in: "(imsak|imsaak)"
+        out: imsak
+      - in: "(joumoua|joumou'a|jumua|jumu'a|prière du vendredi|khoutba|khutba)"
+        out: jumua
+  mc_event:
+    values:
+      - in: "(ramadan|ramadhan|début du ramadan|jeûne du ramadan)"
+        out: ramadan
+      - in: "(aïd al fitr|aid al fitr|aïd el fitr|aid el fitr|aïd el séghir|aid el seghir|petit aïd)"
+        out: eid_al_fitr
+      - in: "(aïd al adha|aid al adha|aïd el adha|aid el adha|aïd el kébir|aid el kebir|grand aïd|tabaski|fête du mouton)"
+        out: eid_al_adha
+      - in: "(jour d'arafat|jour d'arafa|arafat|arafa)"
+        out: arafat
+      - in: "(nouvel an hégirien|nouvel an musulman|nouvel an islamique)"
+        out: islamic_new_year
+      - in: "(achoura|ashura|achoura)"
+        out: ashura
+      - in: "(mawlid|mouloud|mawlid an nabi|mawlid al nabi)"
+        out: mawlid
+      - in: "(isra et miraj|isra et mi'raj|isra miraj|al isra wal miraj)"
+        out: isra_miraj
+      - in: "(nuit du milieu de chaabane|nisf chaabane|laylat al baraa)"
+        out: laylat_al_baraah
+      - in: "(laylat al qadr|nuit du destin|lailatoul qadr|nuit de la valeur)"
+        out: laylat_al_qadr

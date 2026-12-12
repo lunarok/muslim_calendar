@@ -12,7 +12,8 @@ qibla**. Tout est calculé localement : aucun service internet n'est appelé.
 - [4. Les capteurs](#4-les-capteurs)
 - [5. Langue des noms hégiriens](#5-langue-des-noms-hégiriens)
 - [6. Automatisations : l'adhan et le reste](#6-automatisations--ladhan-et-le-reste)
-- [7. Questions fréquentes](#7-questions-fréquentes)
+- [7. Assist : posez vos questions à voix haute](#7-assist--posez-vos-questions-à-voix-haute)
+- [8. Questions fréquentes](#8-questions-fréquentes)
 
 ---
 
@@ -157,6 +158,26 @@ dépendent pas de la langue, et les noms arabes sont toujours dans
 Remplacez `muslim_calendar` par le nom de votre appareil dans les
 identifiants (Paramètres → Entités). Pour un fichier audio, déposez-le dans
 **Médias → Médias locaux** (dossier `media/` de Home Assistant).
+
+### Adhan joué par l'intégration (2.7, sans automatisation)
+
+Dans les réglages du lieu (⋮ → **Reconfigurer**), ouvrez la section
+**Adhan** : choisissez les **lecteurs**, l'**adhan** (et, si vous le
+souhaitez, un **adhan du Fajr** différent) dans vos médias, et un **volume**
+(0 garde le volume du lecteur ; sinon il est rétabli à la fin de l'adhan).
+
+Chaque prière a un interrupteur **Adhan Fajr** … **Adhan Isha** (et
+**Adhan Jumua**, désactivé par défaut puisque le Dhuhr est déjà joué le
+vendredi) : désactivez-en un pour sauter cet adhan, depuis un tableau de bord
+ou une automatisation. Pour tester, lancez l'action **Muslim Calendar :
+Jouer l'adhan** (`muslim_calendar.play_adhan`).
+
+Une enceinte qui gère les annonces (Sonos, Music Assistant, ESPHome, Google
+Cast…) met sa musique en pause et la reprend ensuite. Un autre lecteur en
+train de jouer est mis en pause, et le reste.
+
+Les automatisations ci-dessous restent utiles pour tout le reste (lumières,
+télé, notifications), ou pour jouer l'adhan à votre façon.
 
 ### Adhan avec les événements de prière (le plus simple)
 
@@ -344,7 +365,29 @@ actions:
       device_id: <équipement hifz>
 ```
 
-## 7. Questions fréquentes
+## 7. Assist : posez vos questions à voix haute
+
+Demandez à Assist, en français, anglais, indonésien ou arabe :
+
+- « À quelle heure est Asr ? » (aussi le Fajr, l'imsak, le lever du soleil,
+  la Joumou'a…) : la prochaine, celle de demain si celle du jour est passée ;
+- « Quelle est la prochaine prière ? » ;
+- « Quelle est la date hégirienne ? » ;
+- « Quand commence le Ramadan ? » (aussi l'Aïd al-Fitr, l'Aïd al-Adha,
+  Arafat, le nouvel an hégirien, Achoura, le Mawlid, Isra et Mi'raj, la nuit
+  du milieu de Chaabane, Laylat al-Qadr).
+
+Avec plusieurs lieux, la réponse donne l'heure de chacun.
+
+- **Agent local de Home Assistant** : l'option **Phrases Assist** (activée
+  par défaut, dans les options de l'intégration) écrit le fichier
+  `custom_sentences/<langue>/muslim_calendar.yaml` dans votre configuration.
+  Pour adapter les phrases, supprimez la première ligne du fichier
+  (`# Managed by Muslim Calendar`) : il ne sera plus jamais modifié.
+- **Agent IA** (OpenAI, Anthropic, Google…) : rien à faire, les questions
+  sont des outils de l'API Assist.
+
+## 8. Questions fréquentes
 
 **Les heures diffèrent de celles de ma mosquée.**
 Vérifiez la méthode de calcul et l'Asr, puis ajustez chaque prière de
