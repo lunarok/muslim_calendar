@@ -96,10 +96,13 @@ class FastingRecommendedSensor(MuslimCalendarEntity, BinarySensorEntity):
 
 class FastingForbiddenSensor(MuslimCalendarEntity, BinarySensorEntity):
     """On on the days when fasting is forbidden: the two Eids and the days
-    of Tashriq (11-13 Dhu al-Hijjah).
+    of Tashriq (11-13 Dhu al-Hijjah), ``kind`` ``haram``; and, with the
+    option of disliked fasts (on by default), the day of doubt and a Friday
+    or a Saturday with no Sunnah of its own, ``kind`` ``makruh``.
 
     ``reason`` says which; ``next_date`` / ``next_reason`` and ``upcoming``
-    (about a year ahead) list the coming ones.
+    (about a year ahead, without the weekly Fridays and Saturdays) list the
+    coming ones.
     """
 
     _attr_icon = "mdi:food-off-outline"
@@ -112,7 +115,7 @@ class FastingForbiddenSensor(MuslimCalendarEntity, BinarySensorEntity):
     def is_on(self) -> bool:
         """Return True if fasting today is forbidden."""
         today, _ = self.coordinator.data["fasting"][0]
-        return today["forbidden"]
+        return today["forbidden"] or today["disliked"]
 
     @property
     def extra_state_attributes(self) -> dict[str, Any]:
@@ -122,11 +125,14 @@ class FastingForbiddenSensor(MuslimCalendarEntity, BinarySensorEntity):
         upcoming = [d for d in data["forbidden_days"] if d["date"] > today["date"]]
         nxt = upcoming[0] if upcoming else {}
         return {
-            "reason": today["forbidden_reason"],
-            "tomorrow": tomorrow["forbidden"],
-            "tomorrow_reason": tomorrow["forbidden_reason"],
+            "reason": _reason(today),
+            "kind": _kind(today),
+            "tomorrow": tomorrow["forbidden"] or tomorrow["disliked"],
+            "tomorrow_reason": _reason(tomorrow),
+            "tomorrow_kind": _kind(tomorrow),
             "next_date": nxt.get("date"),
             "next_reason": nxt.get("reason"),
+            "next_kind": nxt.get("kind"),
             "upcoming": upcoming,
         }
 
@@ -200,3 +206,13 @@ class SacredNightSensor(MuslimCalendarEntity, BinarySensorEntity):
                 for n in data["sacred_nights"]
             ],
         }
+
+
+def _reason(fast: dict[str, Any]) -> str | None:
+    return fast["forbidden_reason"] or fast["disliked_reason"]
+
+
+def _kind(fast: dict[str, Any]) -> str | None:
+    if fast["forbidden"]:
+        return "haram"
+    return "makruh" if fast["disliked"] else None

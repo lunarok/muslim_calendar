@@ -8,13 +8,15 @@
           "names_language": "Langue des noms de mois et d'événements",
           "hijri_offset": "Décalage de la date hégirienne (jours)",
           "hijri_day_start": "Début du jour hégirien",
-          "extra_events": "Événements supplémentaires"
+          "extra_events": "Événements supplémentaires",
+          "makruh_fasts": "Compter les jeûnes déconseillés"
         },
         "data_description": {
           "names_language": "Pour les états de la date hégirienne, des mois, des événements et du calendrier. Les attributs restent en anglais, et les noms arabes sont aussi dans les attributs.",
           "hijri_offset": "La date hégirienne suit le calendrier Umm al-Qura. Décalez-la d'un ou deux jours si votre pays suit l'observation de la lune.",
           "hijri_day_start": "En droit musulman, le jour commence au coucher du soleil : la date hégirienne change au Maghrib, et les nuits comme Laylat al-Qadr commencent la veille au soir. Choisissez minuit pour garder la date hégirienne sur le jour grégorien.",
-          "extra_events": "Affichés dans le calendrier et le capteur des événements. Ceux qui reviennent chaque semaine ou chaque mois sont désactivés par défaut, pour ne pas surcharger le calendrier."
+          "extra_events": "Affichés dans le calendrier et le capteur des événements. Ceux qui reviennent chaque semaine ou chaque mois sont désactivés par défaut, pour ne pas surcharger le calendrier.",
+          "makruh_fasts": "Jour du doute (30 Chaabane), et vendredi ou samedi jeûnés seuls quand ce ne sont pas des jeûnes sunna : signalés par le capteur Jeûne interdit comme makrouh. Les écoles divergent sur ces jours."
         }
       },
       "location": {
@@ -100,13 +102,15 @@
           "names_language": "Langue des noms de mois et d'événements",
           "hijri_offset": "Décalage de la date hégirienne (jours)",
           "hijri_day_start": "Début du jour hégirien",
-          "extra_events": "Événements supplémentaires"
+          "extra_events": "Événements supplémentaires",
+          "makruh_fasts": "Compter les jeûnes déconseillés"
         },
         "data_description": {
           "names_language": "Pour les états de la date hégirienne, des mois, des événements et du calendrier. Les attributs restent en anglais, et les noms arabes sont aussi dans les attributs.",
           "hijri_offset": "La date hégirienne suit le calendrier Umm al-Qura. Décalez-la d'un ou deux jours si votre pays suit l'observation de la lune.",
           "hijri_day_start": "En droit musulman, le jour commence au coucher du soleil : la date hégirienne change au Maghrib, et les nuits comme Laylat al-Qadr commencent la veille au soir. Choisissez minuit pour garder la date hégirienne sur le jour grégorien.",
-          "extra_events": "Affichés dans le calendrier et le capteur des événements. Ceux qui reviennent chaque semaine ou chaque mois sont désactivés par défaut, pour ne pas surcharger le calendrier."
+          "extra_events": "Affichés dans le calendrier et le capteur des événements. Ceux qui reviennent chaque semaine ou chaque mois sont désactivés par défaut, pour ne pas surcharger le calendrier.",
+          "makruh_fasts": "Jour du doute (30 Chaabane), et vendredi ou samedi jeûnés seuls quand ce ne sont pas des jeûnes sunna : signalés par le capteur Jeûne interdit comme makrouh. Les écoles divergent sur ces jours."
         }
       }
     }

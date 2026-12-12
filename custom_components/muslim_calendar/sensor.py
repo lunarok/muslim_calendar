@@ -43,6 +43,7 @@ def _countdown_attrs(at: datetime | None, fast: dict[str, Any] | None) -> dict[s
         "recommended": fast.get("recommended", False),
         "reasons": fast.get("reasons", []),
         "forbidden": fast.get("forbidden", False),
+        "disliked": fast.get("disliked", False),
     }
 
 
@@ -263,7 +264,7 @@ SENSORS: tuple[MuslimCalendarSensorDescription, ...] = (
     MuslimCalendarSensorDescription(
         key="iftar",
         translation_key="iftar",
-        unique_id="iftar_countdown",
+        unique_id="ramadan_iftar",
         icon="mdi:food-variant",
         device_class=SensorDeviceClass.DURATION,
         native_unit_of_measurement=UnitOfTime.MINUTES,
@@ -273,7 +274,7 @@ SENSORS: tuple[MuslimCalendarSensorDescription, ...] = (
     MuslimCalendarSensorDescription(
         key="suhur",
         translation_key="suhur",
-        unique_id="imsak_countdown",
+        unique_id="ramadan_imsak",
         icon="mdi:food-off-outline",
         device_class=SensorDeviceClass.DURATION,
         native_unit_of_measurement=UnitOfTime.MINUTES,

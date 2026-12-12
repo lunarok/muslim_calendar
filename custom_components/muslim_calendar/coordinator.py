@@ -48,6 +48,7 @@ from .const import (
     CONF_ISTIWA_OFFSET,
     CONF_JUMUA_TIME,
     CONF_LAT,
+    CONF_MAKRUH_FASTS,
     CONF_LOCATION,
     CONF_LON,
     CONF_METHOD,
@@ -63,6 +64,7 @@ from .const import (
     DEFAULT_IMSAK,
     DEFAULT_IQAMAH,
     DEFAULT_ISTIWA,
+    DEFAULT_MAKRUH_FASTS,
     DEFAULT_LAT,
     DEFAULT_LON,
     DEFAULT_METHOD,
@@ -215,6 +217,7 @@ class MuslimCalendarCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             month_starts=calc.parse_month_starts(config.get(CONF_MONTH_STARTS)),
             extra_events=frozenset(config.get(CONF_EXTRA_EVENTS, DEFAULT_EXTRA_EVENTS)),
             jumua_time=parse_time(config.get(CONF_JUMUA_TIME)),
+            makruh_fasts=bool(config.get(CONF_MAKRUH_FASTS, DEFAULT_MAKRUH_FASTS)),
         )
 
     @property
@@ -437,7 +440,12 @@ def _compute_static(
     ]
     fasting = [
         (
-            calc.fasting(today + timedelta(days=i), settings.hijri_offset, settings.month_starts),
+            calc.fasting(
+                today + timedelta(days=i),
+                settings.hijri_offset,
+                settings.month_starts,
+                settings.makruh_fasts,
+            ),
             times,
         )
         for i, times in enumerate((day.times, day.tomorrow))
@@ -469,7 +477,10 @@ def _compute_static(
         "fasting": fasting,
         "sacred_nights": nights,
         "forbidden_days": calc.forbidden_days(
-            today, offset=settings.hijri_offset, month_starts=settings.month_starts
+            today,
+            offset=settings.hijri_offset,
+            month_starts=settings.month_starts,
+            makruh=settings.makruh_fasts,
         ),
         "jumua_times": jumua_times,
         "prayer_moments": calc.prayer_moments(

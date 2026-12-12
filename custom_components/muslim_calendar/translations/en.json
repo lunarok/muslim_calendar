@@ -8,13 +8,15 @@
           "names_language": "Language of month and event names",
           "hijri_offset": "Hijri date offset (days)",
           "hijri_day_start": "Hijri day starts at",
-          "extra_events": "Additional events"
+          "extra_events": "Additional events",
+          "makruh_fasts": "Count disliked fasts"
         },
         "data_description": {
           "names_language": "For the states of the Hijri date, month, events and the calendar. Attributes stay in English, and the Arabic names are also in the attributes.",
           "hijri_offset": "The Hijri date is calculated with the Umm al-Qura calendar. Shift it by a day or two if your country follows the moon sighting.",
           "hijri_day_start": "In Islamic law the day starts at sunset: the Hijri date changes at Maghrib, and nights such as Laylat al-Qadr start the evening before. Choose midnight to keep the Hijri date on the Gregorian day.",
-          "extra_events": "Shown in the calendar and the events sensor. Weekly and monthly ones are off by default so as not to fill the calendar."
+          "extra_events": "Shown in the calendar and the events sensor. Weekly and monthly ones are off by default so as not to fill the calendar.",
+          "makruh_fasts": "Day of doubt (30 Sha'ban), and a Friday or a Saturday fasted alone, when they are not a Sunnah fast of their own: shown by the Fasting forbidden sensor as makruh. Schools differ on these days."
         }
       },
       "location": {
@@ -100,13 +102,15 @@
           "names_language": "Language of month and event names",
           "hijri_offset": "Hijri date offset (days)",
           "hijri_day_start": "Hijri day starts at",
-          "extra_events": "Additional events"
+          "extra_events": "Additional events",
+          "makruh_fasts": "Count disliked fasts"
         },
         "data_description": {
           "names_language": "For the states of the Hijri date, month, events and the calendar. Attributes stay in English, and the Arabic names are also in the attributes.",
           "hijri_offset": "The Hijri date is calculated with the Umm al-Qura calendar. Shift it by a day or two if your country follows the moon sighting.",
           "hijri_day_start": "In Islamic law the day starts at sunset: the Hijri date changes at Maghrib, and nights such as Laylat al-Qadr start the evening before. Choose midnight to keep the Hijri date on the Gregorian day.",
-          "extra_events": "Shown in the calendar and the events sensor. Weekly and monthly ones are off by default so as not to fill the calendar."
+          "extra_events": "Shown in the calendar and the events sensor. Weekly and monthly ones are off by default so as not to fill the calendar.",
+          "makruh_fasts": "Day of doubt (30 Sha'ban), and a Friday or a Saturday fasted alone, when they are not a Sunnah fast of their own: shown by the Fasting forbidden sensor as makruh. Schools differ on these days."
         }
       }
     }

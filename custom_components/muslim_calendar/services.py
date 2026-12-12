@@ -38,9 +38,11 @@ from . import names
 from .const import (
     CONF_EXTRA_EVENTS,
     CONF_HIJRI_OFFSET,
+    CONF_MAKRUH_FASTS,
     CONF_MONTH_STARTS,
     CONF_NAMES_LANGUAGE,
     DEFAULT_EXTRA_EVENTS,
+    DEFAULT_MAKRUH_FASTS,
     DOMAIN,
 )
 from .coordinator import (
@@ -231,7 +233,9 @@ def _hijri_response(config: dict[str, Any], day: date) -> dict[str, Any]:
         month_starts=month_starts,
         extra=config.get(CONF_EXTRA_EVENTS, DEFAULT_EXTRA_EVENTS),
     )
-    fast = calc.fasting(day, offset, month_starts)
+    fast = calc.fasting(
+        day, offset, month_starts, bool(config.get(CONF_MAKRUH_FASTS, DEFAULT_MAKRUH_FASTS))
+    )
     return {
         "date": day.isoformat(),
         "hijri": f"{info['day']:02d}-{info['month']:02d}-{info['year']}",
@@ -254,6 +258,8 @@ def _hijri_response(config: dict[str, Any], day: date) -> dict[str, Any]:
         "fasting_recommended": fast["recommended"],
         "fasting_reasons": fast["reasons"],
         "fasting_forbidden": fast["forbidden"],
+        "fasting_disliked": fast["disliked"],
+        "fasting_disliked_reason": fast["disliked_reason"],
         "ramadan": fast["ramadan"],
     }
 

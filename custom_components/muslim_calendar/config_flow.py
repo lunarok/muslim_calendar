@@ -24,6 +24,7 @@ from homeassistant.config_entries import (
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.data_entry_flow import section
 from homeassistant.helpers.selector import (
+    BooleanSelector,
     LocationSelector,
     NumberSelector,
     NumberSelectorConfig,
@@ -51,6 +52,7 @@ from .const import (
     CONF_ISTIWA_OFFSET,
     CONF_JUMUA_TIME,
     CONF_LAT,
+    CONF_MAKRUH_FASTS,
     CONF_LOCATION,
     CONF_LON,
     CONF_METHOD,
@@ -66,6 +68,7 @@ from .const import (
     DEFAULT_IMSAK,
     DEFAULT_IQAMAH,
     DEFAULT_ISTIWA,
+    DEFAULT_MAKRUH_FASTS,
     DEFAULT_METHOD,
     DEFAULT_TITLE,
     DEFAULT_TULU,
@@ -174,6 +177,10 @@ def build_shared_schema(hass: HomeAssistant, config: dict[str, Any]) -> vol.Sche
                     mode=SelectSelectorMode.LIST,
                 )
             ),
+            vol.Required(
+                CONF_MAKRUH_FASTS,
+                default=bool(config.get(CONF_MAKRUH_FASTS, DEFAULT_MAKRUH_FASTS)),
+            ): BooleanSelector(),
         }
     )
 
@@ -185,6 +192,7 @@ def parse_shared(user_input: dict[str, Any]) -> dict[str, Any]:
         CONF_HIJRI_DAY_START: user_input[CONF_HIJRI_DAY_START],
         CONF_HIJRI_OFFSET: int(user_input[CONF_HIJRI_OFFSET]),
         CONF_EXTRA_EVENTS: [e for e in EXTRA_EVENTS if e in user_input[CONF_EXTRA_EVENTS]],
+        CONF_MAKRUH_FASTS: bool(user_input.get(CONF_MAKRUH_FASTS, DEFAULT_MAKRUH_FASTS)),
     }
 
 

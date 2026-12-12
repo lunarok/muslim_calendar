@@ -41,6 +41,7 @@ SHARED = {
     "hijri_day_start": "maghrib",
     "hijri_offset": -1,
     "extra_events": ["white_days", "tasua"],
+    "makruh_fasts": True,
 }
 
 
