@@ -396,9 +396,11 @@ Posisi diikuti secara langsung (mulai perpindahan sekitar 1 km). Pastikan pelaca
 Bersihkan cache browser (atau aplikasi seluler).
 
 **Saya bepergian: jadwal mengikuti saya, tetapi jamnya tampak salah.**
-Jadwal dihitung untuk posisi orang atau ponsel, tetapi ditampilkan dalam zona
-waktu Home Assistant. Saat berada di zona waktu lain, waktunya tetap tepat
-dan otomasi terpicu pada saat yang benar; hanya tampilannya memakai jam rumah.
+Sejak 2.7.2, lokasi yang mengikuti orang atau ponsel (atau koordinat khusus)
+memakai zona waktu tempatnya berada, ditentukan secara offline dari posisinya:
+harinya, jadwalnya, dan kartu mengikuti jam setempat. Home Assistant tetap
+menampilkan sensor waktu dalam zona waktunya sendiri: atribut `local_time`
+memberi jam setempat, dengan `time_zone`; kartu dan Assist memakai jam setempat.
 
 ---
 

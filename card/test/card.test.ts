@@ -9,6 +9,9 @@ import { configForm, EDITOR_FIELDS } from "../src/editor";
 import { t } from "../src/i18n";
 import {
   DEFAULT_TIMES,
+  inZone,
+  parseTime,
+  setTimeZone,
   currentIndex,
   currentSlot,
   dayFraction,
@@ -211,4 +214,20 @@ test("Ramadan timetable: from the events sensor, or from today's Hijri day", () 
   assert.equal(ramadanRange({ hijri_month: 6 }, {}, now), undefined);
   const days = [{ hijri: "30-08-1448" }, { hijri: "01-09-1448" }, { hijri: "30-09-1448" }, { hijri: "01-10-1448" }];
   assert.deepEqual(ramadanDays(days).map((d) => d.hijri), ["01-09-1448", "30-09-1448"]);
+});
+
+
+test("2.7.2: times of a phone in Jakarta follow the local clock", () => {
+  // Asr in Jakarta at 15:10 (UTC+7) is 09:10 in Paris (the browser).
+  setTimeZone("Asia/Jakarta");
+  const asr = parseTime("2026-12-01T08:10:00+00:00")!;
+  assert.equal(asr.getHours(), 15);
+  assert.equal(asr.getMinutes(), 10);
+  // Late evening in Paris is already tomorrow in Jakarta.
+  assert.equal(inZone(new Date("2026-12-01T20:30:00+01:00")).getDate(), 2);
+  // The time zone of the browser, none or an unknown one: unchanged.
+  for (const tz of ["Europe/Paris", undefined, "Mars/Olympus"]) {
+    setTimeZone(tz);
+    assert.equal(parseTime("2026-12-01T08:10:00+00:00")!.getHours(), 9);
+  }
 });

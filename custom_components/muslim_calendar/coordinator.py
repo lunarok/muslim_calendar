@@ -148,6 +148,7 @@ class MuslimCalendarCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         self.config = location_config(entry, subentry)
         self._day: calc.Day | None = None
         self._settings_cache: calc.Settings | None = None
+        self._tz: ZoneInfo | None = None
         self._unsub_minute: CALLBACK_TYPE | None = None
         self._last_tick: datetime | None = None
         self._prayer_listeners: list[PrayerListener] = []
@@ -247,11 +248,27 @@ class MuslimCalendarCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         return self._settings_cache
 
     def time_zone(self) -> ZoneInfo:
-        """Time zone of Home Assistant."""
-        return self._time_zone()
+        """Time zone of the location (2.7.2), that of Home Assistant before
+        the first calculation."""
+        return self._tz or dt_util.get_default_time_zone()
 
-    def _time_zone(self) -> ZoneInfo:
-        return dt_util.get_default_time_zone()
+    def _time_zone_of(self, lat: float, lon: float) -> ZoneInfo:
+        """Time zone at the coordinates of the location (runs in the executor).
+
+        Home keeps the time zone of Home Assistant. A person or a phone that
+        travels, a zone or custom coordinates get the time zone of where they
+        are, so that their times and their day follow the local clock.
+        """
+        default = dt_util.get_default_time_zone()
+        if self.config.get(CONF_LOCATION) == "zone.home":
+            return default
+        name = calc.time_zone_at(lat, lon)
+        if name is None:
+            return default
+        try:
+            return ZoneInfo(name)
+        except (ValueError, KeyError, OSError):
+            return default
 
     # ------------------------------------------------------------------
     # Updates
@@ -260,7 +277,12 @@ class MuslimCalendarCoordinator(DataUpdateCoordinator[dict[str, Any]]):
     async def _async_update_data(self) -> dict[str, Any]:
         """Compute the day, then the values that depend on the minute."""
         settings = self._settings()
-        tz = self._time_zone()
+        tz = await self.hass.async_add_executor_job(
+            self._time_zone_of, settings.lat, settings.lon
+        )
+        if self._tz is not None and tz != self._tz:
+            _LOGGER.info("%s is now in the time zone %s", self.subentry.title, tz)
+        self._tz = tz
         today = dt_util.now(tz).date()
         try:
             day, static = await self.hass.async_add_executor_job(
@@ -342,7 +364,8 @@ class MuslimCalendarCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         def _tick(now: datetime) -> None:
             if self._day is None or self.data is None:
                 return
-            local = dt_util.as_local(now)
+            # The day of the location, in its own time zone (2.7.2).
+            local = now.astimezone(self.time_zone())
             self._fire_prayer_events(local)
             if local.date() != self._day.today:
                 # New day: compute it (also done by the hourly refresh).
@@ -351,7 +374,7 @@ class MuslimCalendarCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             self.data = {**self.data, **self._dynamic(local, self.data)}
             self.async_update_listeners()
 
-        self._last_tick = dt_util.now()
+        self._last_tick = dt_util.now(self.time_zone())
         self._unsub_minute = async_track_time_change(self.hass, _tick, second=0)
         self.config_entry.async_on_unload(self._unsub_minute)
 

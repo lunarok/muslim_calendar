@@ -116,10 +116,58 @@ export function locationName(hass: HassLike, deviceId?: string): string {
   return entry?.name_by_user || entry?.name || "";
 }
 
+// Time zone of the location shown (2.7.2): a phone that travels has the
+// time zone of where it is. Times are turned into "wall clock" dates of that
+// zone, so that hours, days and the timeline follow the local clock.
+let zone: string | undefined;
+const formatters = new Map<string, Intl.DateTimeFormat>();
+
+/** Use the time zone of the location for the next dates (none: the browser's). */
+export function setTimeZone(tz: unknown): void {
+  zone = undefined;
+  if (typeof tz !== "string" || !tz) return;
+  try {
+    if (tz !== Intl.DateTimeFormat().resolvedOptions().timeZone) {
+      formatter(tz);
+      zone = tz;
+    }
+  } catch {
+    // Unknown to this browser: keep its own time zone.
+  }
+}
+
+function formatter(tz: string): Intl.DateTimeFormat {
+  let fmt = formatters.get(tz);
+  if (!fmt) {
+    fmt = new Intl.DateTimeFormat("en-US", {
+      timeZone: tz,
+      hourCycle: "h23",
+      year: "numeric",
+      month: "numeric",
+      day: "numeric",
+      hour: "numeric",
+      minute: "numeric",
+      second: "numeric",
+    });
+    formatters.set(tz, fmt);
+  }
+  return fmt;
+}
+
+/** The date whose local fields are those of ``date`` in the time zone of the location. */
+export function inZone(date: Date): Date {
+  if (!zone) return date;
+  const parts: Record<string, number> = {};
+  for (const part of formatter(zone).formatToParts(date)) {
+    if (part.type !== "literal") parts[part.type] = Number(part.value);
+  }
+  return new Date(parts.year, parts.month - 1, parts.day, parts.hour, parts.minute, parts.second, date.getMilliseconds());
+}
+
 export function parseTime(state: unknown): Date | undefined {
   if (typeof state !== "string" || !state || state === "unknown" || state === "unavailable") return undefined;
   const date = new Date(state);
-  return isNaN(date.getTime()) ? undefined : date;
+  return isNaN(date.getTime()) ? undefined : inZone(date);
 }
 
 export function cardinal(degrees: number): string {
