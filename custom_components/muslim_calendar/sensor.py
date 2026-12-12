@@ -99,6 +99,15 @@ def _events_attrs(data: Data) -> dict[str, Any]:
     return attrs
 
 
+def _local_attrs(value: datetime | None) -> dict[str, Any]:
+    """The time in the time zone of the location (2.7.2): Home Assistant
+    shows timestamps in its own time zone, which differs while travelling."""
+    return {
+        "local_time": _hhmm(value),
+        "time_zone": str(value.tzinfo) if value else None,
+    }
+
+
 def _next_prayer_attrs(data: Data) -> dict[str, Any]:
     nxt = data["next_prayer"]
     return {
@@ -108,6 +117,7 @@ def _next_prayer_attrs(data: Data) -> dict[str, Any]:
         "next_prayer_timestamp": nxt["time"].isoformat(),
         "next_prayer_minutes_until": nxt["minutes_until"],
         "next_prayer_iqamah": _hhmm(nxt["iqamah"]),
+        "time_zone": str(nxt["time"].tzinfo),
     }
 
 
@@ -138,6 +148,7 @@ def _prayer(index: int, key: str) -> MuslimCalendarSensorDescription:
         icon=_ICONS[key],
         device_class=SensorDeviceClass.TIMESTAMP,
         value_fn=lambda data: data["prayer_times"][key],
+        attrs_fn=lambda data: _local_attrs(data["prayer_times"][key]),
     )
 
 
@@ -149,6 +160,7 @@ def _iqamah(index: int, prayer: str) -> MuslimCalendarSensorDescription:
         icon="mdi:clock-check-outline",
         device_class=SensorDeviceClass.TIMESTAMP,
         value_fn=lambda data: data["iqamah_times"][prayer],
+        attrs_fn=lambda data: _local_attrs(data["iqamah_times"][prayer]),
     )
 
 
@@ -162,6 +174,7 @@ SENSORS: tuple[MuslimCalendarSensorDescription, ...] = (
         icon="mdi:clock-alert-outline",
         device_class=SensorDeviceClass.TIMESTAMP,
         value_fn=lambda data: data["imsak"],
+        attrs_fn=lambda data: _local_attrs(data["imsak"]),
     ),
     MuslimCalendarSensorDescription(
         key="tahajjud",

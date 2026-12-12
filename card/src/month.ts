@@ -7,7 +7,7 @@
  */
 
 import { isRtl, t } from "./i18n";
-import { escapeHtml, parseHijri, type TableDay, tableColumns, type TimeKey } from "./logic";
+import { escapeHtml, inZone, parseHijri, type TableDay, tableColumns, type TimeKey } from "./logic";
 
 export interface MonthTable {
   location: string;
@@ -70,7 +70,7 @@ export function printPage(
   options: { iqamah: boolean; jumua: boolean; title?: string; subtitle?: string },
 ): string {
   const columns = tableColumns(times);
-  const today = new Date();
+  const today = inZone(new Date());
   const todayIso = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, "0")}-${String(today.getDate()).padStart(2, "0")}`;
   const head = columns.map((key) => `<th>${escapeHtml(t(lang, key))}</th>`).join("");
   const rows = table.days

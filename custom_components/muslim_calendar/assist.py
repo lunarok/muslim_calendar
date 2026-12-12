@@ -205,8 +205,9 @@ def duration(minutes: int, lang: str) -> str:
 
 
 def hhmm(value: datetime) -> str:
-    """Local time ``HH:MM``."""
-    return dt_util.as_local(value).strftime("%H:%M")
+    """``HH:MM`` in the time zone of the location (where the times were
+    computed), not that of Home Assistant (2.7.2)."""
+    return value.strftime("%H:%M")
 
 
 @dataclass
@@ -238,7 +239,7 @@ def prayer_time_answer(
         if prayer == JUMUA:
             at: datetime = data["jumua"]
             text = hhmm(at)
-            if at.date() != now.date():
+            if at.date() != now.astimezone(at.tzinfo).date():
                 text = texts["friday"].format(time=text, date=gregorian_date(at.date(), lang))
         else:
             if prayer == "imsak":

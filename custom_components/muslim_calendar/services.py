@@ -165,7 +165,6 @@ def async_setup_services(hass: HomeAssistant) -> None:
 
     async def get_times(call: ServiceCall) -> ServiceResponse:
         coordinators = _coordinators(hass, call.data.get(ATTR_DEVICE_ID))
-        first: date = call.data.get(ATTR_DATE) or dt_util.now().date()
         days: int = call.data[ATTR_DAYS]
         locations = []
         for coordinator in coordinators:
@@ -173,6 +172,8 @@ def async_setup_services(hass: HomeAssistant) -> None:
             if settings is None:
                 continue
             tz = coordinator.time_zone()
+            # Today of the location, in its time zone (2.7.2).
+            first: date = call.data.get(ATTR_DATE) or dt_util.now(tz).date()
             table = await hass.async_add_executor_job(_table, settings, first, days, tz)
             locations.append(
                 {

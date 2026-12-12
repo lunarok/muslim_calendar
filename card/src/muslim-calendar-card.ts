@@ -37,8 +37,10 @@ import {
   ramadanDays,
   ramadanRange,
   parseHijri,
+  inZone,
   parseTime,
   ramadanActive,
+  setTimeZone,
   tableColumns,
 } from "./logic";
 import { type MonthTable, cellTime, fetchMonth, hijriShort, hijriSpan, monthTitle, printHtml, printPage } from "./month";
@@ -154,10 +156,12 @@ export class MuslimCalendarCard extends LitElement {
       return html`<ha-card><div class="empty">${this._t("not_found")}</div></ha-card>`;
     }
     const state = (key: string): HassEntity | undefined => (ids[key] ? this.hass!.states[ids[key]] : undefined);
+    // Times in the time zone of the location (2.7.2).
+    setTimeZone(state("next_prayer")?.attributes.time_zone);
     return html`
       <ha-card class="size-${config.size}" dir=${isRtl(this._lang) ? "rtl" : "ltr"}>
         <div class="card">
-          ${this._view === "day" ? this._renderDay(config, state, new Date()) : this._renderMonth(config, state)}
+          ${this._view === "day" ? this._renderDay(config, state, inZone(new Date())) : this._renderMonth(config, state)}
         </div>
       </ha-card>
     `;
@@ -460,11 +464,11 @@ export class MuslimCalendarCard extends LitElement {
     if (this._view === "ramadan") {
       const ids = deviceEntities(this.hass!, this._config?.device);
       const get = state ?? ((key: string) => (ids[key] ? this.hass!.states[ids[key]] : undefined));
-      const range = ramadanRange(get("hijri_date")?.attributes, get("events")?.attributes, new Date());
+      const range = ramadanRange(get("hijri_date")?.attributes, get("events")?.attributes, inZone(new Date()));
       if (!range) return undefined;
       return { key: `${device ?? ""}/ramadan/${isoDate(range.first)}`, ...range, device };
     }
-    const { first, days } = monthRange(new Date(), this._shift);
+    const { first, days } = monthRange(inZone(new Date()), this._shift);
     return { key: `${device ?? ""}/${isoDate(first)}`, first, days, device };
   }
 
@@ -495,7 +499,7 @@ export class MuslimCalendarCard extends LitElement {
     const ramadan = this._view === "ramadan";
     const table = range && this._table?.key === range.key ? this._table : undefined;
     const columns = tableColumns(config.times);
-    const today = isoDate(new Date());
+    const today = isoDate(inZone(new Date()));
     const title = ramadan
       ? `${this._t("month.9")} ${table ? (parseHijri(table.days[0]?.hijri)?.year ?? "") : ""}`.trim()
       : monthTitle(this._lang, range!.first);

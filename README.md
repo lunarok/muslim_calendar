@@ -12,7 +12,7 @@ It ships with its own Lovelace card, loaded automatically: no resource to add by
 - **Prayer times** of the day and of tomorrow, with 15 calculation methods and custom angles
 - **Asr**: Shafi'i, Maliki, Hanbali or Hanafi
 - **Adjustments** per prayer (+/- minutes) and **iqamah** delays
-- **Several locations in one entry**: home, a person or a phone (times follow its position), or custom coordinates on a map; each with its own device and settings
+- **Several locations in one entry**: home, a person or a phone (times and time zone follow its position), or custom coordinates on a map; each with its own device and settings
 - **Next prayer** with a countdown, updated every minute
 - **Imsak**, **Tahajjud** (last third of the current night)
 - **Makruh times** (after sunrise, before noon, before sunset), updated every minute
@@ -159,11 +159,11 @@ Entity names follow the language of Home Assistant. The states of the Hijri date
 
 | Entity | State | Attributes |
 |---|---|---|
-| Fajr, Shuruq, Dhuhr, Asr, Maghrib, Isha | time of today | |
-| Iqamah Fajr … Isha | time of today | |
-| Imsak | a few minutes before Fajr (option) | |
+| Fajr, Shuruq, Dhuhr, Asr, Maghrib, Isha | time of today | `local_time` (`HH:MM` in the time zone of the location), `time_zone` |
+| Iqamah Fajr … Isha | time of today | `local_time`, `time_zone` |
+| Imsak | a few minutes before Fajr (option) | `local_time`, `time_zone` |
 | Tahajjud | last third of the current night | |
-| Next prayer | `Fajr` … `Isha` | `next_prayer_key`, `next_prayer_name`, `next_prayer_time`, `next_prayer_timestamp`, `next_prayer_minutes_until`, `next_prayer_iqamah` |
+| Next prayer | `Fajr` … `Isha` | `next_prayer_key`, `next_prayer_name`, `next_prayer_time`, `next_prayer_timestamp`, `next_prayer_minutes_until`, `next_prayer_iqamah`, `time_zone` |
 | Next prayer time | `HH:MM` | |
 | Tomorrow Imsak | time of tomorrow | |
 | Tomorrow prayers | Fajr of tomorrow | `Fajr` … `Isha` |

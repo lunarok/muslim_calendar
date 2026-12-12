@@ -428,11 +428,14 @@ des coordonnées (une zone sans GPS n'en a pas).
 Videz le cache du navigateur (ou de l'application mobile).
 
 **Je voyage : les horaires me suivent, mais les heures semblent fausses.**
-Les horaires sont calculés pour la position de la personne ou du téléphone,
-mais affichés dans le fuseau horaire de Home Assistant. À Jakarta, un Fajr à
-5 h 30 heure locale s'affiche 23 h 30 (heure de Paris) : l'instant est juste
-et les automatisations se déclenchent au bon moment, seul l'affichage est à
-l'heure de la maison.
+Depuis la 2.7.2, un lieu qui suit une personne ou un téléphone (ou des
+coordonnées personnalisées) prend le fuseau horaire de l'endroit où il se
+trouve, déduit hors ligne de sa position : sa journée, ses horaires et la
+carte suivent l'heure locale. Home Assistant affiche toutefois les capteurs
+horodatés dans son propre fuseau : à Jakarta, un Fajr à 5 h 30 heure locale
+apparaît à 23 h 30 (heure de Paris) sur la page de l'entité. L'attribut
+`local_time` donne `05:30`, avec `time_zone` (`Asia/Jakarta`) ; la carte et
+Assist utilisent l'heure locale.
 
 ---
 

@@ -18,8 +18,9 @@
   "issue_tracker": "https://github.com/lunarok/muslim_calendar/issues",
   "requirements": [
     "adhanpy>=1.0.5,<2",
-    "hijridate>=2.3.0"
+    "hijridate>=2.3.0",
+    "tzfpy>=1.0,<3"
   ],
   "single_config_entry": true,
-  "version": "2.7.1"
+  "version": "2.7.2"
 }

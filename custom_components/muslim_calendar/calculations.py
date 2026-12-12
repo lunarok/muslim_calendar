@@ -158,6 +158,17 @@ def _parameters(settings: Settings) -> tuple[CalculationParameters, float | None
     return params, maghrib_angle
 
 
+def time_zone_at(lat: float, lon: float) -> str | None:
+    """IANA time zone of coordinates (2.7.2), offline with tzfpy; None out of
+    reach. Blocking: the zone data loads at the first call."""
+    import tzfpy  # noqa: PLC0415 - large data, loaded only when needed
+
+    try:
+        return tzfpy.get_tz(lon, lat) or None
+    except (ValueError, RuntimeError):
+        return None
+
+
 def _floor_minute(value: datetime) -> datetime:
     return value.replace(second=0, microsecond=0)
 

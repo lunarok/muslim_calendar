@@ -423,10 +423,13 @@ coordinates (a zone-only tracker has none).
 Clear the cache of the browser (or of the mobile app).
 
 **I travel: the times follow me, but the hours look wrong.**
-Times are computed for the position of the person or phone, but shown in the
-time zone of Home Assistant. In Jakarta, Fajr at 05:30 local time is shown
-at 23:30 (Paris time): the moment is right and automations fire at the right
-time, only the display is in the time zone of home.
+Since 2.7.2 a location that follows a person or a phone (or custom
+coordinates) uses the time zone of where it is, found offline from its
+position: its day, its times and the card follow the local clock. Home
+Assistant itself still shows timestamp sensors in its own time zone: in
+Jakarta, Fajr at 05:30 local time appears at 23:30 (Paris time) on the
+entity page. The attribute `local_time` gives `05:30`, with `time_zone`
+(`Asia/Jakarta`); the card and Assist use local time.
 
 ---
 
