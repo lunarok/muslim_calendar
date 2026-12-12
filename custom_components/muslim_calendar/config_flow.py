@@ -35,6 +35,7 @@ from .const import (
     CONF_ASR_MADHAB,
     CONF_FAJR_ANGLE,
     CONF_GHURUB_OFFSET,
+    CONF_HIGH_LATITUDE_RULE,
     CONF_HIJRI_DAY_START,
     CONF_HIJRI_OFFSET,
     CONF_IMSAK_OFFSET,
@@ -49,6 +50,7 @@ from .const import (
     DEFAULT_ADJUST,
     DEFAULT_ANGLE,
     DEFAULT_GHURUB,
+    DEFAULT_HIGH_LATITUDE_RULE,
     DEFAULT_HIJRI_DAY_START,
     DEFAULT_IMSAK,
     DEFAULT_IQAMAH,
@@ -56,6 +58,7 @@ from .const import (
     DEFAULT_METHOD,
     DEFAULT_TULU,
     DOMAIN,
+    HIGH_LATITUDE_RULES,
     HIJRI_DAY_STARTS,
     LOCATION_CUSTOM,
     MADHAB_SHAFI,
@@ -175,6 +178,16 @@ def build_schema(hass: HomeAssistant, config: dict[str, Any]) -> vol.Schema:
                     mode=SelectSelectorMode.LIST,
                 )
             ),
+            vol.Required(
+                CONF_HIGH_LATITUDE_RULE,
+                default=config.get(CONF_HIGH_LATITUDE_RULE, DEFAULT_HIGH_LATITUDE_RULE),
+            ): SelectSelector(
+                SelectSelectorConfig(
+                    options=list(HIGH_LATITUDE_RULES),
+                    translation_key=CONF_HIGH_LATITUDE_RULE,
+                    mode=SelectSelectorMode.LIST,
+                )
+            ),
             vol.Required(CONF_NAMES_LANGUAGE, default=names_language): SelectSelector(
                 SelectSelectorConfig(
                     options=list(NAMES_LANGUAGES), translation_key=CONF_NAMES_LANGUAGE
@@ -214,6 +227,9 @@ def parse_input(
     data[CONF_LON] = lon
     data[CONF_METHOD] = user_input[CONF_METHOD]
     data[CONF_ASR_MADHAB] = user_input[CONF_ASR_MADHAB]
+    data[CONF_HIGH_LATITUDE_RULE] = user_input.get(
+        CONF_HIGH_LATITUDE_RULE, DEFAULT_HIGH_LATITUDE_RULE
+    )
     data[CONF_NAMES_LANGUAGE] = user_input[CONF_NAMES_LANGUAGE]
     if user_input[CONF_METHOD] == METHOD_CUSTOM:
         data[CONF_FAJR_ANGLE] = float(user_input[CONF_FAJR_ANGLE])
@@ -234,7 +250,7 @@ class MuslimCalendarConfigFlow(ConfigFlow, domain=DOMAIN):
     """Add a location."""
 
     VERSION = 1
-    MINOR_VERSION = 3
+    MINOR_VERSION = 4
 
     async def async_step_user(
         self, user_input: dict[str, Any] | None = None

@@ -1,0 +1,39 @@
+set_month_start:
+  fields:
+    config_entry_id:
+      required: false
+      selector:
+        config_entry:
+          integration: muslim_calendar
+    hijri_year:
+      required: true
+      example: 1448
+      selector:
+        number:
+          min: 1343
+          max: 1500
+          mode: box
+    hijri_month:
+      required: true
+      example: 9
+      selector:
+        select:
+          translation_key: hijri_month
+          options:
+            - "1"
+            - "2"
+            - "3"
+            - "4"
+            - "5"
+            - "6"
+            - "7"
+            - "8"
+            - "9"
+            - "10"
+            - "11"
+            - "12"
+    date:
+      required: false
+      example: "2027-02-08"
+      selector:
+        date:

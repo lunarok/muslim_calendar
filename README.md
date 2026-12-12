@@ -63,6 +63,7 @@ Everything can be changed later in the options of the integration; it reloads to
 | Location | Home, a person, a phone (followed live), or custom coordinates | Home |
 | Calculation method | See below | Umm al-Qura |
 | Asr | Shafi'i (shadow = 1×) or Hanafi (shadow = 2×) | Shafi'i |
+| High latitudes | Bound for Fajr and Isha when the night is short: middle of the night, seventh of the night or twilight angle. In the polar circles the times of the closest day with a sunrise and a sunset are used | Middle of the night |
 | Fajr / Isha angle | Only with the custom method | 18° |
 | Adjustments | Minutes added to each prayer | 0 |
 | Hijri date offset | Days added to the Umm al-Qura date (−2 to +2) | 0 |
@@ -77,19 +78,45 @@ Everything can be changed later in the options of the integration; it reloads to
 | Key | Method |
 |---|---|
 | `isna` | North America (ISNA), 15° / 15° |
+| `moonsighting` | Moonsighting Committee Worldwide, 18° / 18° with seasonal adjustments; Dhuhr +5 min, Maghrib +3 min |
 | `mwl` | Muslim World League, 18° / 17° |
-| `makkah` | Umm al-Qura, Makkah |
-| `egypt` | Egyptian General Authority of Survey |
-| `karachi` | University of Islamic Sciences, Karachi |
-| `koc`, `kuwait` | Kuwait |
-| `qatar` | Qatar |
-| `singapore` | Singapore (MUIS) |
+| `makkah` | Umm al-Qura, Makkah, 18.5° / 90 min |
+| `egypt` | Egyptian General Authority of Survey, 19.5° / 17.5° |
+| `karachi` | University of Islamic Sciences, Karachi, 18° / 18° |
+| `kuwait` | Kuwait, 18° / 17.5° (`koc` is migrated to it) |
+| `qatar` | Qatar, 18° / 90 min |
+| `dubai` | Dubai, 18.2° / 18.2° |
+| `singapore` | Singapore (MUIS), 20° / 18° |
+| `jakim` | Malaysia (JAKIM), 20° / 18° |
+| `kemenag` | Indonesia (Kemenag), 20° / 18° |
 | `france` | France (UOIF), 12° / 12° |
+| `france_15` | France, 15° / 15° |
+| `france_18` | France, 18° / 18° |
 | `turkey` | Turkey (Diyanet), 18° / 17° with its adjustments |
+| `algeria` | Algeria, 18° / 17° |
+| `tunisia` | Tunisia, 18° / 18° |
+| `morocco` | Morocco, 19° / 17°, Dhuhr and Maghrib +5 min |
+| `russia` | Russia (Spiritual Administration of Muslims), 16° / 15° |
+| `tehran` | Institute of Geophysics, University of Tehran, 17.7° / 14°, Maghrib at 4.5° |
 | `jafari` | Shia Ithna Ashari, 16° / 14°, Maghrib at 4° |
-| `london` | London: same angles as ISNA (the LUMB publishes a timetable) |
-| `dubai` | Dubai |
+| `london` | ISNA 15° / 15°, kept for entries created with “London” (the LUMB publishes a timetable, not angles) |
 | `custom` | Your Fajr and Isha angles |
+
+Official timetables often add a few minutes of precaution (ihtiyat), and mosques their own offsets: use the adjustments to match yours. Asr in some mosque timetables is a few minutes later than the position of the sun gives; the Asr adjustment covers it.
+
+### Start of the months after the moon sighting
+
+The Hijri date is calculated (Umm al-Qura). The **Hijri date offset** shifts every month. When a month starts on another day than calculated, for example Ramadan announced a day later, set that month only with the action `muslim_calendar.set_month_start`:
+
+```yaml
+action: muslim_calendar.set_month_start
+data:
+  hijri_year: 1448
+  hijri_month: 9        # Ramadan
+  date: "2027-02-09"    # 1 Ramadan; leave out to go back to the calculation
+```
+
+Without `config_entry_id`, every entry is corrected. Other months keep the calculation. If the month before ends up with a 31st day, set its start too: meanwhile its 30th day is shown twice.
 
 ## Entities
 
@@ -110,7 +137,6 @@ Entity names follow the language of Home Assistant. The states of the Hijri date
 | Next months | next Hijri month | `next_month_name`, `month_<month>` (start dates) |
 | Events | next event | `next_event_name`, `next_event_date`, `next_event_hijri`, `next_event_arabic`, `next_event_start`, `next_event_end`, `next_event_night`, `event_<event>` |
 | Makruh time (binary sensor) | `on` in a makruh slot | `current` (`tulu`, `istiwa`, `ghurub` or none), `tulu_start` … `ghurub_end` (ISO) |
-| Makruh ibadah (deprecated, removed in 2.4) | `1` in a makruh slot, else `0` | `current`, `tulu_start` … `ghurub_end` (`HH:MM`) |
 | Qibla direction | degrees from North | `qibla_degrees`, `qibla_cardinal` |
 | Islamic events (calendar) | events and month starts, any range; nights from Maghrib to Fajr when the day starts at Maghrib | |
 
@@ -178,9 +204,10 @@ custom_components/muslim_calendar/
 ├── config_flow.py    # Config and options flows
 ├── entity.py, sensor.py, binary_sensor.py, calendar.py
 ├── diagnostics.py    # Settings in effect, rounded coordinates
+├── services.py       # Action set_month_start (services.yaml)
 ├── frontend.py       # Serves and loads the card
 ├── www/              # Built card (do not edit)
-├── brand/            # Icons (Home Assistant 2026.3+)
+├── brand/            # Icons (Home Assistant 2026.3+), drawn from assets/icon.svg
 └── translations/
 card/                 # Card sources (TypeScript, Lit)
 tests/

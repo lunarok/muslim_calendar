@@ -9,6 +9,7 @@
           "coordinates": "Coordonnées personnalisées",
           "method": "Méthode de calcul",
           "asr_madhab": "Asr",
+          "high_latitude_rule": "Hautes latitudes",
           "names_language": "Langue des noms de mois et d'événements",
           "fajr_angle": "Angle du Fajr",
           "isha_angle": "Angle de l'Isha"
@@ -18,6 +19,7 @@
           "coordinates": "Utilisées seulement avec « Coordonnées personnalisées ».",
           "method": "Prenez la méthode de votre mosquée ou de l'organisme officiel de votre pays.",
           "asr_madhab": "Hanafite : l'Asr commence quand l'ombre vaut deux fois la taille des objets, plus tard que dans les autres écoles.",
+          "high_latitude_rule": "Limite du Fajr et de l'Isha quand la nuit est courte (au-delà d'environ 48° en été). Le milieu de la nuit est le comportement des versions précédentes. Dans les cercles polaires, les horaires du jour le plus proche avec un lever et un coucher du soleil sont utilisés.",
           "names_language": "Pour les états de la date hégirienne, des mois, des événements et du calendrier. Les attributs restent en anglais, et les noms arabes sont aussi dans les attributs.",
           "fajr_angle": "Utilisé seulement avec la méthode « Personnalisée » : profondeur du soleil sous l'horizon, en degrés.",
           "isha_angle": "Utilisé seulement avec la méthode « Personnalisée » : profondeur du soleil sous l'horizon, en degrés."
@@ -80,6 +82,7 @@
           "coordinates": "Coordonnées personnalisées",
           "method": "Méthode de calcul",
           "asr_madhab": "Asr",
+          "high_latitude_rule": "Hautes latitudes",
           "names_language": "Langue des noms de mois et d'événements",
           "fajr_angle": "Angle du Fajr",
           "isha_angle": "Angle de l'Isha"
@@ -89,6 +92,7 @@
           "coordinates": "Utilisées seulement avec « Coordonnées personnalisées ».",
           "method": "Prenez la méthode de votre mosquée ou de l'organisme officiel de votre pays.",
           "asr_madhab": "Hanafite : l'Asr commence quand l'ombre vaut deux fois la taille des objets, plus tard que dans les autres écoles.",
+          "high_latitude_rule": "Limite du Fajr et de l'Isha quand la nuit est courte (au-delà d'environ 48° en été). Le milieu de la nuit est le comportement des versions précédentes. Dans les cercles polaires, les horaires du jour le plus proche avec un lever et un coucher du soleil sont utilisés.",
           "names_language": "Pour les états de la date hégirienne, des mois, des événements et du calendrier. Les attributs restent en anglais, et les noms arabes sont aussi dans les attributs.",
           "fajr_angle": "Utilisé seulement avec la méthode « Personnalisée » : profondeur du soleil sous l'horizon, en degrés.",
           "isha_angle": "Utilisé seulement avec la méthode « Personnalisée » : profondeur du soleil sous l'horizon, en degrés."
@@ -150,19 +154,28 @@
     "method": {
       "options": {
         "isna": "Amérique du Nord (ISNA)",
+        "moonsighting": "Moonsighting Committee Worldwide",
         "mwl": "Ligue islamique mondiale",
         "makkah": "Umm al-Qura, La Mecque",
         "egypt": "Autorité générale égyptienne",
         "karachi": "Université des sciences islamiques, Karachi",
-        "koc": "Koweït (KOC)",
         "kuwait": "Koweït",
         "qatar": "Qatar",
-        "singapore": "Singapour (MUIS)",
-        "france": "France (UOIF, 12°)",
-        "turkey": "Turquie (Diyanet)",
-        "jafari": "Chiite duodécimain (Jafari)",
-        "london": "Londres (LUMB)",
         "dubai": "Dubaï",
+        "singapore": "Singapour (MUIS)",
+        "jakim": "Malaisie (JAKIM)",
+        "kemenag": "Indonésie (Kemenag)",
+        "france": "France (UOIF, 12°)",
+        "france_15": "France (15°)",
+        "france_18": "France (18°)",
+        "turkey": "Turquie (Diyanet)",
+        "algeria": "Algérie",
+        "tunisia": "Tunisie",
+        "morocco": "Maroc",
+        "russia": "Russie (DUM)",
+        "tehran": "Téhéran (Institut de géophysique)",
+        "jafari": "Chiite duodécimain (Jafari)",
+        "london": "ISNA 15° (ancienne entrée « Londres »)",
         "custom": "Personnalisée (angles du Fajr et de l'Isha)"
       }
     },
@@ -184,6 +197,29 @@
       "options": {
         "maghrib": "Maghrib (coucher du soleil)",
         "midnight": "Minuit"
+      }
+    },
+    "high_latitude_rule": {
+      "options": {
+        "middle_of_the_night": "Milieu de la nuit",
+        "seventh_of_the_night": "Septième de la nuit",
+        "twilight_angle": "Angle du crépuscule"
+      }
+    },
+    "hijri_month": {
+      "options": {
+        "1": "1. Mouharram",
+        "2": "2. Safar",
+        "3": "3. Rabia al-Awal",
+        "4": "4. Rabia al-Thani",
+        "5": "5. Joumada al-Oula",
+        "6": "6. Joumada al-Thania",
+        "7": "7. Rajab",
+        "8": "8. Chaabane",
+        "9": "9. Ramadan",
+        "10": "10. Chawwal",
+        "11": "11. Dhou al-Qi'da",
+        "12": "12. Dhou al-Hijja"
       }
     }
   },
@@ -252,9 +288,6 @@
       "events": {
         "name": "Événements"
       },
-      "makruh_ibadah": {
-        "name": "Moment makruh"
-      },
       "qibla_direction": {
         "name": "Direction de la qibla"
       },
@@ -287,10 +320,36 @@
       }
     }
   },
-  "issues": {
-    "deprecated_makruh_sensor": {
-      "title": "Capteur makruh remplacé par un capteur binaire",
-      "description": "`{old}` (0/1) est remplacé par `{new}` (activé/désactivé), dont l'attribut `current` indique le moment makruh en cours (tulu, istiwa ou ghurub). Mettez à jour vos automatisations et tableaux de bord : l'ancien capteur sera supprimé en version 2.4. Désactivez-le pour masquer ce message."
+  "services": {
+    "set_month_start": {
+      "name": "Fixer le début d'un mois hégirien",
+      "description": "Fixe le premier jour d'un mois hégirien tel qu'annoncé après l'observation du croissant, par exemple le 1er Ramadan. Les autres mois gardent le calcul. Laisser la date vide pour revenir au calcul.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Lieu",
+          "description": "Entrée à corriger. Toutes les entrées si vide."
+        },
+        "hijri_year": {
+          "name": "Année hégirienne",
+          "description": "Par exemple 1448."
+        },
+        "hijri_month": {
+          "name": "Mois hégirien",
+          "description": "Mois qui commence ce jour-là."
+        },
+        "date": {
+          "name": "Premier jour",
+          "description": "Jour grégorien du 1er du mois. Vide : retour au calcul."
+        }
+      }
+    }
+  },
+  "exceptions": {
+    "entry_not_found": {
+      "message": "Aucune entrée Muslim Calendar chargée ne correspond."
+    },
+    "month_start_too_far": {
+      "message": "{date} est à plus de {days} jours du début calculé ({computed}) : vérifiez l'année et le mois."
     }
   }
 }

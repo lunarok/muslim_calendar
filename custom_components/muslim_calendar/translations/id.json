@@ -9,6 +9,7 @@
           "coordinates": "Koordinat khusus",
           "method": "Metode perhitungan",
           "asr_madhab": "Asar",
+          "high_latitude_rule": "Lintang tinggi",
           "names_language": "Bahasa nama bulan dan peristiwa",
           "fajr_angle": "Sudut Subuh",
           "isha_angle": "Sudut Isya"
@@ -18,6 +19,7 @@
           "coordinates": "Hanya dipakai dengan “Koordinat khusus”.",
           "method": "Gunakan metode masjid Anda atau lembaga resmi negara Anda (Indonesia: Kemenag, sudut Subuh 20° dan Isya 18°, dengan metode Khusus).",
           "asr_madhab": "Hanafi: Asar dimulai saat bayangan dua kali panjang benda, lebih lambat daripada mazhab lain.",
+          "high_latitude_rule": "Batas Subuh dan Isya saat malam pendek (di atas sekitar 48° pada musim panas). Tengah malam adalah perilaku versi sebelumnya. Di lingkar kutub, waktu dari hari terdekat yang memiliki matahari terbit dan terbenam digunakan.",
           "names_language": "Untuk status tanggal Hijriah, bulan, peristiwa, dan kalender. Atribut tetap dalam bahasa Inggris, dan nama Arab juga ada di atribut.",
           "fajr_angle": "Hanya dipakai dengan metode “Khusus”: kedalaman matahari di bawah ufuk, dalam derajat.",
           "isha_angle": "Hanya dipakai dengan metode “Khusus”: kedalaman matahari di bawah ufuk, dalam derajat."
@@ -80,6 +82,7 @@
           "coordinates": "Koordinat khusus",
           "method": "Metode perhitungan",
           "asr_madhab": "Asar",
+          "high_latitude_rule": "Lintang tinggi",
           "names_language": "Bahasa nama bulan dan peristiwa",
           "fajr_angle": "Sudut Subuh",
           "isha_angle": "Sudut Isya"
@@ -89,6 +92,7 @@
           "coordinates": "Hanya dipakai dengan “Koordinat khusus”.",
           "method": "Gunakan metode masjid Anda atau lembaga resmi negara Anda (Indonesia: Kemenag, sudut Subuh 20° dan Isya 18°, dengan metode Khusus).",
           "asr_madhab": "Hanafi: Asar dimulai saat bayangan dua kali panjang benda, lebih lambat daripada mazhab lain.",
+          "high_latitude_rule": "Batas Subuh dan Isya saat malam pendek (di atas sekitar 48° pada musim panas). Tengah malam adalah perilaku versi sebelumnya. Di lingkar kutub, waktu dari hari terdekat yang memiliki matahari terbit dan terbenam digunakan.",
           "names_language": "Untuk status tanggal Hijriah, bulan, peristiwa, dan kalender. Atribut tetap dalam bahasa Inggris, dan nama Arab juga ada di atribut.",
           "fajr_angle": "Hanya dipakai dengan metode “Khusus”: kedalaman matahari di bawah ufuk, dalam derajat.",
           "isha_angle": "Hanya dipakai dengan metode “Khusus”: kedalaman matahari di bawah ufuk, dalam derajat."
@@ -150,19 +154,28 @@
     "method": {
       "options": {
         "isna": "Amerika Utara (ISNA)",
+        "moonsighting": "Moonsighting Committee Worldwide",
         "mwl": "Liga Dunia Islam (MWL)",
         "makkah": "Umm al-Qura, Makkah",
         "egypt": "Otoritas Umum Survei Mesir",
         "karachi": "Universitas Ilmu Islam, Karachi",
-        "koc": "Kuwait (KOC)",
         "kuwait": "Kuwait",
         "qatar": "Qatar",
-        "singapore": "Singapura (MUIS)",
-        "france": "Prancis (UOIF, 12°)",
-        "turkey": "Turki (Diyanet)",
-        "jafari": "Syiah Itsna Asyariyah (Ja'fari)",
-        "london": "London (LUMB)",
         "dubai": "Dubai",
+        "singapore": "Singapura (MUIS)",
+        "jakim": "Malaysia (JAKIM)",
+        "kemenag": "Indonesia (Kemenag)",
+        "france": "Prancis (UOIF, 12°)",
+        "france_15": "Prancis (15°)",
+        "france_18": "Prancis (18°)",
+        "turkey": "Turki (Diyanet)",
+        "algeria": "Aljazair",
+        "tunisia": "Tunisia",
+        "morocco": "Maroko",
+        "russia": "Rusia (DUM)",
+        "tehran": "Teheran (Institut Geofisika)",
+        "jafari": "Syiah Itsna Asyariyah (Ja'fari)",
+        "london": "ISNA 15° (bekas pilihan “London”)",
         "custom": "Khusus (sudut Subuh dan Isya)"
       }
     },
@@ -184,6 +197,29 @@
       "options": {
         "maghrib": "Magrib (matahari terbenam)",
         "midnight": "Tengah malam"
+      }
+    },
+    "high_latitude_rule": {
+      "options": {
+        "middle_of_the_night": "Tengah malam",
+        "seventh_of_the_night": "Sepertujuh malam",
+        "twilight_angle": "Sudut senja"
+      }
+    },
+    "hijri_month": {
+      "options": {
+        "1": "1. Muharram",
+        "2": "2. Safar",
+        "3": "3. Rabiul Awal",
+        "4": "4. Rabiul Akhir",
+        "5": "5. Jumadil Awal",
+        "6": "6. Jumadil Akhir",
+        "7": "7. Rajab",
+        "8": "8. Syakban",
+        "9": "9. Ramadan",
+        "10": "10. Syawal",
+        "11": "11. Zulkaidah",
+        "12": "12. Zulhijah"
       }
     }
   },
@@ -252,9 +288,6 @@
       "events": {
         "name": "Peristiwa"
       },
-      "makruh_ibadah": {
-        "name": "Waktu makruh"
-      },
       "qibla_direction": {
         "name": "Arah kiblat"
       },
@@ -287,10 +320,36 @@
       }
     }
   },
-  "issues": {
-    "deprecated_makruh_sensor": {
-      "title": "Sensor makruh diganti sensor biner",
-      "description": "`{old}` (0/1) diganti `{new}` (aktif/nonaktif), yang atribut `current`-nya menunjukkan waktu makruh yang sedang berlangsung (tulu, istiwa, atau ghurub). Perbarui otomasi dan dasbor Anda: sensor lama akan dihapus di versi 2.4. Nonaktifkan sensor itu untuk menyembunyikan pesan ini."
+  "services": {
+    "set_month_start": {
+      "name": "Atur awal bulan Hijriah",
+      "description": "Mengatur hari pertama bulan Hijriah sesuai pengumuman setelah rukyatul hilal, misalnya 1 Ramadan. Bulan lain tetap memakai perhitungan. Kosongkan tanggal untuk kembali ke perhitungan.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Lokasi",
+          "description": "Entri yang dikoreksi. Semua entri jika kosong."
+        },
+        "hijri_year": {
+          "name": "Tahun Hijriah",
+          "description": "Misalnya 1448."
+        },
+        "hijri_month": {
+          "name": "Bulan Hijriah",
+          "description": "Bulan yang dimulai pada hari itu."
+        },
+        "date": {
+          "name": "Hari pertama",
+          "description": "Tanggal Masehi dari tanggal 1 bulan itu. Kosong: kembali ke perhitungan."
+        }
+      }
+    }
+  },
+  "exceptions": {
+    "entry_not_found": {
+      "message": "Tidak ada entri Muslim Calendar yang dimuat dan cocok."
+    },
+    "month_start_too_far": {
+      "message": "{date} berjarak lebih dari {days} hari dari awal yang dihitung ({computed}): periksa tahun dan bulannya."
     }
   }
 }

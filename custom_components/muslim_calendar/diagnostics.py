@@ -13,6 +13,7 @@ from typing import Any
 from homeassistant.components.diagnostics import async_redact_data
 from homeassistant.core import HomeAssistant
 
+from .calculations import month_start_key
 from .const import CONF_LAT, CONF_LOCATION, CONF_LON, LOCATION_CUSTOM
 from .coordinator import MuslimCalendarConfigEntry
 
@@ -41,6 +42,10 @@ async def async_get_config_entry_diagnostics(
     if settings:
         effective["lat"] = round(settings.lat, 1)
         effective["lon"] = round(settings.lon, 1)
+        effective["month_starts"] = {
+            month_start_key(*month): first.isoformat()
+            for month, first in sorted(settings.month_starts.items())
+        }
     location = entry.data.get(CONF_LOCATION, LOCATION_CUSTOM)
     return {
         "entry": {

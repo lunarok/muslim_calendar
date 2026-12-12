@@ -99,8 +99,6 @@ class MuslimCalendarSensorDescription(SensorEntityDescription):
     unique_id: str
     value_fn: Callable[[Data], Any]
     attrs_fn: Callable[[Data], dict[str, Any]] | None = None
-    # Only for the entry that existed before 2.3.
-    legacy_only: bool = False
 
 
 _ICONS = {
@@ -244,19 +242,6 @@ SENSORS: tuple[MuslimCalendarSensorDescription, ...] = (
         attrs_fn=_events_attrs,
     ),
     MuslimCalendarSensorDescription(
-        key="makruh_ibadah",
-        translation_key="makruh_ibadah",
-        unique_id="makruh_ibadah",
-        icon="mdi:cancel",
-        value_fn=lambda data: data["forbidden_now"],
-        attrs_fn=lambda data: {
-            **{key: _hhmm(value) for key, value in data["forbidden_slots"].items()},
-            "current": data["forbidden_current"],
-        },
-        # Replaced by a binary sensor in 2.3; kept one version for automations.
-        legacy_only=True,
-    ),
-    MuslimCalendarSensorDescription(
         key="qibla_direction",
         translation_key="qibla_direction",
         unique_id="qibla_direction",
@@ -280,9 +265,7 @@ async def async_setup_entry(
     """Set up the sensors."""
     coordinator = entry.runtime_data
     async_add_entities(
-        MuslimCalendarSensor(coordinator, description)
-        for description in SENSORS
-        if coordinator.uses_legacy_ids or not description.legacy_only
+        MuslimCalendarSensor(coordinator, description) for description in SENSORS
     )
 
 

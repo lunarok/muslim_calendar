@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+<!-- Source of custom_components/muslim_calendar/brand/: rendered at 512 and 256 px, trimmed, transparent. -->
+  <defs>
+    <linearGradient id="teal" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#2aa38a"/>
+      <stop offset="1" stop-color="#0b5a55"/>
+    </linearGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#f3d27a"/>
+      <stop offset="1" stop-color="#c8963a"/>
+    </linearGradient>
+    <linearGradient id="sage" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#e3f1e8"/>
+      <stop offset="1" stop-color="#b9d8c9"/>
+    </linearGradient>
+    <mask id="crescentMask">
+      <rect width="512" height="512" fill="#fff"/>
+      <circle cx="298" cy="212" r="204" fill="#000"/>
+    </mask>
+    <mask id="smallMoon">
+      <rect width="512" height="512" fill="#fff"/>
+      <circle cx="256" cy="166" r="40" fill="#000"/>
+    </mask>
+    <clipPath id="outerClip"><circle cx="246" cy="270" r="223"/></clipPath>
+    <clipPath id="archClip">
+      <path id="arch" d="M156 470 V250 C156 190 205 150 256 96 C307 150 356 190 356 250 V440 Z"/>
+    </clipPath>
+  </defs>
+
+  <!-- Mihrab arch -->
+  <path d="M156 470 V250 C156 190 205 150 256 96 C307 150 356 190 356 250 V440 Z"
+        fill="url(#sage)" stroke="#0e4b49" stroke-width="14" stroke-linejoin="round"/>
+  <path d="M156 470 V250 C156 190 205 150 256 96 C307 150 356 190 356 250 V440 Z"
+        fill="none" stroke="url(#gold)" stroke-width="4" stroke-linejoin="round"/>
+  <path d="M256 82 L256 66" stroke="url(#gold)" stroke-width="6" stroke-linecap="round"/>
+  <circle cx="256" cy="62" r="7" fill="url(#gold)"/>
+
+  <!-- Moon and star inside the arch -->
+  <circle cx="236" cy="180" r="46" fill="url(#gold)" mask="url(#smallMoon)"/>
+  <g transform="translate(298 168)" fill="url(#gold)">
+    <rect x="-13" y="-13" width="26" height="26"/>
+    <rect x="-13" y="-13" width="26" height="26" transform="rotate(45)"/>
+  </g>
+
+  <!-- Calendar -->
+  <g clip-path="url(#archClip)">
+    <rect x="170" y="262" width="172" height="200" rx="12" fill="#ffffff" stroke="#0e4b49" stroke-width="6"/>
+    <rect x="170" y="262" width="172" height="40" rx="12" fill="#13675f"/>
+    <rect x="170" y="288" width="172" height="14" fill="#13675f"/>
+  </g>
+  <g fill="#0e4b49">
+    <rect x="200" y="250" width="10" height="26" rx="5"/>
+    <rect x="302" y="250" width="10" height="26" rx="5"/>
+  </g>
+  <g fill="#7fa69c">
+    <rect x="186" y="318" width="22" height="18" rx="4"/><rect x="220" y="318" width="22" height="18" rx="4"/>
+    <rect x="254" y="318" width="22" height="18" rx="4"/><rect x="288" y="318" width="22" height="18" rx="4"/>
+    <rect x="186" y="346" width="22" height="18" rx="4"/><rect x="220" y="346" width="22" height="18" rx="4"/>
+    <rect x="288" y="346" width="22" height="18" rx="4"/>
+    <rect x="186" y="374" width="22" height="18" rx="4"/><rect x="220" y="374" width="22" height="18" rx="4"/>
+    <rect x="254" y="374" width="22" height="18" rx="4"/><rect x="288" y="374" width="22" height="18" rx="4"/>
+  </g>
+  <rect x="254" y="346" width="22" height="18" rx="4" fill="#d9a441"/>
+
+  <!-- Big crescent, in front of the calendar's foot -->
+  <circle cx="246" cy="270" r="226" fill="url(#teal)" mask="url(#crescentMask)"/>
+  <g mask="url(#crescentMask)">
+    <circle cx="246" cy="270" r="222" fill="none" stroke="url(#gold)" stroke-width="8"/>
+  </g>
+  <circle cx="298" cy="212" r="204" fill="none" stroke="url(#gold)" stroke-width="8"
+          clip-path="url(#outerClip)"/>
+
+  <!-- Small star -->
+  <path transform="translate(432 92)" fill="#1f8f7c" stroke="url(#gold)" stroke-width="6" stroke-linejoin="round"
+        d="M0 -40 L11.8 -16.2 L38 -12.4 L19 6.2 L23.5 32.4 L0 20 L-23.5 32.4 L-19 6.2 L-38 -12.4 L-11.8 -16.2 Z"/>
+</svg>
