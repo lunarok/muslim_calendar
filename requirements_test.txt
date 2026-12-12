@@ -1,3 +1,5 @@
 pytest-homeassistant-custom-component
 adhanpy>=1.0.5,<2
 hijridate>=2.3.0
+hassil==3.5.0
+home-assistant-intents

@@ -13,7 +13,6 @@ from pathlib import Path
 import pytest
 
 from custom_components.muslim_calendar import calculations as calc
-
 from custom_components.muslim_calendar.const import (
     DAY_TIMES,
     EXTRA_DAY_EVENTS,

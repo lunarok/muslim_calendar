@@ -87,5 +87,7 @@ def _location(coordinator: MuslimCalendarCoordinator) -> dict[str, Any]:
         "ramadan": data.get("ramadan"),
         "jumua": data["jumua"].isoformat() if data.get("jumua") else None,
         "qibla_direction": round(data.get("qibla_direction", 0.0), 1),
+        "adhan_enabled": dict(coordinator.adhan_enabled),
+        "adhan_configured": coordinator.adhan.configured,
         "last_update_success": coordinator.last_update_success,
     }

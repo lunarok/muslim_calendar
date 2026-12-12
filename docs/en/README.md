@@ -12,7 +12,8 @@ calculated locally: no internet service is called.
 - [4. Sensors](#4-sensors)
 - [5. Language of Hijri names](#5-language-of-hijri-names)
 - [6. Automations: the adhan and more](#6-automations-the-adhan-and-more)
-- [7. FAQ](#7-faq)
+- [7. Assist: ask your questions out loud](#7-assist-ask-your-questions-out-loud)
+- [8. FAQ](#8-faq)
 
 ---
 
@@ -156,6 +157,25 @@ language, and Arabic names are always in `hijri_date_arabic`,
 Replace `muslim_calendar` with your device name in the IDs (Settings →
 Entities). For an audio file, upload it in **Media → Local media** (the
 `media/` folder of Home Assistant).
+
+### Adhan played by the integration (2.7, no automation)
+
+In the settings of the location (⋮ → **Reconfigure**), open the **Adhan**
+section: choose the **players**, the **adhan** (and, if you wish, a
+different **adhan of Fajr**) from your media, and a **volume** (0 keeps the
+volume of the player; otherwise it is set back when the adhan ends).
+
+Each prayer has a switch **Adhan Fajr** … **Adhan Isha** (and **Adhan
+Jumua**, off by default since Dhuhr already plays on Fridays): turn one off
+to skip that adhan, from a dashboard or an automation. To test, run the
+action **Muslim Calendar: Play the adhan** (`muslim_calendar.play_adhan`).
+
+A speaker that supports announcements (Sonos, Music Assistant, ESPHome,
+Google Cast…) pauses its music and resumes it afterwards. Another player
+that is playing is paused, and stays paused.
+
+The automations below remain useful for anything else (lights, TV,
+notifications), or to play the adhan your own way.
 
 ### Adhan with the prayer events (simplest)
 
@@ -342,7 +362,28 @@ actions:
       device_id: <hifz device>
 ```
 
-## 7. FAQ
+## 7. Assist: ask your questions out loud
+
+Ask Assist, in English, French, Indonesian or Arabic:
+
+- "At what time is Asr?" (also Fajr, imsak, sunrise, Jumu'a…): the next one,
+  tomorrow's when today's is past;
+- "What is the next prayer?";
+- "What is the Hijri date?";
+- "When does Ramadan start?" (also Eid al-Fitr, Eid al-Adha, Arafat, Islamic
+  New Year, Ashura, Mawlid, Isra and Mi'raj, mid-Sha'ban, Laylat al-Qadr).
+
+With several locations, the answer gives the time of each one.
+
+- **Local agent of Home Assistant**: the option **Assist sentences**
+  (on by default, in the options of the integration) writes the file
+  `custom_sentences/<language>/muslim_calendar.yaml` in your configuration.
+  To adapt the sentences, delete the first line of the file
+  (`# Managed by Muslim Calendar`): it will then never be changed again.
+- **AI agent** (OpenAI, Anthropic, Google…): nothing to do, the questions
+  are tools of the Assist API.
+
+## 8. FAQ
 
 **The times differ from my mosque's.**
 Check the calculation method and Asr, then adjust each prayer by a few

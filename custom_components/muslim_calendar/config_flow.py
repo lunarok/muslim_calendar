@@ -4,7 +4,8 @@ Since 2.5 there is a single entry. Its first form and its options hold the
 shared settings (names, Hijri calendar, additional events). Each location
 is a subentry ("Add location"), with its own form: location, calculation
 method, then three folded sections (prayer adjustments, iqamah delays,
-makruh slots). The keys stored are those of version 2.0, flattened.
+makruh slots) and, since 2.7, the adhan (players, media, volume). The keys
+stored are those of version 2.0, flattened.
 """
 
 from __future__ import annotations
@@ -25,7 +26,11 @@ from homeassistant.core import HomeAssistant, callback
 from homeassistant.data_entry_flow import section
 from homeassistant.helpers.selector import (
     BooleanSelector,
+    EntitySelector,
+    EntitySelectorConfig,
     LocationSelector,
+    MediaSelector,
+    MediaSelectorConfig,
     NumberSelector,
     NumberSelectorConfig,
     NumberSelectorMode,
@@ -40,7 +45,12 @@ from homeassistant.helpers.selector import (
 from .const import (
     ASR_MADHABS,
     CALC_METHODS,
+    CONF_ADHAN_MEDIA,
+    CONF_ADHAN_MEDIA_FAJR,
+    CONF_ADHAN_PLAYERS,
+    CONF_ADHAN_VOLUME,
     CONF_ASR_MADHAB,
+    CONF_ASSIST_SENTENCES,
     CONF_EXTRA_EVENTS,
     CONF_FAJR_ANGLE,
     CONF_GHURUB_OFFSET,
@@ -52,15 +62,17 @@ from .const import (
     CONF_ISTIWA_OFFSET,
     CONF_JUMUA_TIME,
     CONF_LAT,
-    CONF_MAKRUH_FASTS,
     CONF_LOCATION,
     CONF_LON,
+    CONF_MAKRUH_FASTS,
     CONF_METHOD,
     CONF_NAME,
     CONF_NAMES_LANGUAGE,
     CONF_TULU_OFFSET,
+    DEFAULT_ADHAN_VOLUME,
     DEFAULT_ADJUST,
     DEFAULT_ANGLE,
+    DEFAULT_ASSIST_SENTENCES,
     DEFAULT_EXTRA_EVENTS,
     DEFAULT_GHURUB,
     DEFAULT_HIGH_LATITUDE_RULE,
@@ -92,6 +104,9 @@ SECTION_ADJUSTMENTS = "adjustments"
 SECTION_IQAMAH = "iqamah"
 SECTION_MAKRUH = "makruh"
 SECTIONS = (SECTION_ADJUSTMENTS, SECTION_IQAMAH, SECTION_MAKRUH)
+# 2.7: players and media of the adhan.
+SECTION_ADHAN = "adhan"
+_ADHAN_MEDIA_KEYS = (CONF_ADHAN_MEDIA, CONF_ADHAN_MEDIA_FAJR)
 
 
 def _coords(state) -> tuple[float, float] | None:
@@ -181,6 +196,10 @@ def build_shared_schema(hass: HomeAssistant, config: dict[str, Any]) -> vol.Sche
                 CONF_MAKRUH_FASTS,
                 default=bool(config.get(CONF_MAKRUH_FASTS, DEFAULT_MAKRUH_FASTS)),
             ): BooleanSelector(),
+            vol.Required(
+                CONF_ASSIST_SENTENCES,
+                default=bool(config.get(CONF_ASSIST_SENTENCES, DEFAULT_ASSIST_SENTENCES)),
+            ): BooleanSelector(),
         }
     )
 
@@ -193,6 +212,9 @@ def parse_shared(user_input: dict[str, Any]) -> dict[str, Any]:
         CONF_HIJRI_OFFSET: int(user_input[CONF_HIJRI_OFFSET]),
         CONF_EXTRA_EVENTS: [e for e in EXTRA_EVENTS if e in user_input[CONF_EXTRA_EVENTS]],
         CONF_MAKRUH_FASTS: bool(user_input.get(CONF_MAKRUH_FASTS, DEFAULT_MAKRUH_FASTS)),
+        CONF_ASSIST_SENTENCES: bool(
+            user_input.get(CONF_ASSIST_SENTENCES, DEFAULT_ASSIST_SENTENCES)
+        ),
     }
 
 
@@ -263,9 +285,41 @@ def build_schema(
             vol.Required(SECTION_ADJUSTMENTS): section(vol.Schema(adjustments), {"collapsed": True}),
             vol.Required(SECTION_IQAMAH): section(vol.Schema(iqamah), {"collapsed": True}),
             vol.Required(SECTION_MAKRUH): section(vol.Schema(makruh), {"collapsed": True}),
+            vol.Required(SECTION_ADHAN): section(
+                vol.Schema(_adhan_fields(config)), {"collapsed": True}
+            ),
         }
     )
     return vol.Schema(fields)
+
+
+def _adhan_fields(config: dict[str, Any]) -> dict[Any, Any]:
+    """Players, media and volume of the adhan (2.7)."""
+
+    def suggested(key: str) -> dict[str, Any] | None:
+        value = config.get(key)
+        return {"suggested_value": value} if value else None
+
+    fields: dict[Any, Any] = {
+        vol.Optional(
+            CONF_ADHAN_PLAYERS, description=suggested(CONF_ADHAN_PLAYERS)
+        ): EntitySelector(EntitySelectorConfig(domain="media_player", multiple=True)),
+    }
+    for key in _ADHAN_MEDIA_KEYS:
+        fields[vol.Optional(key, description=suggested(key))] = MediaSelector(
+            MediaSelectorConfig(accept=["audio/*"])
+        )
+    fields[
+        vol.Required(
+            CONF_ADHAN_VOLUME,
+            default=int(config.get(CONF_ADHAN_VOLUME, DEFAULT_ADHAN_VOLUME)),
+        )
+    ] = NumberSelector(
+        NumberSelectorConfig(
+            min=0, max=100, step=5, mode=NumberSelectorMode.SLIDER, unit_of_measurement="%"
+        )
+    )
+    return fields
 
 
 def parse_input(
@@ -306,6 +360,16 @@ def parse_input(
                     data[key] = parse_time(value).strftime("%H:%M")
             else:
                 data[key] = int(value)
+    adhan = user_input.get(SECTION_ADHAN, {})
+    if players := adhan.get(CONF_ADHAN_PLAYERS):
+        data[CONF_ADHAN_PLAYERS] = list(players)
+    for key in _ADHAN_MEDIA_KEYS:
+        if (media := adhan.get(key)) and media.get("media_content_id"):
+            data[key] = {
+                "media_content_id": media["media_content_id"],
+                "media_content_type": media.get("media_content_type") or "music",
+            }
+    data[CONF_ADHAN_VOLUME] = int(adhan.get(CONF_ADHAN_VOLUME, DEFAULT_ADHAN_VOLUME))
     return data, errors
 
 
@@ -450,4 +514,10 @@ class LocationSubentryFlow(ConfigSubentryFlow):
 
 
 # Keys a form may remove (angles of a method that is no longer custom, Jumu'a).
-_FORM_KEYS = (CONF_FAJR_ANGLE, CONF_ISHA_ANGLE, CONF_JUMUA_TIME)
+_FORM_KEYS = (
+    CONF_FAJR_ANGLE,
+    CONF_ISHA_ANGLE,
+    CONF_JUMUA_TIME,
+    CONF_ADHAN_PLAYERS,
+    *_ADHAN_MEDIA_KEYS,
+)

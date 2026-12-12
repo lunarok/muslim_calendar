@@ -55,3 +55,14 @@ def v2_entry(hass: HomeAssistant) -> MockConfigEntry:
     )
     entry.add_to_hass(hass)
     return entry
+
+
+@pytest.fixture(autouse=True)
+def config_dir(request: pytest.FixtureRequest, tmp_path):
+    """Home Assistant writes its files (Assist sentences) in a temporary folder,
+    not in the testing configuration of the plugin."""
+    if "hass" in request.fixturenames:
+        hass = request.getfixturevalue("hass")
+        hass.config.config_dir = str(tmp_path)
+        (tmp_path / "configuration.yaml").write_text("", encoding="utf-8")
+    return tmp_path

@@ -222,3 +222,29 @@ KIND_IQAMAH = "iqamah"
 JUMUA = "jumua"
 # Jumu'a stays the "current" one this long after it starts.
 JUMUA_DURATION_MINUTES = 60
+
+# Version 2.7: adhan switches, one per prayer and location. The adhan event
+# says whether its switch is on (``adhan_enabled``), for the blueprint.
+ADHAN_PRAYERS = (*PRAYERS, JUMUA)
+# On Fridays the adhan of Dhuhr already fires: the Jumu'a one is off.
+ADHAN_DEFAULT_OFF = frozenset({JUMUA})
+ATTR_ADHAN_ENABLED = "adhan_enabled"
+
+# Version 2.7: sentences of the local Assist agent, written by the
+# integration in <config>/custom_sentences/<language>/ (shared option).
+CONF_ASSIST_SENTENCES = "assist_sentences"
+DEFAULT_ASSIST_SENTENCES = True
+
+# Version 2.7: the integration plays the adhan itself. Settings of each
+# location (section "Adhan" of its form). No player: nothing is played.
+CONF_ADHAN_PLAYERS = "adhan_players"
+# Media of the adhan, as the media selector returns it:
+# {"media_content_id": ..., "media_content_type": ...}. Fajr has its own,
+# the adhan of the other prayers when empty.
+CONF_ADHAN_MEDIA = "adhan_media"
+CONF_ADHAN_MEDIA_FAJR = "adhan_media_fajr"
+# Volume of the adhan in percent; 0 keeps the volume of the player.
+CONF_ADHAN_VOLUME = "adhan_volume"
+DEFAULT_ADHAN_VOLUME = 0
+# The volume is set back when the adhan ends, or after this long.
+ADHAN_MAX_SECONDS = 420

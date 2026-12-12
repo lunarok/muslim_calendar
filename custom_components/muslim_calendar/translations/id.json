@@ -9,14 +9,16 @@
           "hijri_offset": "Selisih tanggal Hijriah (hari)",
           "hijri_day_start": "Awal hari Hijriah",
           "extra_events": "Peristiwa tambahan",
-          "makruh_fasts": "Hitung puasa makruh"
+          "makruh_fasts": "Hitung puasa makruh",
+          "assist_sentences": "Kalimat Assist (agen lokal)"
         },
         "data_description": {
           "names_language": "Untuk status tanggal Hijriah, bulan, peristiwa, dan kalender. Atribut tetap dalam bahasa Inggris, dan nama Arab juga ada di atribut.",
           "hijri_offset": "Tanggal Hijriah dihitung dengan kalender Umm al-Qura. Geser satu atau dua hari jika negara Anda mengikuti rukyat.",
           "hijri_day_start": "Dalam fikih, hari dimulai saat matahari terbenam: tanggal Hijriah berganti saat Magrib, dan malam seperti Lailatul Qadar dimulai sejak petang sebelumnya. Pilih tengah malam agar tanggal Hijriah tetap mengikuti hari Masehi.",
           "extra_events": "Ditampilkan di kalender dan sensor peristiwa. Yang berulang setiap minggu atau bulan nonaktif secara bawaan agar kalender tidak penuh.",
-          "makruh_fasts": "Hari syak (30 Syakban), serta Jumat atau Sabtu yang dipuasakan sendiri jika bukan puasa sunah: ditandai oleh sensor Puasa haram sebagai makruh. Mazhab berbeda pendapat tentang hari-hari ini."
+          "makruh_fasts": "Hari syak (30 Syakban), serta Jumat atau Sabtu yang dipuasakan sendiri jika bukan puasa sunah: ditandai oleh sensor Puasa haram sebagai makruh. Mazhab berbeda pendapat tentang hari-hari ini.",
+          "assist_sentences": "Menulis kalimat Muslim Calendar untuk agen lokal Assist di custom_sentences/ pada konfigurasi Anda (en, fr, id, ar): \"jam berapa Asar?\", \"kapan Ramadan?\". Agen AI tidak memerlukannya. Matikan untuk menghapus berkas ini."
         }
       },
       "location": {
@@ -81,6 +83,22 @@
               "istiwa_offset": "Sebelum zuhur (istiwa)",
               "ghurub_offset": "Sebelum matahari terbenam (ghurub)"
             }
+          },
+          "adhan": {
+            "name": "Azan",
+            "description": "Memutar azan di pemutar ini pada setiap salat yang sakelar azannya aktif. Pemutar yang mendukung pengumuman (Sonos, Music Assistant, ESPHome, Cast…) menjeda musiknya lalu melanjutkannya; pemutar lain dijeda dan tetap dijeda. Tidak ada berkas audio bawaan: pilih dari media Anda.",
+            "data": {
+              "adhan_players": "Pemutar",
+              "adhan_media": "Azan",
+              "adhan_media_fajr": "Azan Subuh",
+              "adhan_volume": "Volume"
+            },
+            "data_description": {
+              "adhan_players": "Kosong: azan tidak diputar (peristiwa azan tetap dikirim).",
+              "adhan_media": "Berkas audio azan, misalnya di Media saya.",
+              "adhan_media_fajr": "Sering azan yang berbeda (dengan « ash-shalatu khairun minan naum »). Kosong: azan di atas.",
+              "adhan_volume": "Diatur untuk azan, lalu dikembalikan. 0: volume pemutar tidak diubah."
+            }
           }
         }
       }
@@ -103,14 +121,16 @@
           "hijri_offset": "Selisih tanggal Hijriah (hari)",
           "hijri_day_start": "Awal hari Hijriah",
           "extra_events": "Peristiwa tambahan",
-          "makruh_fasts": "Hitung puasa makruh"
+          "makruh_fasts": "Hitung puasa makruh",
+          "assist_sentences": "Kalimat Assist (agen lokal)"
         },
         "data_description": {
           "names_language": "Untuk status tanggal Hijriah, bulan, peristiwa, dan kalender. Atribut tetap dalam bahasa Inggris, dan nama Arab juga ada di atribut.",
           "hijri_offset": "Tanggal Hijriah dihitung dengan kalender Umm al-Qura. Geser satu atau dua hari jika negara Anda mengikuti rukyat.",
           "hijri_day_start": "Dalam fikih, hari dimulai saat matahari terbenam: tanggal Hijriah berganti saat Magrib, dan malam seperti Lailatul Qadar dimulai sejak petang sebelumnya. Pilih tengah malam agar tanggal Hijriah tetap mengikuti hari Masehi.",
           "extra_events": "Ditampilkan di kalender dan sensor peristiwa. Yang berulang setiap minggu atau bulan nonaktif secara bawaan agar kalender tidak penuh.",
-          "makruh_fasts": "Hari syak (30 Syakban), serta Jumat atau Sabtu yang dipuasakan sendiri jika bukan puasa sunah: ditandai oleh sensor Puasa haram sebagai makruh. Mazhab berbeda pendapat tentang hari-hari ini."
+          "makruh_fasts": "Hari syak (30 Syakban), serta Jumat atau Sabtu yang dipuasakan sendiri jika bukan puasa sunah: ditandai oleh sensor Puasa haram sebagai makruh. Mazhab berbeda pendapat tentang hari-hari ini.",
+          "assist_sentences": "Menulis kalimat Muslim Calendar untuk agen lokal Assist di custom_sentences/ pada konfigurasi Anda (en, fr, id, ar): \"jam berapa Asar?\", \"kapan Ramadan?\". Agen AI tidak memerlukannya. Matikan untuk menghapus berkas ini."
         }
       }
     }
@@ -184,6 +204,22 @@
                 "istiwa_offset": "Sebelum zuhur (istiwa)",
                 "ghurub_offset": "Sebelum matahari terbenam (ghurub)"
               }
+            },
+            "adhan": {
+              "name": "Azan",
+              "description": "Memutar azan di pemutar ini pada setiap salat yang sakelar azannya aktif. Pemutar yang mendukung pengumuman (Sonos, Music Assistant, ESPHome, Cast…) menjeda musiknya lalu melanjutkannya; pemutar lain dijeda dan tetap dijeda. Tidak ada berkas audio bawaan: pilih dari media Anda.",
+              "data": {
+                "adhan_players": "Pemutar",
+                "adhan_media": "Azan",
+                "adhan_media_fajr": "Azan Subuh",
+                "adhan_volume": "Volume"
+              },
+              "data_description": {
+                "adhan_players": "Kosong: azan tidak diputar (peristiwa azan tetap dikirim).",
+                "adhan_media": "Berkas audio azan, misalnya di Media saya.",
+                "adhan_media_fajr": "Sering azan yang berbeda (dengan « ash-shalatu khairun minan naum »). Kosong: azan di atas.",
+                "adhan_volume": "Diatur untuk azan, lalu dikembalikan. 0: volume pemutar tidak diubah."
+              }
             }
           }
         },
@@ -248,6 +284,22 @@
                 "tulu_offset": "Setelah matahari terbit (tulu)",
                 "istiwa_offset": "Sebelum zuhur (istiwa)",
                 "ghurub_offset": "Sebelum matahari terbenam (ghurub)"
+              }
+            },
+            "adhan": {
+              "name": "Azan",
+              "description": "Memutar azan di pemutar ini pada setiap salat yang sakelar azannya aktif. Pemutar yang mendukung pengumuman (Sonos, Music Assistant, ESPHome, Cast…) menjeda musiknya lalu melanjutkannya; pemutar lain dijeda dan tetap dijeda. Tidak ada berkas audio bawaan: pilih dari media Anda.",
+              "data": {
+                "adhan_players": "Pemutar",
+                "adhan_media": "Azan",
+                "adhan_media_fajr": "Azan Subuh",
+                "adhan_volume": "Volume"
+              },
+              "data_description": {
+                "adhan_players": "Kosong: azan tidak diputar (peristiwa azan tetap dikirim).",
+                "adhan_media": "Berkas audio azan, misalnya di Media saya.",
+                "adhan_media_fajr": "Sering azan yang berbeda (dengan « ash-shalatu khairun minan naum »). Kosong: azan di atas.",
+                "adhan_volume": "Diatur untuk azan, lalu dikembalikan. 0: volume pemutar tidak diubah."
               }
             }
           }
@@ -348,6 +400,16 @@
         "monday_thursday": "Senin dan Kamis",
         "six_shawwal": "Enam hari Syawal",
         "odd_nights": "Malam ganjil sepuluh terakhir Ramadan"
+      }
+    },
+    "adhan_prayer": {
+      "options": {
+        "fajr": "Subuh",
+        "dhuhr": "Zuhur",
+        "asr": "Asar",
+        "maghrib": "Magrib",
+        "isha": "Isya",
+        "jumua": "Jumat"
       }
     }
   },
@@ -482,6 +544,9 @@
               "isha": "Isya",
               "jumua": "Jumat"
             }
+          },
+          "adhan_enabled": {
+            "name": "Azan aktif"
           }
         }
       },
@@ -499,6 +564,26 @@
             }
           }
         }
+      }
+    },
+    "switch": {
+      "adhan_fajr": {
+        "name": "Azan Subuh"
+      },
+      "adhan_dhuhr": {
+        "name": "Azan Zuhur"
+      },
+      "adhan_asr": {
+        "name": "Azan Asar"
+      },
+      "adhan_maghrib": {
+        "name": "Azan Magrib"
+      },
+      "adhan_isha": {
+        "name": "Azan Isya"
+      },
+      "adhan_jumua": {
+        "name": "Azan Jumat"
       }
     }
   },
@@ -552,6 +637,20 @@
           "description": "Tanggal Masehi. Hari ini jika kosong."
         }
       }
+    },
+    "play_adhan": {
+      "name": "Putar azan",
+      "description": "Memutar azan sebuah salat sekarang juga di pemutar suatu lokasi, apa pun sakelarnya, untuk menguji pengaturan.",
+      "fields": {
+        "device_id": {
+          "name": "Lokasi",
+          "description": "Perangkat lokasi. Semua lokasi yang punya pemutar jika kosong."
+        },
+        "prayer": {
+          "name": "Salat",
+          "description": "Azannya: Subuh dapat memiliki azan sendiri."
+        }
+      }
     }
   },
   "exceptions": {
@@ -566,6 +665,9 @@
     },
     "date_out_of_range": {
       "message": "{date} di luar kalender Umm al-Qura (1924-2077)."
+    },
+    "adhan_not_configured": {
+      "message": "Tidak ada lokasi dengan pemutar dan azan: atur di bagian « Azan » pada lokasi."
     }
   }
 }

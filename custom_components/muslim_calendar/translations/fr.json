@@ -9,14 +9,16 @@
           "hijri_offset": "Décalage de la date hégirienne (jours)",
           "hijri_day_start": "Début du jour hégirien",
           "extra_events": "Événements supplémentaires",
-          "makruh_fasts": "Compter les jeûnes déconseillés"
+          "makruh_fasts": "Compter les jeûnes déconseillés",
+          "assist_sentences": "Phrases Assist (agent local)"
         },
         "data_description": {
           "names_language": "Pour les états de la date hégirienne, des mois, des événements et du calendrier. Les attributs restent en anglais, et les noms arabes sont aussi dans les attributs.",
           "hijri_offset": "La date hégirienne suit le calendrier Umm al-Qura. Décalez-la d'un ou deux jours si votre pays suit l'observation de la lune.",
           "hijri_day_start": "En droit musulman, le jour commence au coucher du soleil : la date hégirienne change au Maghrib, et les nuits comme Laylat al-Qadr commencent la veille au soir. Choisissez minuit pour garder la date hégirienne sur le jour grégorien.",
           "extra_events": "Affichés dans le calendrier et le capteur des événements. Ceux qui reviennent chaque semaine ou chaque mois sont désactivés par défaut, pour ne pas surcharger le calendrier.",
-          "makruh_fasts": "Jour du doute (30 Chaabane), et vendredi ou samedi jeûnés seuls quand ce ne sont pas des jeûnes sunna : signalés par le capteur Jeûne interdit comme makrouh. Les écoles divergent sur ces jours."
+          "makruh_fasts": "Jour du doute (30 Chaabane), et vendredi ou samedi jeûnés seuls quand ce ne sont pas des jeûnes sunna : signalés par le capteur Jeûne interdit comme makrouh. Les écoles divergent sur ces jours.",
+          "assist_sentences": "Écrit les phrases de Muslim Calendar pour l'agent local d'Assist dans custom_sentences/ de votre configuration (en, fr, id, ar) : « à quelle heure est Asr ? », « quand commence le Ramadan ? ». Les agents IA n'en ont pas besoin. Désactivez pour supprimer ces fichiers."
         }
       },
       "location": {
@@ -81,6 +83,22 @@
               "istiwa_offset": "Avant midi (istiwa)",
               "ghurub_offset": "Avant le coucher du soleil (ghurub)"
             }
+          },
+          "adhan": {
+            "name": "Adhan",
+            "description": "Joue l'adhan sur ces lecteurs à chaque prière dont l'interrupteur d'adhan est activé. Un lecteur qui gère les annonces (Sonos, Music Assistant, ESPHome, Cast…) met sa musique en pause et la reprend ensuite ; un autre lecteur est mis en pause et le reste. Aucun fichier audio n'est fourni : choisissez-en un dans vos médias.",
+            "data": {
+              "adhan_players": "Lecteurs",
+              "adhan_media": "Adhan",
+              "adhan_media_fajr": "Adhan du Fajr",
+              "adhan_volume": "Volume"
+            },
+            "data_description": {
+              "adhan_players": "Vide : l'adhan n'est pas joué (les événements d'adhan sont toujours émis).",
+              "adhan_media": "Fichier audio de l'adhan, par exemple dans Mes médias.",
+              "adhan_media_fajr": "Souvent un adhan différent (avec « as-salatu khayrun min an-nawm »). Vide : l'adhan ci-dessus.",
+              "adhan_volume": "Réglé pour l'adhan, puis rétabli. 0 : le volume du lecteur est conservé."
+            }
           }
         }
       }
@@ -103,14 +121,16 @@
           "hijri_offset": "Décalage de la date hégirienne (jours)",
           "hijri_day_start": "Début du jour hégirien",
           "extra_events": "Événements supplémentaires",
-          "makruh_fasts": "Compter les jeûnes déconseillés"
+          "makruh_fasts": "Compter les jeûnes déconseillés",
+          "assist_sentences": "Phrases Assist (agent local)"
         },
         "data_description": {
           "names_language": "Pour les états de la date hégirienne, des mois, des événements et du calendrier. Les attributs restent en anglais, et les noms arabes sont aussi dans les attributs.",
           "hijri_offset": "La date hégirienne suit le calendrier Umm al-Qura. Décalez-la d'un ou deux jours si votre pays suit l'observation de la lune.",
           "hijri_day_start": "En droit musulman, le jour commence au coucher du soleil : la date hégirienne change au Maghrib, et les nuits comme Laylat al-Qadr commencent la veille au soir. Choisissez minuit pour garder la date hégirienne sur le jour grégorien.",
           "extra_events": "Affichés dans le calendrier et le capteur des événements. Ceux qui reviennent chaque semaine ou chaque mois sont désactivés par défaut, pour ne pas surcharger le calendrier.",
-          "makruh_fasts": "Jour du doute (30 Chaabane), et vendredi ou samedi jeûnés seuls quand ce ne sont pas des jeûnes sunna : signalés par le capteur Jeûne interdit comme makrouh. Les écoles divergent sur ces jours."
+          "makruh_fasts": "Jour du doute (30 Chaabane), et vendredi ou samedi jeûnés seuls quand ce ne sont pas des jeûnes sunna : signalés par le capteur Jeûne interdit comme makrouh. Les écoles divergent sur ces jours.",
+          "assist_sentences": "Écrit les phrases de Muslim Calendar pour l'agent local d'Assist dans custom_sentences/ de votre configuration (en, fr, id, ar) : « à quelle heure est Asr ? », « quand commence le Ramadan ? ». Les agents IA n'en ont pas besoin. Désactivez pour supprimer ces fichiers."
         }
       }
     }
@@ -184,6 +204,22 @@
                 "istiwa_offset": "Avant midi (istiwa)",
                 "ghurub_offset": "Avant le coucher du soleil (ghurub)"
               }
+            },
+            "adhan": {
+              "name": "Adhan",
+              "description": "Joue l'adhan sur ces lecteurs à chaque prière dont l'interrupteur d'adhan est activé. Un lecteur qui gère les annonces (Sonos, Music Assistant, ESPHome, Cast…) met sa musique en pause et la reprend ensuite ; un autre lecteur est mis en pause et le reste. Aucun fichier audio n'est fourni : choisissez-en un dans vos médias.",
+              "data": {
+                "adhan_players": "Lecteurs",
+                "adhan_media": "Adhan",
+                "adhan_media_fajr": "Adhan du Fajr",
+                "adhan_volume": "Volume"
+              },
+              "data_description": {
+                "adhan_players": "Vide : l'adhan n'est pas joué (les événements d'adhan sont toujours émis).",
+                "adhan_media": "Fichier audio de l'adhan, par exemple dans Mes médias.",
+                "adhan_media_fajr": "Souvent un adhan différent (avec « as-salatu khayrun min an-nawm »). Vide : l'adhan ci-dessus.",
+                "adhan_volume": "Réglé pour l'adhan, puis rétabli. 0 : le volume du lecteur est conservé."
+              }
             }
           }
         },
@@ -248,6 +284,22 @@
                 "tulu_offset": "Après le lever du soleil (tulu)",
                 "istiwa_offset": "Avant midi (istiwa)",
                 "ghurub_offset": "Avant le coucher du soleil (ghurub)"
+              }
+            },
+            "adhan": {
+              "name": "Adhan",
+              "description": "Joue l'adhan sur ces lecteurs à chaque prière dont l'interrupteur d'adhan est activé. Un lecteur qui gère les annonces (Sonos, Music Assistant, ESPHome, Cast…) met sa musique en pause et la reprend ensuite ; un autre lecteur est mis en pause et le reste. Aucun fichier audio n'est fourni : choisissez-en un dans vos médias.",
+              "data": {
+                "adhan_players": "Lecteurs",
+                "adhan_media": "Adhan",
+                "adhan_media_fajr": "Adhan du Fajr",
+                "adhan_volume": "Volume"
+              },
+              "data_description": {
+                "adhan_players": "Vide : l'adhan n'est pas joué (les événements d'adhan sont toujours émis).",
+                "adhan_media": "Fichier audio de l'adhan, par exemple dans Mes médias.",
+                "adhan_media_fajr": "Souvent un adhan différent (avec « as-salatu khayrun min an-nawm »). Vide : l'adhan ci-dessus.",
+                "adhan_volume": "Réglé pour l'adhan, puis rétabli. 0 : le volume du lecteur est conservé."
               }
             }
           }
@@ -348,6 +400,16 @@
         "monday_thursday": "Lundis et jeudis",
         "six_shawwal": "Six jours de Chawwal",
         "odd_nights": "Nuits impaires des dix dernières du Ramadan"
+      }
+    },
+    "adhan_prayer": {
+      "options": {
+        "fajr": "Fajr",
+        "dhuhr": "Dhuhr",
+        "asr": "Asr",
+        "maghrib": "Maghrib",
+        "isha": "Isha",
+        "jumua": "Jumu'a"
       }
     }
   },
@@ -482,6 +544,9 @@
               "isha": "Isha",
               "jumua": "Jumu'a"
             }
+          },
+          "adhan_enabled": {
+            "name": "Adhan activé"
           }
         }
       },
@@ -499,6 +564,26 @@
             }
           }
         }
+      }
+    },
+    "switch": {
+      "adhan_fajr": {
+        "name": "Adhan Fajr"
+      },
+      "adhan_dhuhr": {
+        "name": "Adhan Dhuhr"
+      },
+      "adhan_asr": {
+        "name": "Adhan Asr"
+      },
+      "adhan_maghrib": {
+        "name": "Adhan Maghrib"
+      },
+      "adhan_isha": {
+        "name": "Adhan Isha"
+      },
+      "adhan_jumua": {
+        "name": "Adhan Jumua"
       }
     }
   },
@@ -552,6 +637,20 @@
           "description": "Jour grégorien. Aujourd'hui si vide."
         }
       }
+    },
+    "play_adhan": {
+      "name": "Jouer l'adhan",
+      "description": "Joue tout de suite l'adhan d'une prière sur les lecteurs d'un lieu, quel que soit son interrupteur, pour tester les réglages.",
+      "fields": {
+        "device_id": {
+          "name": "Lieu",
+          "description": "Appareil du lieu. Tous les lieux qui ont des lecteurs si vide."
+        },
+        "prayer": {
+          "name": "Prière",
+          "description": "Son adhan : le Fajr peut avoir le sien."
+        }
+      }
     }
   },
   "exceptions": {
@@ -566,6 +665,9 @@
     },
     "date_out_of_range": {
       "message": "{date} est hors du calendrier Umm al-Qura (1924-2077)."
+    },
+    "adhan_not_configured": {
+      "message": "Aucun lieu n'a de lecteur ni d'adhan : réglez-les dans la section « Adhan » du lieu."
     }
   }
 }
