@@ -42,3 +42,18 @@ def test_every_sensor_and_method_is_named() -> None:
     en = _load("en")
     assert {d.translation_key for d in SENSORS} == set(en["entity"]["sensor"])
     assert set(en["selector"]["method"]["options"]) == set(CALC_METHODS)
+
+
+def test_options_of_3_0_are_named() -> None:
+    """Prayers and moments of the actions, calls of the notification (3.0)."""
+    from custom_components.muslim_calendar.const import (
+        NOTIFY_CALLS,
+        RULE_MOMENTS,
+        RULE_PRAYERS,
+    )
+
+    for lang in MAIN:
+        selector = _load(lang)["selector"]
+        assert set(selector["prayer"]["options"]) == set(RULE_PRAYERS)
+        assert set(selector["moment"]["options"]) == set(RULE_MOMENTS)
+        assert set(selector["notify_calls"]["options"]) == set(NOTIFY_CALLS)

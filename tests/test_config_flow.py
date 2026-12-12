@@ -35,6 +35,7 @@ FORM = {
     },
     "makruh": {"tulu_offset": 20, "istiwa_offset": 10, "ghurub_offset": 15},
     "adhan": {"adhan_volume": 0},
+    "notification": {},
 }
 SHARED = {
     "names_language": "ar",

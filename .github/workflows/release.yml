@@ -1,12 +1,19 @@
 name: Release
 
-# Actions -> Release -> Run workflow. The version comes from manifest.json:
-# the workflow checks that no release exists for it yet, runs the full
+# Runs by itself when a pull request that changes the version in
+# manifest.json is merged into main (since 3.0), or by hand: Actions ->
+# Release -> Run workflow. The version comes from manifest.json: the
+# workflow checks that no release exists for it yet (when it runs by itself
+# and the release exists, it stops without error), runs the full
 # validation, then creates the tag and the release. Notes come from
 # docs/releases/vX.Y.Z.md when that file exists, otherwise GitHub generates
 # them from the merged pull requests. HACS offers the new release right away.
 
 on:
+  push:
+    branches: [main]
+    paths:
+      - custom_components/muslim_calendar/manifest.json
   workflow_dispatch:
     inputs:
       draft:
@@ -22,6 +29,7 @@ jobs:
     runs-on: ubuntu-latest
     outputs:
       tag: ${{ steps.read.outputs.tag }}
+      release: ${{ steps.read.outputs.release }}
     steps:
       - uses: actions/checkout@v4
       - id: read
@@ -33,14 +41,22 @@ jobs:
           card="v$(jq -r .version card/package.json)"
           echo "manifest=$tag card=$card"
           test "$tag" = "$card" || echo "::warning::card/package.json ($card) differs from manifest.json ($tag)"
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
           if gh release view "$tag" >/dev/null 2>&1; then
+            if [ "$GITHUB_EVENT_NAME" = "push" ]; then
+              # manifest.json changed without a new version: nothing to release.
+              echo "::notice::Release $tag already exists: nothing to do"
+              echo "release=false" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
             echo "::error::Release $tag already exists: bump the version in manifest.json first"
             exit 1
           fi
-          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          echo "release=true" >> "$GITHUB_OUTPUT"
 
   validate:
     needs: version
+    if: needs.version.outputs.release == 'true'
     uses: ./.github/workflows/validate.yml
 
   release:
@@ -54,7 +70,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ needs.version.outputs.tag }}
-          DRAFT: ${{ inputs.draft }}
+          DRAFT: ${{ inputs.draft || 'false' }}
         run: |
           args=(--target "$GITHUB_SHA" --title "Muslim Calendar $TAG")
           notes="docs/releases/$TAG.md"

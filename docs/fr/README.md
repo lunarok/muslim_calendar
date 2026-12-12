@@ -51,6 +51,11 @@ L'intégration se recharge pour appliquer un changement.
 > identifiants d'entité, les `unique_id` et les attributs ne changent pas.
 > Les réglages communs sont ceux de la première entrée.
 
+**Ajouter une action de prière** (3.0), sur la même page, crée une règle qui
+lance des actions à une prière d'un lieu (lumières, volets, télé…) : voir
+[§ 6](#6-automatisations--ladhan-et-le-reste). La section **Notification**
+d'un lieu envoie un message texte à l'adhan.
+
 | Réglage d'un lieu | Conseil |
 |---|---|
 | **Nom** | par exemple *Maison*, ou votre prénom pour un téléphone ; les entités portent ce nom |
@@ -183,8 +188,110 @@ Une enceinte qui gère les annonces (Sonos, Music Assistant, ESPHome, Google
 Cast…) met sa musique en pause et la reprend ensuite. Un autre lecteur en
 train de jouer est mis en pause, et le reste.
 
-Les automatisations ci-dessous restent utiles pour tout le reste (lumières,
-télé, notifications), ou pour jouer l'adhan à votre façon.
+Depuis la 3.0, lumières, volets, télé et notification se règlent aussi
+dans l'intégration (ci-dessous). Les automatisations qui suivent restent
+utiles pour le reste, ou pour jouer l'adhan à votre façon.
+
+### Actions à chaque prière (3.0, sans automatisation)
+
+Sur la page de l'intégration, **Ajouter une action de prière** crée une
+règle : un **lieu**, une **prière** (Fajr, Chourouq, Dhuhr, Asr, Maghrib,
+Isha ou Jumu'a), un **moment** et des **actions**. Le moment est l'adhan,
+l'iqamah (pour les cinq prières), ou **avant ou après la prière** avec un
+**décalage** en minutes depuis l'adhan (−15 : un quart d'heure avant
+Maghrib ; 30 : Isha + 30 minutes). Les actions s'écrivent dans l'éditeur des
+scripts : lumières, scènes, scripts, `automation.turn_on`, conditions,
+délais… Chourouq n'a pas d'adhan, mais c'est le moment d'ouvrir les volets
+ou d'éteindre les lumières de l'aube.
+
+Ajoutez autant de règles que vous voulez, plusieurs par prière si besoin ;
+chacune se modifie ou se supprime depuis son menu ⋮. Les actions partent
+**en même temps que l'adhan**, en arrière-plan : elles ne le retardent
+jamais, et une action qui échoue est notée dans le journal sans arrêter
+l'adhan, la notification ni les actions suivantes. Avec **Seulement si
+l'adhan de la prière est activé** (coché par défaut), l'interrupteur
+**Adhan Fajr** d'une chambre coupe aussi ses actions. Comme pour les
+événements, une prière passée pendant que Home Assistant était arrêté ne
+déclenche rien au démarrage.
+
+Exemple : allumer la terrasse à Maghrib et l'éteindre à Isha + 30 minutes,
+deux règles avec ces actions :
+
+```yaml
+# Maghrib · adhan
+- action: light.turn_on
+  target:
+    entity_id: light.terrasse
+# Isha, décalage 30
+- action: light.turn_off
+  target:
+    entity_id: light.terrasse
+```
+
+Variables utilisables dans les modèles : `prayer` (`fajr` … `isha`,
+`shuruq`, `jumua`), `prayer_name` (nom traduit), `prayer_label` (icône et
+nom, par exemple `🌇 Maghrib`), `kind` (`adhan`, `iqamah`, `offset`),
+`offset`, `time` (heure de la prière), `at` (heure du moment : l'iqamah, ou
+la prière décalée), `location`, `adhan_enabled`, `hijri_date` et
+`next_prayer` (`prayer`, `name`, `time`). Le nombre d'exécutions, la
+dernière exécution et la dernière erreur de chaque règle sont dans les
+diagnostics de l'intégration ; chaque exécution apparaît dans le journal de
+bord sous le nom de la règle.
+
+> **Volets et rideaux pilotés au soleil** (Adaptive Cover Pro et
+> intégrations semblables) : une commande directe `cover.close_cover` y est
+> vue comme une **dérogation manuelle**, qui suspend l'automatisme pendant
+> un moment. Passez plutôt par l'intégration des volets : coupez son
+> contrôle automatique puis fermez, appuyez sur son bouton « appliquer la
+> position », ou appelez un script à vous qui fait l'un ou l'autre :
+>
+> ```yaml
+> # Maghrib · adhan : fermer sans déclencher de dérogation
+> - action: switch.turn_off          # contrôle automatique des volets
+>   target:
+>     entity_id: switch.volets_salon_automatic_control
+> - action: cover.close_cover
+>   target:
+>     entity_id: cover.volets_salon
+> # Fajr : rendre la main à l'automatisme
+> - action: switch.turn_on
+>   target:
+>     entity_id: switch.volets_salon_automatic_control
+> ```
+>
+> Les noms d'entités dépendent de votre intégration de volets.
+
+### Notification texte à l'adhan (3.0)
+
+La section **Notification** du lieu envoie un message à l'adhan :
+
+- **Entités de notification** : une ou plusieurs entités `notify` (envoi
+  avec `notify.send_message` : Telegram, application mobile, e-mail… quand
+  leur intégration crée des entités notify) ;
+- **Ou une action** : un script à vous, ou `telegram_bot.send_message` avec
+  des options ; le texte est dans la variable `message` ;
+- **Quand** : l'adhan ou l'iqamah de chaque prière. Par défaut, l'adhan des
+  cinq prières, pas Jumu'a (Dhuhr sonne déjà le vendredi), et seulement si
+  l'adhan de la prière est activé ;
+- **Message à l'adhan** (par défaut
+  `🕌 Adhan · {{ prayer_label }} · {{ time.strftime('%H:%M') }}`) et
+  **message à l'iqamah**, avec les variables ci-dessus ;
+- **Ajouter les noms indonésiens et malais** : `🌌 Fajr (Subuh)`,
+  `☀️ Dhuhr (Zuhur)`, `🌙 Isha (Isya)` ;
+- **Rappel avant l'adhan** (en minutes, 0 : aucun) et son message ;
+- **Horaires du jour à** : une heure à laquelle envoyer les horaires du
+  jour en un message.
+
+Le message part en arrière-plan, sans retarder l'adhan, et un envoi qui
+échoue est retenté (3 tentatives à 10 secondes d'écart).
+
+### Mettre la télé en pause pendant l'adhan (3.0)
+
+Dans la section **Adhan**, **Autres lecteurs à mettre en pause** met en
+pause chacun de ces lecteurs (une télé, une autre enceinte) s'il est en
+lecture au moment de l'adhan. Avec **Reprendre après l'adhan**, ils
+reprennent quand l'adhan se termine (au plus 7 minutes) ; sinon ils restent
+en pause, à reprendre à la main.
 
 ### Adhan avec les événements de prière (le plus simple)
 

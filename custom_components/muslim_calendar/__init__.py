@@ -6,6 +6,7 @@ loaded automatically.
 Since 2.5 there is a single entry: its options hold the shared settings
 (Hijri calendar, names, additional events) and each location ("Home", a
 person who travels...) is a subentry with its own device and entities.
+Since 3.0 the actions at a prayer are subentries too ("Add prayer action").
 """
 
 from __future__ import annotations
@@ -34,12 +35,14 @@ from .const import (
     CONF_METHOD,
     CONF_MONTH_STARTS,
     CONF_NAMES_LANGUAGE,
+    CONF_RULE_LOCATION,
     CONF_UNIQUE_ID_PREFIX,
     DAY_START_MIDNIGHT,
     DEFAULT_ASSIST_SENTENCES,
     DEFAULT_TITLE,
     DOMAIN,
     LOCATION_CUSTOM,
+    SUBENTRY_ACTION,
     SUBENTRY_LOCATION,
 )
 from .coordinator import (
@@ -96,6 +99,23 @@ async def async_setup_entry(hass: HomeAssistant, entry: MuslimCalendarConfigEntr
         await coordinator.async_config_entry_first_refresh()
         coordinators[subentry.subentry_id] = coordinator
     entry.runtime_data = coordinators
+    # Actions at a prayer (3.0): each rule follows a location.
+    rules: dict[str, list[ConfigSubentry]] = {}
+    for subentry in entry.subentries.values():
+        if subentry.subentry_type != SUBENTRY_ACTION:
+            continue
+        location_id = subentry.data.get(CONF_RULE_LOCATION)
+        if location_id not in coordinators:
+            _LOGGER.warning(
+                "Muslim Calendar: the location of the action %s was removed: "
+                "it does not run until another location is chosen",
+                subentry.title,
+            )
+            continue
+        rules.setdefault(location_id, []).append(subentry)
+    for subentry_id, coordinator in coordinators.items():
+        await coordinator.automations.async_setup(rules.get(subentry_id, []))
+    # The clock starts now: nothing runs for a prayer that passed before.
     for coordinator in coordinators.values():
         coordinator.async_start_clock()
     entry.async_on_unload(entry.add_update_listener(_async_reload))

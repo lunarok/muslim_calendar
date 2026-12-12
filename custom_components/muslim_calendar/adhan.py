@@ -13,6 +13,9 @@ iqamah) of a prayer whose switch is on, it plays on every player:
 - any other player that is playing is paused first. Home Assistant gives
   no generic way to resume what it played: it stays paused.
 
+Since 3.0, other players (a TV...) may be paused during the adhan when they
+are playing, and played again when it ends (``adhan_resume``).
+
 The action ``muslim_calendar.play_adhan`` plays it at once, for a test.
 """
 
@@ -34,6 +37,7 @@ from homeassistant.components.media_player import (
 from homeassistant.const import (
     ATTR_ENTITY_ID,
     ATTR_SUPPORTED_FEATURES,
+    STATE_PAUSED,
     STATE_PLAYING,
     STATE_UNAVAILABLE,
     STATE_UNKNOWN,
@@ -46,9 +50,12 @@ from .const import (
     ADHAN_MAX_SECONDS,
     ADHAN_PRAYERS,
     CONF_ADHAN_MEDIA,
+    CONF_ADHAN_PAUSE_PLAYERS,
     CONF_ADHAN_PLAYERS,
+    CONF_ADHAN_RESUME,
     CONF_ADHAN_VOLUME,
     CONF_IQAMAH_MEDIA,
+    DEFAULT_ADHAN_RESUME,
     DEFAULT_ADHAN_VOLUME,
     DOMAIN,
     KIND_ADHAN,
@@ -93,6 +100,13 @@ class AdhanPlayer:
         }
         self.iqamah_media = media_list(config.get(CONF_IQAMAH_MEDIA))
         self.volume = int(config.get(CONF_ADHAN_VOLUME, DEFAULT_ADHAN_VOLUME))
+        # Other players paused during the adhan (3.0).
+        self.pause_players: list[str] = [
+            player
+            for player in config.get(CONF_ADHAN_PAUSE_PLAYERS) or []
+            if player not in self.players
+        ]
+        self.resume = bool(config.get(CONF_ADHAN_RESUME, DEFAULT_ADHAN_RESUME))
 
     @property
     def configured(self) -> bool:
@@ -126,11 +140,52 @@ class AdhanPlayer:
             return
         media = random.choice(choices)
         _LOGGER.debug("%s of %s in %s: %s", kind, prayer, self.location, media)
-        await asyncio.gather(
-            *(self._play_on(player, media) for player in players or self.players)
-        )
+        paused = await self._pause_others()
+        wait = bool(paused) and self.resume
+        try:
+            await asyncio.gather(
+                *(
+                    self._play_on(player, media, wait)
+                    for player in players or self.players
+                )
+            )
+        finally:
+            if wait:
+                await self._resume(paused)
 
-    async def _play_on(self, player: str, media: Media) -> None:
+    async def _pause_others(self) -> list[str]:
+        """Pause the other players that are playing (3.0); return them."""
+        paused: list[str] = []
+        for player in self.pause_players:
+            state = self.hass.states.get(player)
+            if state is None or state.state != STATE_PLAYING:
+                continue
+            features = MediaPlayerEntityFeature(
+                state.attributes.get(ATTR_SUPPORTED_FEATURES, 0)
+            )
+            if MediaPlayerEntityFeature.PAUSE not in features:
+                continue
+            try:
+                await self._call("media_pause", {ATTR_ENTITY_ID: player})
+            except HomeAssistantError as err:
+                _LOGGER.warning("Adhan: %s could not be paused: %s", player, err)
+                continue
+            paused.append(player)
+        return paused
+
+    async def _resume(self, paused: list[str]) -> None:
+        """Play again the players paused for the adhan, unless they were
+        changed meanwhile."""
+        for player in paused:
+            state = self.hass.states.get(player)
+            if state is None or state.state != STATE_PAUSED:
+                continue
+            try:
+                await self._call("media_play", {ATTR_ENTITY_ID: player})
+            except HomeAssistantError as err:
+                _LOGGER.warning("Adhan: %s could not be resumed: %s", player, err)
+
+    async def _play_on(self, player: str, media: Media, wait: bool = False) -> None:
         state = self.hass.states.get(player)
         if state is None or state.state in (STATE_UNAVAILABLE, STATE_UNKNOWN):
             _LOGGER.warning("Adhan: %s is not available", player)
@@ -157,8 +212,9 @@ class AdhanPlayer:
             if announce:
                 data[ATTR_MEDIA_ANNOUNCE] = True
             await self._call("play_media", data)
-            if restore is not None:
+            if restore is not None or wait:
                 await self._wait_end(player, media["media_content_id"])
+            if restore is not None:
                 await self._call("volume_set", {**target, ATTR_MEDIA_VOLUME_LEVEL: restore})
         except HomeAssistantError as err:
             _LOGGER.warning("Adhan: %s could not play it: %s", player, err)

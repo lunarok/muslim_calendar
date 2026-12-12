@@ -258,3 +258,62 @@ CONF_ADHAN_VOLUME = "adhan_volume"
 DEFAULT_ADHAN_VOLUME = 0
 # The volume is set back when the adhan ends, or after this long.
 ADHAN_MAX_SECONDS = 420
+
+# Version 3.0: other players paused during the adhan (section "Adhan"),
+# and played again when it ends when ``adhan_resume`` is on.
+CONF_ADHAN_PAUSE_PLAYERS = "adhan_pause_players"
+CONF_ADHAN_RESUME = "adhan_resume"
+DEFAULT_ADHAN_RESUME = False
+
+# Version 3.0: actions at a prayer. Each rule is a subentry of the type
+# "prayer_action": a location (subentry ID), a prayer, a moment (adhan,
+# iqamah, or minutes before or after the prayer) and the actions to run.
+SUBENTRY_ACTION = "prayer_action"
+CONF_RULE_LOCATION = "location_id"
+CONF_RULE_PRAYER = "prayer"
+CONF_RULE_MOMENT = "moment"
+CONF_RULE_OFFSET = "offset"
+CONF_RULE_ONLY_IF_ENABLED = "only_if_adhan_enabled"
+CONF_RULE_ACTIONS = "actions"
+SHURUQ = "shuruq"
+# Prayers a rule may follow: Shuruq has no adhan, but it is the time to open
+# the shutters or to turn the lights of the dawn off.
+RULE_PRAYERS = ("fajr", SHURUQ, "dhuhr", "asr", "maghrib", "isha", JUMUA)
+KIND_OFFSET = "offset"
+RULE_MOMENTS = (KIND_ADHAN, KIND_IQAMAH, KIND_OFFSET)
+RULE_OFFSET_MIN = -120
+RULE_OFFSET_MAX = 120
+DEFAULT_RULE_OFFSET = -15
+
+# Version 3.0: text notification of each location (section "Notification").
+CONF_NOTIFY_ENTITIES = "notify_entities"
+CONF_NOTIFY_ACTION = "notify_action"
+# Calls notified: "<prayer>_adhan" or "<prayer>_iqamah".
+CONF_NOTIFY_CALLS = "notify_calls"
+CONF_NOTIFY_ONLY_IF_ENABLED = "notify_only_if_adhan_enabled"
+CONF_NOTIFY_MESSAGE = "notify_message"
+CONF_NOTIFY_IQAMAH_MESSAGE = "notify_iqamah_message"
+CONF_NOTIFY_LOCAL_NAMES = "notify_local_names"
+CONF_NOTIFY_REMINDER = "notify_reminder"
+CONF_NOTIFY_REMINDER_MESSAGE = "notify_reminder_message"
+CONF_NOTIFY_DAILY_TIME = "notify_daily_time"
+CONF_NOTIFY_DAILY_MESSAGE = "notify_daily_message"
+NOTIFY_CALLS = (
+    *(f"{prayer}_{KIND_ADHAN}" for prayer in ADHAN_PRAYERS),
+    *(f"{prayer}_{KIND_IQAMAH}" for prayer in PRAYERS),
+)
+# The five adhans; not Jumu'a: Dhuhr already sounds on Fridays.
+DEFAULT_NOTIFY_CALLS = tuple(f"{prayer}_{KIND_ADHAN}" for prayer in PRAYERS)
+DEFAULT_NOTIFY_ONLY_IF_ENABLED = True
+DEFAULT_NOTIFY_MESSAGE = "🕌 Adhan · {{ prayer_label }} · {{ time.strftime('%H:%M') }}"
+DEFAULT_NOTIFY_IQAMAH_MESSAGE = "🕌 Iqamah · {{ prayer_label }} · {{ at.strftime('%H:%M') }}"
+DEFAULT_NOTIFY_REMINDER_MESSAGE = (
+    "⏳ {{ prayer_label }} · {{ time.strftime('%H:%M') }} (−{{ minutes }} min)"
+)
+DEFAULT_NOTIFY_DAILY_MESSAGE = (
+    "🕌 {{ hijri_date }}\n"
+    "{% for t in times %}{{ t.label }} · {{ t.time.strftime('%H:%M') }}\n{% endfor %}"
+)
+# A notification that fails is sent again, this many times, this far apart.
+NOTIFY_ATTEMPTS = 3
+NOTIFY_RETRY_SECONDS = 10

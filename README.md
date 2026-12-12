@@ -22,7 +22,9 @@ It ships with its own Lovelace card, loaded automatically: no resource to add by
 - **Islamic events** and **Hijri month starts**, as sensors and as a native **calendar**, with optional additional events (Tasu'a, Tarwiyah, Tashriq, white days, Mondays and Thursdays, six days of Shawwal, odd nights)
 - **Prayer events** at each adhan and iqamah (`muslim_calendar_prayer` and event entities), and **Jumu'a**
 - **Fasting** (recommended and forbidden days, with the coming ones), **Ramadan** and **sacred nights** binary sensors, and **iftar and imsak countdowns** every day
-- **Adhan**: played by the integration on the players of each location, several adhans picked at random, one set per prayer, a call at the iqamah, a volume, and a switch per prayer
+- **Adhan**: played by the integration on the players of each location, several adhans picked at random, one set per prayer, a call at the iqamah, a volume, and a switch per prayer; other players (a TV) paused during the adhan and resumed after it
+- **Actions at a prayer**: rules that run actions (lights, shutters, scenes, scripts) at the adhan, at the iqamah or some minutes before or after a prayer, Shuruq included, without any automation
+- **Text notification** at the adhan and the iqamah (`notify` entities or an action of your own), with a reminder before the prayer and the times of the day in one message
 - **Assist**: "at what time is Asr?", "when does Ramadan start?", with the local agent (English, French, Indonesian, Arabic) or an AI agent
 - **Actions** `get_times` (timetable of a day, a month or a year), `get_hijri` and `play_adhan`
 - **Qibla direction**
@@ -100,6 +102,8 @@ Entries of 2.4 and earlier become locations of a single entry when updating to 2
 | Iqamah | Minutes between adhan and iqamah | 10 (Maghrib, Isha: 5) |
 | Jumu'a time | Time of the Friday prayer at your mosque | Time of Dhuhr |
 | Makruh times | Length of the tulu, istiwa and ghurub slots | 20, 10, 15 min |
+| Adhan | Players, adhans, call at the iqamah, volume, other players to pause (see [Adhan](#adhan)) | Nothing played |
+| Notification | Targets, calls, messages, reminder, times of the day (see [Notification](#notification)) | Nothing sent |
 
 | Shared setting | Description | Default |
 |---|---|---|
@@ -197,7 +201,86 @@ In the settings of a location (⋮ → **Reconfigure**), the **Adhan** section s
 
 At the adhan of a prayer whose **Adhan** switch is on, it plays on every player at once. A player that supports announcements (Sonos, Music Assistant, ESPHome, Google Cast…) pauses its music and resumes it by itself; any other player that is playing is paused first and stays paused: Home Assistant has no generic way to resume it.
 
+- **Other players to pause** (3.0): each one that is playing (a TV, another speaker) is paused during the adhan. **Resume them after the adhan** plays them again when it ends (at the latest after 7 minutes); otherwise they stay paused.
+
 The switches turn an adhan or an iqamah call off from a dashboard or an automation (guests, holidays, Fajr in a bedroom). The action `muslim_calendar.play_adhan` (`device_id`, `prayer`, `kind`: `adhan` or `iqamah`) plays a call at once, whatever its switch, to test the settings.
+
+## Actions at a prayer
+
+**Add prayer action** on the integration page creates a rule (a subentry of the type `prayer_action`), changed or deleted from its ⋮ menu:
+
+| Field | Description | Default |
+|---|---|---|
+| Name | Shown in the list, the logbook and the diagnostics | The prayer and the moment, such as `Maghrib · adhan` or `Isha +30 min` |
+| Location | The location whose times the rule follows | The first one |
+| Prayer | Fajr, Shuruq, Dhuhr, Asr, Maghrib, Isha or Jumu'a | Maghrib |
+| When | At the adhan, at the iqamah (the five prayers), or before or after the prayer | At the adhan |
+| Offset | Minutes from the adhan, −120 to +120, with "before or after the prayer": −15 is 15 minutes before, 30 is 30 minutes after | −15 |
+| Only when the adhan of the prayer is on | The adhan switch of the prayer also mutes the rule (Shuruq has no switch) | On |
+| Actions | The editor of the actions of scripts: actions, conditions, delays… | |
+
+The actions run with `homeassistant.helpers.script` (parallel mode), in the background, at the minute of the moment: they never delay the adhan. Each top-level action gets `continue_on_error: true` unless it sets it, so a failing action is logged without stopping the next ones, the other rules, the adhan or the notification. Nothing runs for a moment that passed while Home Assistant was stopped, or before a reload of the entry. A rule whose location was removed doesn't run (a warning is logged). Diagnostics give, for each rule, its runs, errors, last run and last error; each run is written in the logbook under the name of the rule.
+
+Variables of the templates of the actions and of the messages:
+
+| Variable | Value |
+|---|---|
+| `prayer` | `fajr`, `shuruq`, `dhuhr`, `asr`, `maghrib`, `isha`, `jumua` |
+| `prayer_name` | Name in the language of the names (`Maghrib`, `المغرب`, `Magrib`) |
+| `prayer_label` | Icon and name: `🌌 Fajr`, `☀️ Dhuhr`, `🌤️ Asr`, `🌇 Maghrib`, `🌙 Isha`, `🌅 Shuruq`, `🕌 Jumu'a`; with the local names of the notification, `🌌 Fajr (Subuh)`, `☀️ Dhuhr (Zuhur)`, `🌙 Isha (Isya)` |
+| `kind` | `adhan`, `iqamah` or `offset` (notification: also `reminder`, `daily`) |
+| `offset` | Minutes of the offset, 0 otherwise |
+| `time` | Time of the prayer (the adhan), a datetime in the time zone of the location |
+| `at` | Time of the moment: the iqamah, or the prayer moved by the offset |
+| `location` | Name of the location |
+| `adhan_enabled` | State of the adhan switch of the prayer (always true for Shuruq) |
+| `hijri_date` | Hijri date at that time (it changes at Maghrib when the day starts at Maghrib) |
+| `next_prayer` | The prayer after it: `prayer`, `name`, `time` |
+
+```yaml
+# Rule "Isha +30 min": terrace lights off
+- action: light.turn_off
+  target:
+    entity_id: light.terrace
+```
+
+**Shutters and curtains driven by the sun.** Many installations drive their covers with an integration that follows the sun, such as Adaptive Cover Pro. A direct `cover.close_cover` is seen there as a **manual override**, which stops the automatic control for a while. In a rule, go through that integration instead: turn its automatic control off then close the covers (and turn it back on at Fajr or Shuruq), press its "apply position" button, or call a script of your own that does it:
+
+```yaml
+# Rule "Maghrib · adhan"
+- action: switch.turn_off            # automatic control of the covers
+  target:
+    entity_id: switch.living_room_covers_automatic_control
+- action: cover.close_cover
+  target:
+    entity_id: cover.living_room
+# Rule "Shuruq · adhan"
+- action: switch.turn_on
+  target:
+    entity_id: switch.living_room_covers_automatic_control
+```
+
+Entity names depend on the integration of your covers.
+
+## Notification
+
+The **Notification** section of a location sends a text message. Nothing is sent without a target, so locations of earlier versions are unchanged.
+
+| Setting | Description | Default |
+|---|---|---|
+| Notification entities | `notify` entities, sent with `notify.send_message` (Telegram since `telegram_bot` has notify entities, mobile app…) | None |
+| Or an action | An action of your own (a script with its own retries, `telegram_bot.send_message` with options); the text is in `message`, with the variables above | None |
+| When | The adhan of each prayer and Jumu'a, the iqamah of each prayer | The adhans of the five prayers (not Jumu'a: Dhuhr already sounds on Fridays) |
+| Only when the adhan of the prayer is on | Uses the adhan switch, for the adhan, the iqamah and the reminder | On |
+| Add the Indonesian and Malay names | `prayer_label` becomes `🌌 Fajr (Subuh)`, `☀️ Dhuhr (Zuhur)`, `🌙 Isha (Isya)` | Off |
+| Message at the adhan | A template | `🕌 Adhan · {{ prayer_label }} · {{ time.strftime('%H:%M') }}` |
+| Message at the iqamah | A template | `🕌 Iqamah · {{ prayer_label }} · {{ at.strftime('%H:%M') }}` |
+| Reminder before the adhan | Minutes before each adhan chosen, 0 for none | 0 |
+| Message of the reminder | A template; `minutes` is the reminder | `⏳ {{ prayer_label }} · {{ time.strftime('%H:%M') }} (−{{ minutes }} min)` |
+| Times of the day at | A time to send the times of the day | None |
+| Message of the times of the day | A template; `times` lists `prayer`, `name`, `label`, `time` from Fajr to Isha | The Hijri date, then one line per time |
+
+The message is sent in the background, without delaying the adhan. When the service raises an error it is tried again, 3 attempts 10 seconds apart. Messages equal to the default ones are not stored, so they follow the defaults of later versions. Targets are redacted from the diagnostics, which give the number of messages, errors and the last error.
 
 ## Assist
 
@@ -310,11 +393,15 @@ The built card is committed: CI checks it matches the sources.
 
 ### Releasing
 
-HACS installs Muslim Calendar from GitHub releases. Bump `version` in
-`custom_components/muslim_calendar/manifest.json` and `card/package.json`, add
-the notes in `docs/releases/vX.Y.Z.md`, merge, then Actions → **Release** →
-**Run workflow**: it checks the version is new, runs the full validation and
-creates the tag and the release (tick « draft » to review it first).
+HACS installs Muslim Calendar from GitHub releases. In the pull request of the
+release, bump `version` in `custom_components/muslim_calendar/manifest.json`
+and `card/package.json` and add the notes in `docs/releases/vX.Y.Z.md`. Once
+it is merged into `main`, the **Release** workflow starts by itself (since
+3.0: a push to `main` that changes `manifest.json`): it checks the version is
+new, runs the full validation and creates the tag and the release with those
+notes. When the version already has a release, it stops without error. It can
+still be run by hand (Actions → **Release** → **Run workflow**, tick « draft »
+to review the notes first).
 
 ## Credits
 

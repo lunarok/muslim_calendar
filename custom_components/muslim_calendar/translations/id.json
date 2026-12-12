@@ -97,14 +97,47 @@
               "adhan_media_isha": "Azan Isya",
               "adhan_media_jumua": "Azan Jumat",
               "iqamah_media": "Panggilan ikamah",
-              "adhan_volume": "Volume"
+              "adhan_volume": "Volume",
+              "adhan_pause_players": "Pemutar lain yang dijeda",
+              "adhan_resume": "Lanjutkan setelah azan"
             },
             "data_description": {
               "adhan_players": "Kosong: azan tidak diputar (peristiwa azan tetap dikirim).",
               "adhan_media": "Satu atau beberapa berkas audio: salah satunya dipilih acak setiap azan, misalnya di Media saya.",
               "adhan_media_fajr": "Salat dengan azannya sendiri; kosong: azan di atas. Sering azan yang berbeda untuk Subuh (dengan « ash-shalatu khairun minan naum »).",
               "iqamah_media": "Diputar saat ikamah setiap salat yang sakelar Panggilan ikamah-nya aktif. Kosong: tidak ada saat ikamah.",
-              "adhan_volume": "Diatur untuk azan, lalu dikembalikan. 0: volume pemutar tidak diubah."
+              "adhan_volume": "Diatur untuk azan, lalu dikembalikan. 0: volume pemutar tidak diubah.",
+              "adhan_pause_players": "Setiap pemutar yang sedang memutar (TV, speaker…) dijeda selama azan. Pemutar azan diatur di atas.",
+              "adhan_resume": "Memutar lagi pemutar yang dijeda di atas saat azan selesai (paling lama 7 menit). Nonaktif: tetap dijeda."
+            }
+          },
+          "notification": {
+            "name": "Notifikasi",
+            "description": "Mengirim pesan teks saat azan, di latar belakang: tidak pernah menunda azan, dan pengiriman yang gagal dicoba lagi (3 kali, jeda 10 detik). Tidak ada yang dikirim tanpa tujuan. Variabel pesan: prayer, prayer_name, prayer_label, kind, offset, time, at, location, adhan_enabled, hijri_date, next_prayer.",
+            "data": {
+              "notify_entities": "Entitas notifikasi",
+              "notify_action": "Atau sebuah aksi",
+              "notify_calls": "Kapan",
+              "notify_only_if_adhan_enabled": "Hanya jika azan salat itu aktif",
+              "notify_local_names": "Tambahkan nama Indonesia dan Malaysia",
+              "notify_message": "Pesan saat azan",
+              "notify_iqamah_message": "Pesan saat ikamah",
+              "notify_reminder": "Pengingat sebelum azan",
+              "notify_reminder_message": "Pesan pengingat",
+              "notify_daily_time": "Jadwal hari ini pada pukul",
+              "notify_daily_message": "Pesan jadwal hari ini"
+            },
+            "data_description": {
+              "notify_entities": "Dikirim dengan notify.send_message (Telegram, aplikasi seluler, e-mail… jika integrasinya punya entitas notify).",
+              "notify_action": "Untuk skrip Anda sendiri, atau telegram_bot.send_message dengan opsi. Teksnya ada di variabel message.",
+              "notify_calls": "Bawaan: lima azan; tanpa Jumat, karena azan Zuhur sudah berbunyi pada hari Jumat.",
+              "notify_only_if_adhan_enabled": "Mengikuti sakelar azan salat itu, juga untuk ikamah dan pengingatnya.",
+              "notify_local_names": "Fajr (Subuh), Dhuhr (Zuhur), Isha (Isya) di prayer_label.",
+              "notify_message": "Sebuah templat. Templat bawaan menghasilkan “🕌 Adhan · ☀️ Zuhur · 12:52”: prayer_label, lalu time dalam jam dan menit.",
+              "notify_iqamah_message": "at adalah waktu ikamah, time waktu azan.",
+              "notify_reminder": "Menit sebelum setiap azan yang dipilih di atas. 0: tanpa pengingat.",
+              "notify_reminder_message": "minutes adalah jumlah menit sebelum azan.",
+              "notify_daily_time": "Kosong: tanpa pesan. Variabel times berisi jadwal hari itu (label, time)."
             }
           }
         }
@@ -225,14 +258,47 @@
                 "adhan_media_isha": "Azan Isya",
                 "adhan_media_jumua": "Azan Jumat",
                 "iqamah_media": "Panggilan ikamah",
-                "adhan_volume": "Volume"
+                "adhan_volume": "Volume",
+                "adhan_pause_players": "Pemutar lain yang dijeda",
+                "adhan_resume": "Lanjutkan setelah azan"
               },
               "data_description": {
                 "adhan_players": "Kosong: azan tidak diputar (peristiwa azan tetap dikirim).",
                 "adhan_media": "Satu atau beberapa berkas audio: salah satunya dipilih acak setiap azan, misalnya di Media saya.",
                 "adhan_media_fajr": "Salat dengan azannya sendiri; kosong: azan di atas. Sering azan yang berbeda untuk Subuh (dengan « ash-shalatu khairun minan naum »).",
                 "iqamah_media": "Diputar saat ikamah setiap salat yang sakelar Panggilan ikamah-nya aktif. Kosong: tidak ada saat ikamah.",
-                "adhan_volume": "Diatur untuk azan, lalu dikembalikan. 0: volume pemutar tidak diubah."
+                "adhan_volume": "Diatur untuk azan, lalu dikembalikan. 0: volume pemutar tidak diubah.",
+                "adhan_pause_players": "Setiap pemutar yang sedang memutar (TV, speaker…) dijeda selama azan. Pemutar azan diatur di atas.",
+                "adhan_resume": "Memutar lagi pemutar yang dijeda di atas saat azan selesai (paling lama 7 menit). Nonaktif: tetap dijeda."
+              }
+            },
+            "notification": {
+              "name": "Notifikasi",
+              "description": "Mengirim pesan teks saat azan, di latar belakang: tidak pernah menunda azan, dan pengiriman yang gagal dicoba lagi (3 kali, jeda 10 detik). Tidak ada yang dikirim tanpa tujuan. Variabel pesan: prayer, prayer_name, prayer_label, kind, offset, time, at, location, adhan_enabled, hijri_date, next_prayer.",
+              "data": {
+                "notify_entities": "Entitas notifikasi",
+                "notify_action": "Atau sebuah aksi",
+                "notify_calls": "Kapan",
+                "notify_only_if_adhan_enabled": "Hanya jika azan salat itu aktif",
+                "notify_local_names": "Tambahkan nama Indonesia dan Malaysia",
+                "notify_message": "Pesan saat azan",
+                "notify_iqamah_message": "Pesan saat ikamah",
+                "notify_reminder": "Pengingat sebelum azan",
+                "notify_reminder_message": "Pesan pengingat",
+                "notify_daily_time": "Jadwal hari ini pada pukul",
+                "notify_daily_message": "Pesan jadwal hari ini"
+              },
+              "data_description": {
+                "notify_entities": "Dikirim dengan notify.send_message (Telegram, aplikasi seluler, e-mail… jika integrasinya punya entitas notify).",
+                "notify_action": "Untuk skrip Anda sendiri, atau telegram_bot.send_message dengan opsi. Teksnya ada di variabel message.",
+                "notify_calls": "Bawaan: lima azan; tanpa Jumat, karena azan Zuhur sudah berbunyi pada hari Jumat.",
+                "notify_only_if_adhan_enabled": "Mengikuti sakelar azan salat itu, juga untuk ikamah dan pengingatnya.",
+                "notify_local_names": "Fajr (Subuh), Dhuhr (Zuhur), Isha (Isya) di prayer_label.",
+                "notify_message": "Sebuah templat. Templat bawaan menghasilkan “🕌 Adhan · ☀️ Zuhur · 12:52”: prayer_label, lalu time dalam jam dan menit.",
+                "notify_iqamah_message": "at adalah waktu ikamah, time waktu azan.",
+                "notify_reminder": "Menit sebelum setiap azan yang dipilih di atas. 0: tanpa pengingat.",
+                "notify_reminder_message": "minutes adalah jumlah menit sebelum azan.",
+                "notify_daily_time": "Kosong: tanpa pesan. Variabel times berisi jadwal hari itu (label, time)."
               }
             }
           }
@@ -313,14 +379,47 @@
                 "adhan_media_isha": "Azan Isya",
                 "adhan_media_jumua": "Azan Jumat",
                 "iqamah_media": "Panggilan ikamah",
-                "adhan_volume": "Volume"
+                "adhan_volume": "Volume",
+                "adhan_pause_players": "Pemutar lain yang dijeda",
+                "adhan_resume": "Lanjutkan setelah azan"
               },
               "data_description": {
                 "adhan_players": "Kosong: azan tidak diputar (peristiwa azan tetap dikirim).",
                 "adhan_media": "Satu atau beberapa berkas audio: salah satunya dipilih acak setiap azan, misalnya di Media saya.",
                 "adhan_media_fajr": "Salat dengan azannya sendiri; kosong: azan di atas. Sering azan yang berbeda untuk Subuh (dengan « ash-shalatu khairun minan naum »).",
                 "iqamah_media": "Diputar saat ikamah setiap salat yang sakelar Panggilan ikamah-nya aktif. Kosong: tidak ada saat ikamah.",
-                "adhan_volume": "Diatur untuk azan, lalu dikembalikan. 0: volume pemutar tidak diubah."
+                "adhan_volume": "Diatur untuk azan, lalu dikembalikan. 0: volume pemutar tidak diubah.",
+                "adhan_pause_players": "Setiap pemutar yang sedang memutar (TV, speaker…) dijeda selama azan. Pemutar azan diatur di atas.",
+                "adhan_resume": "Memutar lagi pemutar yang dijeda di atas saat azan selesai (paling lama 7 menit). Nonaktif: tetap dijeda."
+              }
+            },
+            "notification": {
+              "name": "Notifikasi",
+              "description": "Mengirim pesan teks saat azan, di latar belakang: tidak pernah menunda azan, dan pengiriman yang gagal dicoba lagi (3 kali, jeda 10 detik). Tidak ada yang dikirim tanpa tujuan. Variabel pesan: prayer, prayer_name, prayer_label, kind, offset, time, at, location, adhan_enabled, hijri_date, next_prayer.",
+              "data": {
+                "notify_entities": "Entitas notifikasi",
+                "notify_action": "Atau sebuah aksi",
+                "notify_calls": "Kapan",
+                "notify_only_if_adhan_enabled": "Hanya jika azan salat itu aktif",
+                "notify_local_names": "Tambahkan nama Indonesia dan Malaysia",
+                "notify_message": "Pesan saat azan",
+                "notify_iqamah_message": "Pesan saat ikamah",
+                "notify_reminder": "Pengingat sebelum azan",
+                "notify_reminder_message": "Pesan pengingat",
+                "notify_daily_time": "Jadwal hari ini pada pukul",
+                "notify_daily_message": "Pesan jadwal hari ini"
+              },
+              "data_description": {
+                "notify_entities": "Dikirim dengan notify.send_message (Telegram, aplikasi seluler, e-mail… jika integrasinya punya entitas notify).",
+                "notify_action": "Untuk skrip Anda sendiri, atau telegram_bot.send_message dengan opsi. Teksnya ada di variabel message.",
+                "notify_calls": "Bawaan: lima azan; tanpa Jumat, karena azan Zuhur sudah berbunyi pada hari Jumat.",
+                "notify_only_if_adhan_enabled": "Mengikuti sakelar azan salat itu, juga untuk ikamah dan pengingatnya.",
+                "notify_local_names": "Fajr (Subuh), Dhuhr (Zuhur), Isha (Isya) di prayer_label.",
+                "notify_message": "Sebuah templat. Templat bawaan menghasilkan “🕌 Adhan · ☀️ Zuhur · 12:52”: prayer_label, lalu time dalam jam dan menit.",
+                "notify_iqamah_message": "at adalah waktu ikamah, time waktu azan.",
+                "notify_reminder": "Menit sebelum setiap azan yang dipilih di atas. 0: tanpa pengingat.",
+                "notify_reminder_message": "minutes adalah jumlah menit sebelum azan.",
+                "notify_daily_time": "Kosong: tanpa pesan. Variabel times berisi jadwal hari itu (label, time)."
               }
             }
           }
@@ -332,6 +431,66 @@
       "error": {
         "invalid_location": "Lintang atau bujur tidak valid.",
         "location_not_available": "Lokasi ini belum punya koordinat. Pilih lokasi lain atau koordinat khusus."
+      }
+    },
+    "prayer_action": {
+      "entry_type": "Aksi salat",
+      "initiate_flow": {
+        "user": "Tambah aksi salat"
+      },
+      "step": {
+        "user": {
+          "title": "Aksi saat salat",
+          "description": "Menjalankan aksi pada waktu salat di suatu lokasi: menutup tirai saat Magrib, menyalakan lampu saat Subuh, menjeda speaker… Aksi berjalan bersama azan di latar belakang tanpa menundanya; aksi yang gagal dicatat dan tidak menghentikan aksi berikutnya. Variabel: prayer, prayer_name, prayer_label, kind, offset, time, at, location, adhan_enabled, hijri_date, next_prayer.",
+          "data": {
+            "name": "Nama",
+            "location_id": "Lokasi",
+            "prayer": "Salat",
+            "moment": "Kapan",
+            "offset": "Selisih",
+            "only_if_adhan_enabled": "Hanya jika azan salat itu aktif",
+            "actions": "Aksi"
+          },
+          "data_description": {
+            "name": "Ditampilkan di daftar, buku log, dan diagnostik. Kosong: salat dan momennya, misalnya “Magrib · adhan”.",
+            "prayer": "Terbit tidak punya azan, tetapi saat itulah tirai dibuka atau lampu subuh dimatikan.",
+            "moment": "Ikamah hanya untuk lima salat.",
+            "offset": "Dengan “Sebelum atau sesudah salat”: menit dari azan, negatif sebelumnya (-15: 15 menit sebelum Magrib), positif sesudahnya (30: Isya + 30 menit).",
+            "only_if_adhan_enabled": "Mengikuti sakelar azan salat di lokasi ini: sakelar Subuh kamar tidur juga mematikan aksinya. Terbit tidak punya sakelar.",
+            "actions": "Seperti di skrip: aksi, kondisi, jeda. Tirai yang dikendalikan integrasi otomatis (mengikuti matahari): lihat panduan, perintah langsung bisa dianggap penimpaan manual."
+          }
+        },
+        "reconfigure": {
+          "title": "Ubah aksi",
+          "description": "Menjalankan aksi pada waktu salat di suatu lokasi: menutup tirai saat Magrib, menyalakan lampu saat Subuh, menjeda speaker… Aksi berjalan bersama azan di latar belakang tanpa menundanya; aksi yang gagal dicatat dan tidak menghentikan aksi berikutnya. Variabel: prayer, prayer_name, prayer_label, kind, offset, time, at, location, adhan_enabled, hijri_date, next_prayer.",
+          "data": {
+            "name": "Nama",
+            "location_id": "Lokasi",
+            "prayer": "Salat",
+            "moment": "Kapan",
+            "offset": "Selisih",
+            "only_if_adhan_enabled": "Hanya jika azan salat itu aktif",
+            "actions": "Aksi"
+          },
+          "data_description": {
+            "name": "Ditampilkan di daftar, buku log, dan diagnostik. Kosong: salat dan momennya, misalnya “Magrib · adhan”.",
+            "prayer": "Terbit tidak punya azan, tetapi saat itulah tirai dibuka atau lampu subuh dimatikan.",
+            "moment": "Ikamah hanya untuk lima salat.",
+            "offset": "Dengan “Sebelum atau sesudah salat”: menit dari azan, negatif sebelumnya (-15: 15 menit sebelum Magrib), positif sesudahnya (30: Isya + 30 menit).",
+            "only_if_adhan_enabled": "Mengikuti sakelar azan salat di lokasi ini: sakelar Subuh kamar tidur juga mematikan aksinya. Terbit tidak punya sakelar.",
+            "actions": "Seperti di skrip: aksi, kondisi, jeda. Tirai yang dikendalikan integrasi otomatis (mengikuti matahari): lihat panduan, perintah langsung bisa dianggap penimpaan manual."
+          }
+        }
+      },
+      "abort": {
+        "reconfigure_successful": "Aksi telah diubah."
+      },
+      "error": {
+        "no_iqamah": "Terbit dan Jumat tidak punya ikamah di sini: pilih azan atau selisih.",
+        "offset_zero": "Pilih selisih selain 0, atau azan.",
+        "no_actions": "Tambahkan setidaknya satu aksi.",
+        "invalid_actions": "Aksi ini tidak valid.",
+        "location_not_available": "Lokasi ini sudah tidak ada."
       }
     }
   },
@@ -437,6 +596,39 @@
       "options": {
         "adhan": "Azan",
         "iqamah": "Ikamah"
+      }
+    },
+    "prayer": {
+      "options": {
+        "fajr": "Subuh",
+        "shuruq": "Terbit (matahari terbit)",
+        "dhuhr": "Zuhur",
+        "asr": "Asar",
+        "maghrib": "Magrib",
+        "isha": "Isya",
+        "jumua": "Jumat"
+      }
+    },
+    "moment": {
+      "options": {
+        "adhan": "Saat azan",
+        "iqamah": "Saat ikamah",
+        "offset": "Sebelum atau sesudah salat"
+      }
+    },
+    "notify_calls": {
+      "options": {
+        "fajr_adhan": "Azan Subuh",
+        "dhuhr_adhan": "Azan Zuhur",
+        "asr_adhan": "Azan Asar",
+        "maghrib_adhan": "Azan Magrib",
+        "isha_adhan": "Azan Isya",
+        "jumua_adhan": "Azan Jumat",
+        "fajr_iqamah": "Ikamah Subuh",
+        "dhuhr_iqamah": "Ikamah Zuhur",
+        "asr_iqamah": "Ikamah Asar",
+        "maghrib_iqamah": "Ikamah Magrib",
+        "isha_iqamah": "Ikamah Isya"
       }
     }
   },

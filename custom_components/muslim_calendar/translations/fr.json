@@ -97,14 +97,47 @@
               "adhan_media_isha": "Adhan de l'Isha",
               "adhan_media_jumua": "Adhan du Jumu'a",
               "iqamah_media": "Appel à l'iqama",
-              "adhan_volume": "Volume"
+              "adhan_volume": "Volume",
+              "adhan_pause_players": "Autres lecteurs à mettre en pause",
+              "adhan_resume": "Reprendre après l'adhan"
             },
             "data_description": {
               "adhan_players": "Vide : l'adhan n'est pas joué (les événements d'adhan sont toujours émis).",
               "adhan_media": "Un ou plusieurs fichiers audio : l'un d'eux est tiré au hasard à chaque adhan, par exemple dans Mes médias.",
               "adhan_media_fajr": "Prières avec leurs propres adhans ; vide : les adhans ci-dessus. Souvent un adhan différent pour le Fajr (avec « as-salatu khayrun min an-nawm »).",
               "iqamah_media": "Joué à l'iqama de chaque prière dont l'interrupteur Appel à l'iqama est activé. Vide : rien à l'iqama.",
-              "adhan_volume": "Réglé pour l'adhan, puis rétabli. 0 : le volume du lecteur est conservé."
+              "adhan_volume": "Réglé pour l'adhan, puis rétabli. 0 : le volume du lecteur est conservé.",
+              "adhan_pause_players": "Chacun est mis en pause pendant l'adhan s'il est en lecture (une télé, une enceinte…). Les lecteurs de l'adhan sont gérés plus haut.",
+              "adhan_resume": "Relance les lecteurs mis en pause ci-dessus quand l'adhan se termine (au plus 7 minutes). Désactivé : ils restent en pause."
+            }
+          },
+          "notification": {
+            "name": "Notification",
+            "description": "Envoie un message texte à l'adhan, en arrière-plan : il ne retarde jamais l'adhan, et un envoi qui échoue est retenté (3 tentatives, à 10 secondes d'écart). Rien n'est envoyé sans cible. Variables des messages : prayer, prayer_name, prayer_label, kind, offset, time, at, location, adhan_enabled, hijri_date, next_prayer.",
+            "data": {
+              "notify_entities": "Entités de notification",
+              "notify_action": "Ou une action",
+              "notify_calls": "Quand",
+              "notify_only_if_adhan_enabled": "Seulement si l'adhan de la prière est activé",
+              "notify_local_names": "Ajouter les noms indonésiens et malais",
+              "notify_message": "Message à l'adhan",
+              "notify_iqamah_message": "Message à l'iqamah",
+              "notify_reminder": "Rappel avant l'adhan",
+              "notify_reminder_message": "Message du rappel",
+              "notify_daily_time": "Horaires du jour à",
+              "notify_daily_message": "Message des horaires du jour"
+            },
+            "data_description": {
+              "notify_entities": "Envoyé avec notify.send_message (Telegram, application mobile, e-mail… quand l'intégration a des entités notify).",
+              "notify_action": "Pour un script à vous, ou telegram_bot.send_message avec des options. Le texte est dans la variable message.",
+              "notify_calls": "Par défaut les cinq adhans ; pas Jumu'a, car Dhuhr sonne déjà le vendredi.",
+              "notify_only_if_adhan_enabled": "Suit l'interrupteur d'adhan de la prière, aussi pour son iqamah et son rappel.",
+              "notify_local_names": "Fajr (Subuh), Dhuhr (Zuhur), Isha (Isya) dans prayer_label.",
+              "notify_message": "Un modèle. Celui par défaut donne « 🕌 Adhan · ☀️ Dhuhr · 12:52 » : prayer_label, puis time en heures et minutes.",
+              "notify_iqamah_message": "at est l'heure de l'iqamah, time celle de l'adhan.",
+              "notify_reminder": "Minutes avant chaque adhan choisi plus haut. 0 : pas de rappel.",
+              "notify_reminder_message": "minutes est le nombre de minutes avant l'adhan.",
+              "notify_daily_time": "Vide : pas de message. La variable times donne les horaires du jour (label, time)."
             }
           }
         }
@@ -225,14 +258,47 @@
                 "adhan_media_isha": "Adhan de l'Isha",
                 "adhan_media_jumua": "Adhan du Jumu'a",
                 "iqamah_media": "Appel à l'iqama",
-                "adhan_volume": "Volume"
+                "adhan_volume": "Volume",
+                "adhan_pause_players": "Autres lecteurs à mettre en pause",
+                "adhan_resume": "Reprendre après l'adhan"
               },
               "data_description": {
                 "adhan_players": "Vide : l'adhan n'est pas joué (les événements d'adhan sont toujours émis).",
                 "adhan_media": "Un ou plusieurs fichiers audio : l'un d'eux est tiré au hasard à chaque adhan, par exemple dans Mes médias.",
                 "adhan_media_fajr": "Prières avec leurs propres adhans ; vide : les adhans ci-dessus. Souvent un adhan différent pour le Fajr (avec « as-salatu khayrun min an-nawm »).",
                 "iqamah_media": "Joué à l'iqama de chaque prière dont l'interrupteur Appel à l'iqama est activé. Vide : rien à l'iqama.",
-                "adhan_volume": "Réglé pour l'adhan, puis rétabli. 0 : le volume du lecteur est conservé."
+                "adhan_volume": "Réglé pour l'adhan, puis rétabli. 0 : le volume du lecteur est conservé.",
+                "adhan_pause_players": "Chacun est mis en pause pendant l'adhan s'il est en lecture (une télé, une enceinte…). Les lecteurs de l'adhan sont gérés plus haut.",
+                "adhan_resume": "Relance les lecteurs mis en pause ci-dessus quand l'adhan se termine (au plus 7 minutes). Désactivé : ils restent en pause."
+              }
+            },
+            "notification": {
+              "name": "Notification",
+              "description": "Envoie un message texte à l'adhan, en arrière-plan : il ne retarde jamais l'adhan, et un envoi qui échoue est retenté (3 tentatives, à 10 secondes d'écart). Rien n'est envoyé sans cible. Variables des messages : prayer, prayer_name, prayer_label, kind, offset, time, at, location, adhan_enabled, hijri_date, next_prayer.",
+              "data": {
+                "notify_entities": "Entités de notification",
+                "notify_action": "Ou une action",
+                "notify_calls": "Quand",
+                "notify_only_if_adhan_enabled": "Seulement si l'adhan de la prière est activé",
+                "notify_local_names": "Ajouter les noms indonésiens et malais",
+                "notify_message": "Message à l'adhan",
+                "notify_iqamah_message": "Message à l'iqamah",
+                "notify_reminder": "Rappel avant l'adhan",
+                "notify_reminder_message": "Message du rappel",
+                "notify_daily_time": "Horaires du jour à",
+                "notify_daily_message": "Message des horaires du jour"
+              },
+              "data_description": {
+                "notify_entities": "Envoyé avec notify.send_message (Telegram, application mobile, e-mail… quand l'intégration a des entités notify).",
+                "notify_action": "Pour un script à vous, ou telegram_bot.send_message avec des options. Le texte est dans la variable message.",
+                "notify_calls": "Par défaut les cinq adhans ; pas Jumu'a, car Dhuhr sonne déjà le vendredi.",
+                "notify_only_if_adhan_enabled": "Suit l'interrupteur d'adhan de la prière, aussi pour son iqamah et son rappel.",
+                "notify_local_names": "Fajr (Subuh), Dhuhr (Zuhur), Isha (Isya) dans prayer_label.",
+                "notify_message": "Un modèle. Celui par défaut donne « 🕌 Adhan · ☀️ Dhuhr · 12:52 » : prayer_label, puis time en heures et minutes.",
+                "notify_iqamah_message": "at est l'heure de l'iqamah, time celle de l'adhan.",
+                "notify_reminder": "Minutes avant chaque adhan choisi plus haut. 0 : pas de rappel.",
+                "notify_reminder_message": "minutes est le nombre de minutes avant l'adhan.",
+                "notify_daily_time": "Vide : pas de message. La variable times donne les horaires du jour (label, time)."
               }
             }
           }
@@ -313,14 +379,47 @@
                 "adhan_media_isha": "Adhan de l'Isha",
                 "adhan_media_jumua": "Adhan du Jumu'a",
                 "iqamah_media": "Appel à l'iqama",
-                "adhan_volume": "Volume"
+                "adhan_volume": "Volume",
+                "adhan_pause_players": "Autres lecteurs à mettre en pause",
+                "adhan_resume": "Reprendre après l'adhan"
               },
               "data_description": {
                 "adhan_players": "Vide : l'adhan n'est pas joué (les événements d'adhan sont toujours émis).",
                 "adhan_media": "Un ou plusieurs fichiers audio : l'un d'eux est tiré au hasard à chaque adhan, par exemple dans Mes médias.",
                 "adhan_media_fajr": "Prières avec leurs propres adhans ; vide : les adhans ci-dessus. Souvent un adhan différent pour le Fajr (avec « as-salatu khayrun min an-nawm »).",
                 "iqamah_media": "Joué à l'iqama de chaque prière dont l'interrupteur Appel à l'iqama est activé. Vide : rien à l'iqama.",
-                "adhan_volume": "Réglé pour l'adhan, puis rétabli. 0 : le volume du lecteur est conservé."
+                "adhan_volume": "Réglé pour l'adhan, puis rétabli. 0 : le volume du lecteur est conservé.",
+                "adhan_pause_players": "Chacun est mis en pause pendant l'adhan s'il est en lecture (une télé, une enceinte…). Les lecteurs de l'adhan sont gérés plus haut.",
+                "adhan_resume": "Relance les lecteurs mis en pause ci-dessus quand l'adhan se termine (au plus 7 minutes). Désactivé : ils restent en pause."
+              }
+            },
+            "notification": {
+              "name": "Notification",
+              "description": "Envoie un message texte à l'adhan, en arrière-plan : il ne retarde jamais l'adhan, et un envoi qui échoue est retenté (3 tentatives, à 10 secondes d'écart). Rien n'est envoyé sans cible. Variables des messages : prayer, prayer_name, prayer_label, kind, offset, time, at, location, adhan_enabled, hijri_date, next_prayer.",
+              "data": {
+                "notify_entities": "Entités de notification",
+                "notify_action": "Ou une action",
+                "notify_calls": "Quand",
+                "notify_only_if_adhan_enabled": "Seulement si l'adhan de la prière est activé",
+                "notify_local_names": "Ajouter les noms indonésiens et malais",
+                "notify_message": "Message à l'adhan",
+                "notify_iqamah_message": "Message à l'iqamah",
+                "notify_reminder": "Rappel avant l'adhan",
+                "notify_reminder_message": "Message du rappel",
+                "notify_daily_time": "Horaires du jour à",
+                "notify_daily_message": "Message des horaires du jour"
+              },
+              "data_description": {
+                "notify_entities": "Envoyé avec notify.send_message (Telegram, application mobile, e-mail… quand l'intégration a des entités notify).",
+                "notify_action": "Pour un script à vous, ou telegram_bot.send_message avec des options. Le texte est dans la variable message.",
+                "notify_calls": "Par défaut les cinq adhans ; pas Jumu'a, car Dhuhr sonne déjà le vendredi.",
+                "notify_only_if_adhan_enabled": "Suit l'interrupteur d'adhan de la prière, aussi pour son iqamah et son rappel.",
+                "notify_local_names": "Fajr (Subuh), Dhuhr (Zuhur), Isha (Isya) dans prayer_label.",
+                "notify_message": "Un modèle. Celui par défaut donne « 🕌 Adhan · ☀️ Dhuhr · 12:52 » : prayer_label, puis time en heures et minutes.",
+                "notify_iqamah_message": "at est l'heure de l'iqamah, time celle de l'adhan.",
+                "notify_reminder": "Minutes avant chaque adhan choisi plus haut. 0 : pas de rappel.",
+                "notify_reminder_message": "minutes est le nombre de minutes avant l'adhan.",
+                "notify_daily_time": "Vide : pas de message. La variable times donne les horaires du jour (label, time)."
               }
             }
           }
@@ -332,6 +431,66 @@
       "error": {
         "invalid_location": "Latitude ou longitude invalide.",
         "location_not_available": "Ce lieu n'a pas de coordonnées pour l'instant. Choisissez-en un autre ou des coordonnées personnalisées."
+      }
+    },
+    "prayer_action": {
+      "entry_type": "Action de prière",
+      "initiate_flow": {
+        "user": "Ajouter une action de prière"
+      },
+      "step": {
+        "user": {
+          "title": "Action à une prière",
+          "description": "Lance des actions à une prière d'un lieu : fermer les volets à Maghrib, allumer les lumières à Fajr, mettre une enceinte en pause… Elles partent avec l'adhan, en arrière-plan, sans jamais le retarder ; une action qui échoue est journalisée et n'arrête pas les suivantes. Variables : prayer, prayer_name, prayer_label, kind, offset, time, at, location, adhan_enabled, hijri_date, next_prayer.",
+          "data": {
+            "name": "Nom",
+            "location_id": "Lieu",
+            "prayer": "Prière",
+            "moment": "Quand",
+            "offset": "Décalage",
+            "only_if_adhan_enabled": "Seulement si l'adhan de la prière est activé",
+            "actions": "Actions"
+          },
+          "data_description": {
+            "name": "Affiché dans la liste, le journal de bord et les diagnostics. Vide : la prière et le moment, par exemple « Maghrib · adhan ».",
+            "prayer": "Chourouq n'a pas d'adhan, mais c'est le moment d'ouvrir les volets ou d'éteindre les lumières de l'aube.",
+            "moment": "L'iqamah n'existe que pour les cinq prières.",
+            "offset": "Avec « Avant ou après la prière » : minutes depuis l'adhan, négatives avant (-15 : 15 minutes avant Maghrib), positives après (30 : Isha + 30 minutes).",
+            "only_if_adhan_enabled": "Suit l'interrupteur d'adhan de la prière de ce lieu : l'interrupteur Fajr d'une chambre coupe aussi ses actions. Chourouq n'a pas d'interrupteur.",
+            "actions": "Comme dans un script : actions, conditions, délais. Volets pilotés par une intégration automatique (suivi du soleil) : voir le guide, une commande directe peut être vue comme une dérogation manuelle."
+          }
+        },
+        "reconfigure": {
+          "title": "Modifier l'action",
+          "description": "Lance des actions à une prière d'un lieu : fermer les volets à Maghrib, allumer les lumières à Fajr, mettre une enceinte en pause… Elles partent avec l'adhan, en arrière-plan, sans jamais le retarder ; une action qui échoue est journalisée et n'arrête pas les suivantes. Variables : prayer, prayer_name, prayer_label, kind, offset, time, at, location, adhan_enabled, hijri_date, next_prayer.",
+          "data": {
+            "name": "Nom",
+            "location_id": "Lieu",
+            "prayer": "Prière",
+            "moment": "Quand",
+            "offset": "Décalage",
+            "only_if_adhan_enabled": "Seulement si l'adhan de la prière est activé",
+            "actions": "Actions"
+          },
+          "data_description": {
+            "name": "Affiché dans la liste, le journal de bord et les diagnostics. Vide : la prière et le moment, par exemple « Maghrib · adhan ».",
+            "prayer": "Chourouq n'a pas d'adhan, mais c'est le moment d'ouvrir les volets ou d'éteindre les lumières de l'aube.",
+            "moment": "L'iqamah n'existe que pour les cinq prières.",
+            "offset": "Avec « Avant ou après la prière » : minutes depuis l'adhan, négatives avant (-15 : 15 minutes avant Maghrib), positives après (30 : Isha + 30 minutes).",
+            "only_if_adhan_enabled": "Suit l'interrupteur d'adhan de la prière de ce lieu : l'interrupteur Fajr d'une chambre coupe aussi ses actions. Chourouq n'a pas d'interrupteur.",
+            "actions": "Comme dans un script : actions, conditions, délais. Volets pilotés par une intégration automatique (suivi du soleil) : voir le guide, une commande directe peut être vue comme une dérogation manuelle."
+          }
+        }
+      },
+      "abort": {
+        "reconfigure_successful": "L'action a été modifiée."
+      },
+      "error": {
+        "no_iqamah": "Chourouq et Jumu'a n'ont pas d'iqamah ici : choisissez l'adhan ou un décalage.",
+        "offset_zero": "Choisissez un décalage différent de 0, ou l'adhan.",
+        "no_actions": "Ajoutez au moins une action.",
+        "invalid_actions": "Ces actions ne sont pas valides.",
+        "location_not_available": "Ce lieu n'existe plus."
       }
     }
   },
@@ -437,6 +596,39 @@
       "options": {
         "adhan": "Adhan",
         "iqamah": "Iqama"
+      }
+    },
+    "prayer": {
+      "options": {
+        "fajr": "Fajr",
+        "shuruq": "Chourouq (lever du soleil)",
+        "dhuhr": "Dhuhr",
+        "asr": "Asr",
+        "maghrib": "Maghrib",
+        "isha": "Isha",
+        "jumua": "Jumu'a"
+      }
+    },
+    "moment": {
+      "options": {
+        "adhan": "À l'adhan",
+        "iqamah": "À l'iqamah",
+        "offset": "Avant ou après la prière"
+      }
+    },
+    "notify_calls": {
+      "options": {
+        "fajr_adhan": "Adhan Fajr",
+        "dhuhr_adhan": "Adhan Dhuhr",
+        "asr_adhan": "Adhan Asr",
+        "maghrib_adhan": "Adhan Maghrib",
+        "isha_adhan": "Adhan Isha",
+        "jumua_adhan": "Adhan Jumu'a",
+        "fajr_iqamah": "Iqamah Fajr",
+        "dhuhr_iqamah": "Iqamah Dhuhr",
+        "asr_iqamah": "Iqamah Asr",
+        "maghrib_iqamah": "Iqamah Maghrib",
+        "isha_iqamah": "Iqamah Isha"
       }
     }
   },

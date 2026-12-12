@@ -97,14 +97,47 @@
               "adhan_media_isha": "أذان العشاء",
               "adhan_media_jumua": "أذان الجمعة",
               "iqamah_media": "نداء الإقامة",
-              "adhan_volume": "مستوى الصوت"
+              "adhan_volume": "مستوى الصوت",
+              "adhan_pause_players": "مشغلات أخرى يُوقَف تشغيلها مؤقتًا",
+              "adhan_resume": "استئناف التشغيل بعد الأذان"
             },
             "data_description": {
               "adhan_players": "فارغ: لا يُشغَّل الأذان (تبقى أحداث الأذان تُرسل).",
               "adhan_media": "ملف صوتي واحد أو أكثر: يُختار أحدها عشوائيًا عند كل أذان، مثلًا في وسائطي.",
               "adhan_media_fajr": "صلوات لها أذانها الخاص؛ فارغ: الأذان أعلاه. غالبًا أذان مختلف للفجر (بـ«الصلاة خير من النوم»).",
               "iqamah_media": "يُشغَّل عند إقامة كل صلاة مفتاح نداء الإقامة فيها مفعّل. فارغ: لا شيء عند الإقامة.",
-              "adhan_volume": "يُضبط للأذان ثم يُعاد. 0: يبقى مستوى صوت المشغل."
+              "adhan_volume": "يُضبط للأذان ثم يُعاد. 0: يبقى مستوى صوت المشغل.",
+              "adhan_pause_players": "يُوقَف كل مشغل منها مؤقتًا أثناء الأذان إذا كان يعمل (تلفاز، مكبر صوت…). مشغلات الأذان نفسها مضبوطة أعلاه.",
+              "adhan_resume": "يعيد تشغيل المشغلات الموقوفة أعلاه عند انتهاء الأذان (7 دقائق على الأكثر). عند التعطيل تبقى موقوفة."
+            }
+          },
+          "notification": {
+            "name": "الإشعار",
+            "description": "يرسل رسالة نصية عند الأذان في الخلفية: لا يؤخر الأذان أبدًا، ويُعاد الإرسال الفاشل (3 محاولات بفاصل 10 ثوانٍ). لا يُرسل شيء دون وجهة. متغيرات الرسائل: prayer, prayer_name, prayer_label, kind, offset, time, at, location, adhan_enabled, hijri_date, next_prayer.",
+            "data": {
+              "notify_entities": "كيانات الإشعار",
+              "notify_action": "أو إجراء",
+              "notify_calls": "متى",
+              "notify_only_if_adhan_enabled": "فقط إذا كان أذان الصلاة مفعّلًا",
+              "notify_local_names": "إضافة الأسماء الإندونيسية والماليزية",
+              "notify_message": "رسالة الأذان",
+              "notify_iqamah_message": "رسالة الإقامة",
+              "notify_reminder": "تذكير قبل الأذان",
+              "notify_reminder_message": "رسالة التذكير",
+              "notify_daily_time": "مواقيت اليوم عند الساعة",
+              "notify_daily_message": "رسالة مواقيت اليوم"
+            },
+            "data_description": {
+              "notify_entities": "يُرسل عبر notify.send_message (تيليجرام، تطبيق الجوال، البريد… إذا كان للتكامل كيانات notify).",
+              "notify_action": "لسكربت خاص بك، أو telegram_bot.send_message مع خيارات. النص في المتغير message.",
+              "notify_calls": "افتراضيًا الأذانات الخمسة؛ دون الجمعة لأن أذان الظهر يُرفع يوم الجمعة أيضًا.",
+              "notify_only_if_adhan_enabled": "يتبع مفتاح أذان الصلاة، وكذلك لإقامتها وتذكيرها.",
+              "notify_local_names": "Fajr (Subuh)، Dhuhr (Zuhur)، Isha (Isya) في prayer_label.",
+              "notify_message": "قالب. القالب الافتراضي يعطي «🕌 Adhan · ☀️ الظهر · 12:52»: prayer_label ثم time بالساعات والدقائق.",
+              "notify_iqamah_message": "at هو وقت الإقامة، وtime وقت الأذان.",
+              "notify_reminder": "دقائق قبل كل أذان مختار أعلاه. 0: بلا تذكير.",
+              "notify_reminder_message": "minutes هو عدد الدقائق قبل الأذان.",
+              "notify_daily_time": "فارغ: لا رسالة. المتغير times يعطي مواقيت اليوم (label، time)."
             }
           }
         }
@@ -225,14 +258,47 @@
                 "adhan_media_isha": "أذان العشاء",
                 "adhan_media_jumua": "أذان الجمعة",
                 "iqamah_media": "نداء الإقامة",
-                "adhan_volume": "مستوى الصوت"
+                "adhan_volume": "مستوى الصوت",
+                "adhan_pause_players": "مشغلات أخرى يُوقَف تشغيلها مؤقتًا",
+                "adhan_resume": "استئناف التشغيل بعد الأذان"
               },
               "data_description": {
                 "adhan_players": "فارغ: لا يُشغَّل الأذان (تبقى أحداث الأذان تُرسل).",
                 "adhan_media": "ملف صوتي واحد أو أكثر: يُختار أحدها عشوائيًا عند كل أذان، مثلًا في وسائطي.",
                 "adhan_media_fajr": "صلوات لها أذانها الخاص؛ فارغ: الأذان أعلاه. غالبًا أذان مختلف للفجر (بـ«الصلاة خير من النوم»).",
                 "iqamah_media": "يُشغَّل عند إقامة كل صلاة مفتاح نداء الإقامة فيها مفعّل. فارغ: لا شيء عند الإقامة.",
-                "adhan_volume": "يُضبط للأذان ثم يُعاد. 0: يبقى مستوى صوت المشغل."
+                "adhan_volume": "يُضبط للأذان ثم يُعاد. 0: يبقى مستوى صوت المشغل.",
+                "adhan_pause_players": "يُوقَف كل مشغل منها مؤقتًا أثناء الأذان إذا كان يعمل (تلفاز، مكبر صوت…). مشغلات الأذان نفسها مضبوطة أعلاه.",
+                "adhan_resume": "يعيد تشغيل المشغلات الموقوفة أعلاه عند انتهاء الأذان (7 دقائق على الأكثر). عند التعطيل تبقى موقوفة."
+              }
+            },
+            "notification": {
+              "name": "الإشعار",
+              "description": "يرسل رسالة نصية عند الأذان في الخلفية: لا يؤخر الأذان أبدًا، ويُعاد الإرسال الفاشل (3 محاولات بفاصل 10 ثوانٍ). لا يُرسل شيء دون وجهة. متغيرات الرسائل: prayer, prayer_name, prayer_label, kind, offset, time, at, location, adhan_enabled, hijri_date, next_prayer.",
+              "data": {
+                "notify_entities": "كيانات الإشعار",
+                "notify_action": "أو إجراء",
+                "notify_calls": "متى",
+                "notify_only_if_adhan_enabled": "فقط إذا كان أذان الصلاة مفعّلًا",
+                "notify_local_names": "إضافة الأسماء الإندونيسية والماليزية",
+                "notify_message": "رسالة الأذان",
+                "notify_iqamah_message": "رسالة الإقامة",
+                "notify_reminder": "تذكير قبل الأذان",
+                "notify_reminder_message": "رسالة التذكير",
+                "notify_daily_time": "مواقيت اليوم عند الساعة",
+                "notify_daily_message": "رسالة مواقيت اليوم"
+              },
+              "data_description": {
+                "notify_entities": "يُرسل عبر notify.send_message (تيليجرام، تطبيق الجوال، البريد… إذا كان للتكامل كيانات notify).",
+                "notify_action": "لسكربت خاص بك، أو telegram_bot.send_message مع خيارات. النص في المتغير message.",
+                "notify_calls": "افتراضيًا الأذانات الخمسة؛ دون الجمعة لأن أذان الظهر يُرفع يوم الجمعة أيضًا.",
+                "notify_only_if_adhan_enabled": "يتبع مفتاح أذان الصلاة، وكذلك لإقامتها وتذكيرها.",
+                "notify_local_names": "Fajr (Subuh)، Dhuhr (Zuhur)، Isha (Isya) في prayer_label.",
+                "notify_message": "قالب. القالب الافتراضي يعطي «🕌 Adhan · ☀️ الظهر · 12:52»: prayer_label ثم time بالساعات والدقائق.",
+                "notify_iqamah_message": "at هو وقت الإقامة، وtime وقت الأذان.",
+                "notify_reminder": "دقائق قبل كل أذان مختار أعلاه. 0: بلا تذكير.",
+                "notify_reminder_message": "minutes هو عدد الدقائق قبل الأذان.",
+                "notify_daily_time": "فارغ: لا رسالة. المتغير times يعطي مواقيت اليوم (label، time)."
               }
             }
           }
@@ -313,14 +379,47 @@
                 "adhan_media_isha": "أذان العشاء",
                 "adhan_media_jumua": "أذان الجمعة",
                 "iqamah_media": "نداء الإقامة",
-                "adhan_volume": "مستوى الصوت"
+                "adhan_volume": "مستوى الصوت",
+                "adhan_pause_players": "مشغلات أخرى يُوقَف تشغيلها مؤقتًا",
+                "adhan_resume": "استئناف التشغيل بعد الأذان"
               },
               "data_description": {
                 "adhan_players": "فارغ: لا يُشغَّل الأذان (تبقى أحداث الأذان تُرسل).",
                 "adhan_media": "ملف صوتي واحد أو أكثر: يُختار أحدها عشوائيًا عند كل أذان، مثلًا في وسائطي.",
                 "adhan_media_fajr": "صلوات لها أذانها الخاص؛ فارغ: الأذان أعلاه. غالبًا أذان مختلف للفجر (بـ«الصلاة خير من النوم»).",
                 "iqamah_media": "يُشغَّل عند إقامة كل صلاة مفتاح نداء الإقامة فيها مفعّل. فارغ: لا شيء عند الإقامة.",
-                "adhan_volume": "يُضبط للأذان ثم يُعاد. 0: يبقى مستوى صوت المشغل."
+                "adhan_volume": "يُضبط للأذان ثم يُعاد. 0: يبقى مستوى صوت المشغل.",
+                "adhan_pause_players": "يُوقَف كل مشغل منها مؤقتًا أثناء الأذان إذا كان يعمل (تلفاز، مكبر صوت…). مشغلات الأذان نفسها مضبوطة أعلاه.",
+                "adhan_resume": "يعيد تشغيل المشغلات الموقوفة أعلاه عند انتهاء الأذان (7 دقائق على الأكثر). عند التعطيل تبقى موقوفة."
+              }
+            },
+            "notification": {
+              "name": "الإشعار",
+              "description": "يرسل رسالة نصية عند الأذان في الخلفية: لا يؤخر الأذان أبدًا، ويُعاد الإرسال الفاشل (3 محاولات بفاصل 10 ثوانٍ). لا يُرسل شيء دون وجهة. متغيرات الرسائل: prayer, prayer_name, prayer_label, kind, offset, time, at, location, adhan_enabled, hijri_date, next_prayer.",
+              "data": {
+                "notify_entities": "كيانات الإشعار",
+                "notify_action": "أو إجراء",
+                "notify_calls": "متى",
+                "notify_only_if_adhan_enabled": "فقط إذا كان أذان الصلاة مفعّلًا",
+                "notify_local_names": "إضافة الأسماء الإندونيسية والماليزية",
+                "notify_message": "رسالة الأذان",
+                "notify_iqamah_message": "رسالة الإقامة",
+                "notify_reminder": "تذكير قبل الأذان",
+                "notify_reminder_message": "رسالة التذكير",
+                "notify_daily_time": "مواقيت اليوم عند الساعة",
+                "notify_daily_message": "رسالة مواقيت اليوم"
+              },
+              "data_description": {
+                "notify_entities": "يُرسل عبر notify.send_message (تيليجرام، تطبيق الجوال، البريد… إذا كان للتكامل كيانات notify).",
+                "notify_action": "لسكربت خاص بك، أو telegram_bot.send_message مع خيارات. النص في المتغير message.",
+                "notify_calls": "افتراضيًا الأذانات الخمسة؛ دون الجمعة لأن أذان الظهر يُرفع يوم الجمعة أيضًا.",
+                "notify_only_if_adhan_enabled": "يتبع مفتاح أذان الصلاة، وكذلك لإقامتها وتذكيرها.",
+                "notify_local_names": "Fajr (Subuh)، Dhuhr (Zuhur)، Isha (Isya) في prayer_label.",
+                "notify_message": "قالب. القالب الافتراضي يعطي «🕌 Adhan · ☀️ الظهر · 12:52»: prayer_label ثم time بالساعات والدقائق.",
+                "notify_iqamah_message": "at هو وقت الإقامة، وtime وقت الأذان.",
+                "notify_reminder": "دقائق قبل كل أذان مختار أعلاه. 0: بلا تذكير.",
+                "notify_reminder_message": "minutes هو عدد الدقائق قبل الأذان.",
+                "notify_daily_time": "فارغ: لا رسالة. المتغير times يعطي مواقيت اليوم (label، time)."
               }
             }
           }
@@ -332,6 +431,66 @@
       "error": {
         "invalid_location": "خط العرض أو خط الطول غير صالح.",
         "location_not_available": "لا توجد إحداثيات لهذا الموقع حالياً. اختر موقعاً آخر أو إحداثيات مخصصة."
+      }
+    },
+    "prayer_action": {
+      "entry_type": "إجراء عند الصلاة",
+      "initiate_flow": {
+        "user": "إضافة إجراء عند الصلاة"
+      },
+      "step": {
+        "user": {
+          "title": "إجراء عند صلاة",
+          "description": "ينفّذ إجراءات عند صلاة في موقع: إغلاق المصاريع عند المغرب، إضاءة الأنوار عند الفجر، إيقاف مكبر صوت… تنطلق مع الأذان في الخلفية دون أن تؤخره؛ والإجراء الفاشل يُسجَّل ولا يوقف ما بعده. المتغيرات: prayer, prayer_name, prayer_label, kind, offset, time, at, location, adhan_enabled, hijri_date, next_prayer.",
+          "data": {
+            "name": "الاسم",
+            "location_id": "الموقع",
+            "prayer": "الصلاة",
+            "moment": "متى",
+            "offset": "الإزاحة",
+            "only_if_adhan_enabled": "فقط إذا كان أذان الصلاة مفعّلًا",
+            "actions": "الإجراءات"
+          },
+          "data_description": {
+            "name": "يظهر في القائمة وسجل الأحداث والتشخيص. فارغ: الصلاة واللحظة، مثل «المغرب · adhan».",
+            "prayer": "لا أذان للشروق، لكنه وقت فتح المصاريع أو إطفاء أنوار الفجر.",
+            "moment": "الإقامة للصلوات الخمس فقط.",
+            "offset": "مع «قبل الصلاة أو بعدها»: دقائق من الأذان، سالبة قبله (‎-15: قبل المغرب بـ15 دقيقة) وموجبة بعده (30: العشاء + 30 دقيقة).",
+            "only_if_adhan_enabled": "يتبع مفتاح أذان الصلاة في هذا الموقع: مفتاح الفجر لغرفة نوم يوقف إجراءاتها أيضًا. لا مفتاح للشروق.",
+            "actions": "كما في السكربت: إجراءات وشروط ومهلات. المصاريع التي يديرها تكامل آلي (تتبع الشمس): راجع الدليل، فالأمر المباشر قد يُعدّ تجاوزًا يدويًا."
+          }
+        },
+        "reconfigure": {
+          "title": "تعديل الإجراء",
+          "description": "ينفّذ إجراءات عند صلاة في موقع: إغلاق المصاريع عند المغرب، إضاءة الأنوار عند الفجر، إيقاف مكبر صوت… تنطلق مع الأذان في الخلفية دون أن تؤخره؛ والإجراء الفاشل يُسجَّل ولا يوقف ما بعده. المتغيرات: prayer, prayer_name, prayer_label, kind, offset, time, at, location, adhan_enabled, hijri_date, next_prayer.",
+          "data": {
+            "name": "الاسم",
+            "location_id": "الموقع",
+            "prayer": "الصلاة",
+            "moment": "متى",
+            "offset": "الإزاحة",
+            "only_if_adhan_enabled": "فقط إذا كان أذان الصلاة مفعّلًا",
+            "actions": "الإجراءات"
+          },
+          "data_description": {
+            "name": "يظهر في القائمة وسجل الأحداث والتشخيص. فارغ: الصلاة واللحظة، مثل «المغرب · adhan».",
+            "prayer": "لا أذان للشروق، لكنه وقت فتح المصاريع أو إطفاء أنوار الفجر.",
+            "moment": "الإقامة للصلوات الخمس فقط.",
+            "offset": "مع «قبل الصلاة أو بعدها»: دقائق من الأذان، سالبة قبله (‎-15: قبل المغرب بـ15 دقيقة) وموجبة بعده (30: العشاء + 30 دقيقة).",
+            "only_if_adhan_enabled": "يتبع مفتاح أذان الصلاة في هذا الموقع: مفتاح الفجر لغرفة نوم يوقف إجراءاتها أيضًا. لا مفتاح للشروق.",
+            "actions": "كما في السكربت: إجراءات وشروط ومهلات. المصاريع التي يديرها تكامل آلي (تتبع الشمس): راجع الدليل، فالأمر المباشر قد يُعدّ تجاوزًا يدويًا."
+          }
+        }
+      },
+      "abort": {
+        "reconfigure_successful": "تم تعديل الإجراء."
+      },
+      "error": {
+        "no_iqamah": "لا إقامة هنا للشروق والجمعة: اختر الأذان أو إزاحة.",
+        "offset_zero": "اختر إزاحة غير 0، أو الأذان.",
+        "no_actions": "أضف إجراءً واحدًا على الأقل.",
+        "invalid_actions": "هذه الإجراءات غير صالحة.",
+        "location_not_available": "هذا الموقع لم يعد موجودًا."
       }
     }
   },
@@ -437,6 +596,39 @@
       "options": {
         "adhan": "الأذان",
         "iqamah": "الإقامة"
+      }
+    },
+    "prayer": {
+      "options": {
+        "fajr": "الفجر",
+        "shuruq": "الشروق",
+        "dhuhr": "الظهر",
+        "asr": "العصر",
+        "maghrib": "المغرب",
+        "isha": "العشاء",
+        "jumua": "الجمعة"
+      }
+    },
+    "moment": {
+      "options": {
+        "adhan": "عند الأذان",
+        "iqamah": "عند الإقامة",
+        "offset": "قبل الصلاة أو بعدها"
+      }
+    },
+    "notify_calls": {
+      "options": {
+        "fajr_adhan": "أذان الفجر",
+        "dhuhr_adhan": "أذان الظهر",
+        "asr_adhan": "أذان العصر",
+        "maghrib_adhan": "أذان المغرب",
+        "isha_adhan": "أذان العشاء",
+        "jumua_adhan": "أذان الجمعة",
+        "fajr_iqamah": "إقامة الفجر",
+        "dhuhr_iqamah": "إقامة الظهر",
+        "asr_iqamah": "إقامة العصر",
+        "maghrib_iqamah": "إقامة المغرب",
+        "isha_iqamah": "إقامة العشاء"
       }
     }
   },

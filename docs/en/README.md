@@ -50,6 +50,11 @@ reloads to apply a change.
 > IDs and attributes don't change. The shared settings are those of the
 > first entry.
 
+**Add prayer action** (3.0), on the same page, creates a rule that runs
+actions at a prayer of a location (lights, shutters, TV…): see
+[§ 6](#6-automations-the-adhan-and-more). The **Notification** section of a
+location sends a text message at the adhan.
+
 | Setting of a location | Advice |
 |---|---|
 | **Name** | for example *Home*, or your name for a phone; entities are named after it |
@@ -180,8 +185,107 @@ A speaker that supports announcements (Sonos, Music Assistant, ESPHome,
 Google Cast…) pauses its music and resumes it afterwards. Another player
 that is playing is paused, and stays paused.
 
-The automations below remain useful for anything else (lights, TV,
-notifications), or to play the adhan your own way.
+Since 3.0, lights, shutters, TV and notification are set in the
+integration too (below). The automations that follow remain useful for
+anything else, or to play the adhan your own way.
+
+### Actions at each prayer (3.0, no automation)
+
+On the integration page, **Add prayer action** creates a rule: a
+**location**, a **prayer** (Fajr, Shuruq, Dhuhr, Asr, Maghrib, Isha or
+Jumu'a), a **moment** and **actions**. The moment is the adhan, the iqamah
+(for the five prayers), or **before or after the prayer** with an
+**offset** in minutes from the adhan (−15: a quarter of an hour before
+Maghrib; 30: Isha + 30 minutes). Actions are written in the editor of
+scripts: lights, scenes, scripts, `automation.turn_on`, conditions,
+delays… Shuruq has no adhan, but it is the time to open the shutters or to
+turn the lights of the dawn off.
+
+Add as many rules as you like, several per prayer if needed; each one is
+changed or deleted from its ⋮ menu. The actions start **with the adhan**,
+in the background: they never delay it, and an action that fails is
+logged without stopping the adhan, the notification or the next actions.
+With **Only when the adhan of the prayer is on** (ticked by default), the
+**Adhan Fajr** switch of a bedroom also mutes its actions. As for the
+events, a prayer that passed while Home Assistant was stopped triggers
+nothing at start.
+
+Example: turn the terrace on at Maghrib and off at Isha + 30 minutes, two
+rules with these actions:
+
+```yaml
+# Maghrib · adhan
+- action: light.turn_on
+  target:
+    entity_id: light.terrace
+# Isha, offset 30
+- action: light.turn_off
+  target:
+    entity_id: light.terrace
+```
+
+Variables of the templates: `prayer` (`fajr` … `isha`, `shuruq`,
+`jumua`), `prayer_name` (translated name), `prayer_label` (icon and name,
+such as `🌇 Maghrib`), `kind` (`adhan`, `iqamah`, `offset`), `offset`,
+`time` (time of the prayer), `at` (time of the moment: the iqamah, or the
+prayer moved by the offset), `location`, `adhan_enabled`, `hijri_date` and
+`next_prayer` (`prayer`, `name`, `time`). The number of runs, the last run
+and the last error of each rule are in the diagnostics of the integration;
+each run shows in the logbook under the name of the rule.
+
+> **Shutters and curtains driven by the sun** (Adaptive Cover Pro and
+> similar integrations): a direct `cover.close_cover` is seen there as a
+> **manual override**, which suspends the automation for a while. Go
+> through the integration of the shutters instead: turn its automatic
+> control off then close, press its "apply position" button, or call a
+> script of your own that does either:
+>
+> ```yaml
+> # Maghrib · adhan: close without a manual override
+> - action: switch.turn_off          # automatic control of the shutters
+>   target:
+>     entity_id: switch.living_room_shutters_automatic_control
+> - action: cover.close_cover
+>   target:
+>     entity_id: cover.living_room_shutters
+> # Fajr: hand back to the automation
+> - action: switch.turn_on
+>   target:
+>     entity_id: switch.living_room_shutters_automatic_control
+> ```
+>
+> Entity names depend on your integration of the shutters.
+
+### Text notification at the adhan (3.0)
+
+The **Notification** section of the location sends a message at the adhan:
+
+- **Notification entities**: one or several `notify` entities (sent with
+  `notify.send_message`: Telegram, mobile app, e-mail… when their
+  integration creates notify entities);
+- **Or an action**: a script of your own, or `telegram_bot.send_message`
+  with options; the text is in the variable `message`;
+- **When**: the adhan or the iqamah of each prayer. By default, the adhan
+  of the five prayers, not Jumu'a (Dhuhr already sounds on Fridays), and
+  only when the adhan of the prayer is on;
+- **Message at the adhan** (by default
+  `🕌 Adhan · {{ prayer_label }} · {{ time.strftime('%H:%M') }}`) and
+  **message at the iqamah**, with the variables above;
+- **Add the Indonesian and Malay names**: `🌌 Fajr (Subuh)`,
+  `☀️ Dhuhr (Zuhur)`, `🌙 Isha (Isya)`;
+- **Reminder before the adhan** (in minutes, 0: none) and its message;
+- **Times of the day at**: a time to send the times of the day in one
+  message.
+
+The message goes in the background, without delaying the adhan, and a
+sending that fails is tried again (3 attempts, 10 seconds apart).
+
+### Pause the TV during the adhan (3.0)
+
+In the **Adhan** section, **Other players to pause** pauses each of these
+players (a TV, another speaker) when it is playing at the adhan. With
+**Resume them after the adhan**, they play again when the adhan ends (at
+most 7 minutes); otherwise they stay paused, to resume by hand.
 
 ### Adhan with the prayer events (simplest)
 
