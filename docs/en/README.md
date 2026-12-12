@@ -34,24 +34,41 @@ The card ships with the integration and loads by itself.
 
 ## 2. Configuration
 
-Every setting can be changed later with **Configure** on the integration
-page; it reloads to apply them. You can add the integration several times,
-for example for your home and for a relative in another city.
+There is a single **Muslim Calendar** entry, with one **location** per
+place you follow: your home, a person or a phone that travels with you, a
+relative in another city... Add one with **Add location** on the integration
+page. Each location has its own device, named after it (`sensor.home_fajr`,
+`sensor.me_fajr`), and its own settings, changed from its menu ⋮ →
+**Reconfigure**. **Configure** changes the settings shared by all the
+locations: the language of names, the Hijri date (offset, start of the day,
+months set after the sighting) and the additional events. The integration
+reloads to apply a change.
 
-| Setting | Advice |
+> **Coming from 2.4 or earlier**: each entry becomes a location of the single
+> entry, with its title, settings, device and entities. Entity IDs, unique
+> IDs and attributes don't change. The shared settings are those of the
+> first entry.
+
+| Setting of a location | Advice |
 |---|---|
+| **Name** | for example *Home*, or your name for a phone; entities are named after it |
 | **Location** | home, a person or a phone (times and Qibla follow its position and are recomputed as soon as it moves), or custom coordinates on the map |
 | **Calculation method** | take the one of your mosque or of the official body of your country |
 | **Asr** | Shafi'i, Maliki, Hanbali (shadow = 1×) or Hanafi (shadow = 2×, later) |
 | **High latitudes** | bound for Fajr and Isha when the night is short: middle of the night (default, as in previous versions), seventh of the night or twilight angle. In the polar circles the times of the closest day with a sunrise and a sunset are used |
 | **Fajr / Isha angle** | only with the « Custom » method |
-| **Language of month and event names** | see [§ 5](#5-language-of-hijri-names) |
 | **Adjust the times** | minutes added to or removed from each prayer, to match your mosque's timetable |
-| **Hijri date offset** | −2 to +2 days if your country follows the moon sighting |
-| **Hijri day starts at** | **Maghrib** (default for new entries): the Hijri date changes at sunset and nights (Laylat al-Qadr, al-Bara'ah, al-Isra', last ten nights) start the evening before. **Midnight**: behaviour before 2.3, kept for existing entries |
 | **Imsak** | minutes before Fajr (10 by default; 0, 15 or 20 depending on the mosque) |
 | **Iqamah** | minutes between adhan and iqamah (10; 5 for Maghrib and Isha) |
+| **Jumu'a time** | time of the Friday prayer at your mosque; empty: the time of Dhuhr |
 | **Makruh times** | length of the slots after sunrise, before noon and before sunset |
+
+| Shared setting (Configure) | Advice |
+|---|---|
+| **Language of month and event names** | see [§ 5](#5-language-of-hijri-names) |
+| **Hijri date offset** | −2 to +2 days if your country follows the moon sighting |
+| **Hijri day starts at** | **Maghrib** (default for new entries): the Hijri date changes at sunset and nights (Laylat al-Qadr, al-Bara'ah, al-Isra', last ten nights) start the evening before. **Midnight**: behaviour before 2.3, kept for existing entries |
+| **Additional events** | Tasu'a, Day of Tarwiyah and Days of Tashriq (on by default); white days, Mondays and Thursdays, six days of Shawwal and odd nights of the last ten (off by default, as they come back every week or month) |
 
 Available methods (angles in the [README](../../README.md#calculation-methods)): `isna`, `moonsighting`, `mwl`, `makkah`, `egypt`, `karachi`, `kuwait`, `qatar`, `dubai`, `singapore`, `jakim`, `kemenag`, `france`, `france_15`, `france_18`, `turkey`, `algeria`, `tunisia`, `morocco`, `russia`, `tehran`, `jafari`, `london`, `custom`.
 
@@ -89,6 +106,12 @@ The card finds the device's entities by itself, even when they are renamed.
 | Makruh time (binary sensor) | on during a makruh time | attribute `current`: `tulu`, `istiwa` or `ghurub` |
 | Qibla direction | degrees from North | |
 | Islamic events (calendar) | events and month starts | Home Assistant calendar |
+| Minutes until iftar, Minutes until imsak | minutes, during Ramadan only (unknown otherwise) | Ramadan countdowns; attribute `time` |
+| Jumu'a | time of the next Friday prayer (the time set, or Dhuhr) | reminder on Friday |
+| Fasting recommended (binary sensor) | on when fasting today is a Sunnah: Monday, Thursday, white days, Tasu'a, Ashura, first days of Dhu al-Hijjah, Arafat, six days of Shawwal | attributes `reasons`, `tomorrow`, `tomorrow_reasons`; off in Ramadan and on the days when fasting is forbidden (Eids, Tashriq) |
+| Ramadan (binary sensor) | on during Ramadan, from Maghrib of the eve when the day starts at Maghrib | attributes `day`, `last_ten_nights`, `fasting_today`, `fasting_tomorrow` |
+| Sacred night (binary sensor) | on from Maghrib to Fajr of Laylat al-Qadr, al-Bara'a, al-Isra, the last ten nights (and the odd nights if enabled) | attribute `name` |
+| Adhan, Iqamah (event entities) | fire at each adhan and iqamah | attribute `event_type`: `fajr`… `isha`, `jumua` on Friday |
 
 The times are real timestamps: use them directly in a « time » trigger
 (`at: sensor.…_fajr`), with an offset if needed.
@@ -112,6 +135,76 @@ language, and Arabic names are always in `hijri_date_arabic`,
 Replace `muslim_calendar` with your device name in the IDs (Settings →
 Entities). For an audio file, upload it in **Media → Local media** (the
 `media/` folder of Home Assistant).
+
+### Adhan with the prayer events (simplest)
+
+At each adhan and iqamah the integration fires the event
+`muslim_calendar_prayer` (`prayer`, `kind`: `adhan` or `iqamah`, `location`,
+`time`) and the event entities **Adhan** and **Iqamah** of the location
+change. One automation covers every prayer, Fajr included:
+
+```yaml
+alias: "Adhan"
+triggers:
+  - trigger: state
+    entity_id: event.home_adhan
+    not_from: unavailable
+actions:
+  - action: media_player.play_media
+    target:
+      entity_id: media_player.living_room
+    data:
+      media_content_id: >-
+        media-source://media_source/local/{{ 'adhan_fajr.mp3'
+        if trigger.to_state.attributes.event_type == 'fajr' else 'adhan.mp3' }}
+      media_content_type: music
+```
+
+With the bus event, for the iqamah of any location:
+
+```yaml
+triggers:
+  - trigger: event
+    event_type: muslim_calendar_prayer
+    event_data:
+      kind: iqamah
+```
+
+### Fasting reminder the evening before
+
+```yaml
+alias: "Sunnah fast tomorrow"
+triggers:
+  - trigger: time
+    at: "21:00:00"
+conditions:
+  - condition: state
+    entity_id: binary_sensor.home_fasting_recommended
+    attribute: tomorrow
+    state: true
+actions:
+  - action: notify.notify
+    data:
+      message: >-
+        Fasting recommended tomorrow:
+        {{ state_attr('binary_sensor.home_fasting_recommended', 'tomorrow_reasons') | join(', ') }}
+```
+
+### A monthly timetable with `get_times`
+
+The action `muslim_calendar.get_times` returns the times of one or more days
+(up to 366), for one location (`device_id`) or all of them, with the
+iqamahs, imsak, Hijri date and Jumu'a. `muslim_calendar.get_hijri` returns
+the Hijri date of a day, its events and whether fasting is recommended.
+
+```yaml
+action: muslim_calendar.get_times
+data:
+  date: "2027-02-01"
+  days: 28
+response_variable: timetable
+```
+
 
 ### Adhan on a speaker at each prayer
 
@@ -261,6 +354,12 @@ coordinates (a zone-only tracker has none).
 
 **The card does not show after an update.**
 Clear the cache of the browser (or of the mobile app).
+
+**I travel: the times follow me, but the hours look wrong.**
+Times are computed for the position of the person or phone, but shown in the
+time zone of Home Assistant. In Jakarta, Fajr at 05:30 local time is shown
+at 23:30 (Paris time): the moment is right and automations fire at the right
+time, only the display is in the time zone of home.
 
 ---
 

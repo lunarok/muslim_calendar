@@ -12,14 +12,17 @@ It ships with its own Lovelace card, loaded automatically: no resource to add by
 - **Prayer times** of the day and of tomorrow, with 15 calculation methods and custom angles
 - **Asr**: Shafi'i, Maliki, Hanbali or Hanafi
 - **Adjustments** per prayer (+/- minutes) and **iqamah** delays
-- **Location**: home, a person or a phone (times follow its position), or custom coordinates on a map
+- **Several locations in one entry**: home, a person or a phone (times follow its position), or custom coordinates on a map; each with its own device and settings
 - **Next prayer** with a countdown, updated every minute
 - **Imsak**, **Tahajjud** (last third of the current night)
 - **Makruh times** (after sunrise, before noon, before sunset), updated every minute
 - **Hijri date** (Umm al-Qura), with an offset of ±2 days for countries following the moon sighting
 - **Hijri month** sensor for automations (`ramadan`, `shawwal`…), shown in the language of Home Assistant
 - **Month and event names** in English, Arabic, French or Indonesian
-- **Islamic events** and **Hijri month starts**, as sensors and as a native **calendar**
+- **Islamic events** and **Hijri month starts**, as sensors and as a native **calendar**, with optional additional events (Tasu'a, Tarwiyah, Tashriq, white days, Mondays and Thursdays, six days of Shawwal, odd nights)
+- **Prayer events** at each adhan and iqamah (`muslim_calendar_prayer` and event entities), and **Jumu'a**
+- **Fasting** (recommended days), **Ramadan** (with iftar and imsak countdowns) and **sacred nights** binary sensors
+- **Actions** `get_times` (timetable of a day, a month or a year) and `get_hijri`
 - **Qibla direction**
 - **Card**: prayer times, next prayer, Hijri date, next events and Qibla compass
 - Configured from the UI, in English, French, Indonesian and Arabic (partly in German, Spanish, Italian, Malay, Turkish, Chinese, Urdu and Persian)
@@ -56,22 +59,30 @@ The card follows the language of Home Assistant (English, French, Indonesian and
 
 ## Settings
 
-Everything can be changed later in the options of the integration; it reloads to apply them.
+There is one **Muslim Calendar** entry and one **location** per place (Add location on the integration page): home, a person who travels, a relative in another city. Each location has its own device, entities and settings (menu ⋮ → Reconfigure). **Configure** changes the settings shared by all the locations: language of names, Hijri date offset, start of the Hijri day and additional events. The integration reloads to apply a change.
 
-| Setting | Description | Default |
+Entries of 2.4 and earlier become locations of a single entry when updating to 2.5: unique IDs, entity IDs, devices and attributes are kept, and the shared settings are those of the first entry.
+
+| Setting of a location | Description | Default |
 |---|---|---|
+| Name | Name of the location and of its device | Name of the location chosen |
 | Location | Home, a person, a phone (followed live), or custom coordinates | Home |
 | Calculation method | See below | Umm al-Qura |
 | Asr | Shafi'i (shadow = 1×) or Hanafi (shadow = 2×) | Shafi'i |
 | High latitudes | Bound for Fajr and Isha when the night is short: middle of the night, seventh of the night or twilight angle. In the polar circles the times of the closest day with a sunrise and a sunset are used | Middle of the night |
 | Fajr / Isha angle | Only with the custom method | 18° |
 | Adjustments | Minutes added to each prayer | 0 |
+| Imsak | Minutes before Fajr | 10 |
+| Iqamah | Minutes between adhan and iqamah | 10 (Maghrib, Isha: 5) |
+| Jumu'a time | Time of the Friday prayer at your mosque | Time of Dhuhr |
+| Makruh times | Length of the tulu, istiwa and ghurub slots | 20, 10, 15 min |
+
+| Shared setting | Description | Default |
+|---|---|---|
+| Language of names | Hijri months, events and calendar: English, Arabic, French or Indonesian | Language of Home Assistant (English for entries created before 2.2) |
 | Hijri date offset | Days added to the Umm al-Qura date (−2 to +2) | 0 |
 | Hijri day starts at | Maghrib (the Hijri date changes at sunset, nights start the evening before) or midnight | Maghrib (midnight for entries created before 2.3) |
-| Imsak | Minutes before Fajr | 10 |
-| Language of names | Hijri months, events and calendar: English, Arabic, French or Indonesian | Language of Home Assistant (English for entries created before 2.2) |
-| Iqamah | Minutes between adhan and iqamah | 10 (Maghrib, Isha: 5) |
-| Makruh times | Length of the tulu, istiwa and ghurub slots | 20, 10, 15 min |
+| Additional events | Tasu'a, Day of Tarwiyah, Days of Tashriq, white days, Mondays and Thursdays, six days of Shawwal, odd nights of the last ten | The first three |
 
 ### Calculation methods
 
@@ -116,7 +127,7 @@ data:
   date: "2027-02-09"    # 1 Ramadan; leave out to go back to the calculation
 ```
 
-Without `config_entry_id`, every entry is corrected. Other months keep the calculation. If the month before ends up with a 31st day, set its start too: meanwhile its 30th day is shown twice.
+The correction applies to every location. Other months keep the calculation. If the month before ends up with a 31st day, set its start too: meanwhile its 30th day is shown twice.
 
 ## Entities
 
@@ -137,8 +148,31 @@ Entity names follow the language of Home Assistant. The states of the Hijri date
 | Next months | next Hijri month | `next_month_name`, `month_<month>` (start dates) |
 | Events | next event | `next_event_name`, `next_event_date`, `next_event_hijri`, `next_event_arabic`, `next_event_start`, `next_event_end`, `next_event_night`, `event_<event>` |
 | Makruh time (binary sensor) | `on` in a makruh slot | `current` (`tulu`, `istiwa`, `ghurub` or none), `tulu_start` … `ghurub_end` (ISO) |
+| Minutes until iftar, Minutes until imsak | minutes, in Ramadan only | `time` |
+| Jumu'a | next Friday prayer (time set, or Dhuhr) | |
+| Fasting recommended (binary sensor) | `on` when fasting today is a Sunnah | `reasons`, `forbidden`, `forbidden_reason`, `tomorrow`, `tomorrow_reasons`, `tomorrow_forbidden` |
+| Ramadan (binary sensor) | `on` in Ramadan (from Maghrib of the eve when the day starts at Maghrib) | `day`, `last_ten_nights`, `fasting_today`, `fasting_day`, `fasting_tomorrow` |
+| Sacred night (binary sensor) | `on` from Maghrib to Fajr of a sacred night | `name`, `arabic`, `start`, `end`, `nights` |
+| Adhan, Iqamah (event) | last adhan or iqamah | `event_type` (`fajr` … `isha`, `jumua`), `time` |
 | Qibla direction | degrees from North | `qibla_degrees`, `qibla_cardinal` |
 | Islamic events (calendar) | events and month starts, any range; nights from Maghrib to Fajr when the day starts at Maghrib | |
+
+## Prayer events and actions
+
+At each adhan and iqamah of a location, the integration fires `muslim_calendar_prayer` with `entry_id`, `subentry_id`, `device_id`, `location`, `prayer` (`fajr` … `isha`, `jumua` on Friday at the Jumu'a time), `kind` (`adhan` or `iqamah`) and `time`; the event entities **Adhan** and **Iqamah** of the location fire too. Nothing fires for a time that passed while Home Assistant was stopped.
+
+`muslim_calendar.get_times` returns, for one location (`device_id`) or all of them, the times of `days` days (1 to 366) from `date` (today by default): `fajr`, `shuruq`, `dhuhr`, `asr`, `maghrib`, `isha`, `imsak`, `iqamah`, `jumua` on Fridays (local `HH:MM`), `hijri` and `hijri_date`.
+
+`muslim_calendar.get_hijri` returns the Hijri date of `date` (today by default), its events and whether fasting is recommended, with the shared settings (offset, corrected months).
+
+```yaml
+action: muslim_calendar.get_times
+data:
+  device_id: <device of the location>   # optional: every location
+  date: "2027-02-01"
+  days: 28
+response_variable: timetable
+```
 
 ## Automation examples
 
@@ -146,14 +180,13 @@ Entity names follow the language of Home Assistant. The states of the Hijri date
 automation:
   - alias: "Adhan"
     triggers:
-      - trigger: time
-        at: sensor.muslim_calendar_fajr
-      - trigger: time
-        at: sensor.muslim_calendar_maghrib
+      - trigger: state
+        entity_id: event.home_adhan
+        not_from: unavailable
     actions:
       - action: notify.notify
         data:
-          message: "It is time to pray"
+          message: "It is time for {{ trigger.to_state.attributes.event_type }}"
 
   - alias: "Next prayer in 15 minutes"
     triggers:
@@ -192,19 +225,19 @@ automation:
           message: "Ramadan Mubarak!"
 ```
 
-Entity IDs depend on the name of your device; check them in Settings → Entities.
+Entity IDs depend on the name of your location (device); check them in Settings → Entities.
 
 ## Development
 
 ```
 custom_components/muslim_calendar/
-├── __init__.py       # Setup, migration
+├── __init__.py       # Setup (one coordinator per location), migration
 ├── calculations.py   # Prayer times, Hijri calendar, events, Qibla (no Home Assistant)
-├── coordinator.py    # Hourly calculation, minute clock, live location
-├── config_flow.py    # Config and options flows
-├── entity.py, sensor.py, binary_sensor.py, calendar.py
+├── coordinator.py    # Hourly calculation, minute clock, prayer events, live location
+├── config_flow.py    # Config, options (shared) and location (subentry) flows
+├── entity.py, sensor.py, binary_sensor.py, calendar.py, event.py
 ├── diagnostics.py    # Settings in effect, rounded coordinates
-├── services.py       # Action set_month_start (services.yaml)
+├── services.py       # Actions set_month_start, get_times, get_hijri (services.yaml)
 ├── frontend.py       # Serves and loads the card
 ├── www/              # Built card (do not edit)
 ├── brand/            # Icons (Home Assistant 2026.3+), drawn from assets/icon.svg

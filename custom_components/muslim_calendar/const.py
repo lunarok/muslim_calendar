@@ -32,6 +32,20 @@ CONF_MONTH_STARTS = "month_starts"
 # scoped by their entry ID, so that several entries can coexist.
 CONF_LEGACY_IDS = "legacy_unique_ids"
 
+# Version 2.5: one entry, one subentry per location.
+# Shared settings, in entry.options: one Hijri calendar for the household.
+CONF_EXTRA_EVENTS = "extra_events"
+# Location settings, in the data of each subentry.
+SUBENTRY_LOCATION = "location"
+CONF_NAME = "name"
+CONF_JUMUA_TIME = "jumua_time"
+# Stored by the migration to 2.1: entities and device of an entry of 2.4
+# keep their unique IDs (``muslim_calendar_<key>`` or ``<old entry id>_<key>``)
+# and device. Locations added later use their subentry ID.
+CONF_UNIQUE_ID_PREFIX = "unique_id_prefix"
+CONF_DEVICE_IDENTIFIER = "device_identifier"
+DEFAULT_TITLE = "Muslim Calendar"
+
 LOCATION_CUSTOM = "custom"
 DEFAULT_LAT = 47.4
 DEFAULT_LON = -0.64
@@ -143,11 +157,65 @@ ISLAMIC_EVENTS = {
 # Events that are a night: the night before the Gregorian day of the Hijri
 # date (Laylat al-Qadr of the 27th starts at Maghrib of the 26th).
 NIGHT_EVENTS = frozenset(
-    {"Al-Isra wal-Miraj", "Laylat al-Barahah", "Laylat al-Qadr", "Last 10 Nights of Ramadan"}
+    {
+        "Al-Isra wal-Miraj",
+        "Laylat al-Barahah",
+        "Laylat al-Qadr",
+        "Last 10 Nights of Ramadan",
+        "Odd Night",
+    }
 )
+
+# Additional events, each enabled in the shared options (2.5).
+# key: (month or None for every month, first day, last day, name, arabic).
+EXTRA_TASUA = "tasua"
+EXTRA_TARWIYAH = "tarwiyah"
+EXTRA_TASHRIQ = "tashriq"
+EXTRA_WHITE_DAYS = "white_days"
+EXTRA_MONDAY_THURSDAY = "monday_thursday"
+EXTRA_SIX_SHAWWAL = "six_shawwal"
+EXTRA_ODD_NIGHTS = "odd_nights"
+EXTRA_EVENTS = (
+    EXTRA_TASUA,
+    EXTRA_TARWIYAH,
+    EXTRA_TASHRIQ,
+    EXTRA_WHITE_DAYS,
+    EXTRA_MONDAY_THURSDAY,
+    EXTRA_SIX_SHAWWAL,
+    EXTRA_ODD_NIGHTS,
+)
+# Single days of the year are on by default; what comes back every week or
+# month would fill the calendar, so it is off.
+DEFAULT_EXTRA_EVENTS = (EXTRA_TASUA, EXTRA_TARWIYAH, EXTRA_TASHRIQ)
+EXTRA_DAY_EVENTS: dict[str, list[tuple[int | None, int, int, dict[str, str]]]] = {
+    EXTRA_TASUA: [(1, 9, 9, {"name": "Tasua", "arabic": "تاسوعاء"})],
+    EXTRA_TARWIYAH: [(12, 8, 8, {"name": "Day of Tarwiyah", "arabic": "يوم التروية"})],
+    EXTRA_TASHRIQ: [(12, 11, 13, {"name": "Days of Tashriq", "arabic": "أيام التشريق"})],
+    EXTRA_WHITE_DAYS: [(None, 13, 15, {"name": "White Days", "arabic": "الأيام البيض"})],
+    EXTRA_SIX_SHAWWAL: [(10, 2, 30, {"name": "Six Days of Shawwal", "arabic": "ست من شوال"})],
+    # Laylat al-Qadr already marks the 27th.
+    EXTRA_ODD_NIGHTS: [
+        (9, day, day, {"name": "Odd Night", "arabic": "ليلة وتر"})
+        for day in (21, 23, 25, 29)
+    ],
+}
+# Weekdays (Monday is 0): the Sunnah fasts.
+WEEKDAY_EVENTS = {
+    0: {"name": "Monday Fast", "arabic": "صيام الاثنين"},
+    3: {"name": "Thursday Fast", "arabic": "صيام الخميس"},
+}
 
 # Events over a range of Hijri days: (month, first day, last day).
 ISLAMIC_PERIODS = (
     (9, 21, 30, {"name": "Last 10 Nights of Ramadan", "arabic": "العشر الأواخر من رمضان"}),
     (12, 1, 10, {"name": "10 Most Blessed Days", "arabic": "العشر ذي الحجة"}),
 )
+
+
+# Fired on the bus at each adhan and iqamah (2.5).
+EVENT_PRAYER = "muslim_calendar_prayer"
+KIND_ADHAN = "adhan"
+KIND_IQAMAH = "iqamah"
+JUMUA = "jumua"
+# Jumu'a stays the "current" one this long after it starts.
+JUMUA_DURATION_MINUTES = 60

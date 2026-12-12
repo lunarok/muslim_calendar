@@ -1,6 +1,8 @@
 """Config flow of Muslim Calendar.
 
-The first form and the options form are the same: location, calculation
+Since 2.5 there is a single entry. Its first form and its options hold the
+shared settings (names, Hijri calendar, additional events). Each location
+is a subentry ("Add location"), with its own form: location, calculation
 method, then three folded sections (prayer adjustments, iqamah delays,
 makruh slots). The keys stored are those of version 2.0, flattened.
 """
@@ -14,7 +16,10 @@ from homeassistant.config_entries import (
     ConfigEntry,
     ConfigFlow,
     ConfigFlowResult,
+    ConfigSubentryData,
+    ConfigSubentryFlow,
     OptionsFlow,
+    SubentryFlowResult,
 )
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.data_entry_flow import section
@@ -27,12 +32,15 @@ from homeassistant.helpers.selector import (
     SelectSelector,
     SelectSelectorConfig,
     SelectSelectorMode,
+    TextSelector,
+    TimeSelector,
 )
 
 from .const import (
     ASR_MADHABS,
     CALC_METHODS,
     CONF_ASR_MADHAB,
+    CONF_EXTRA_EVENTS,
     CONF_FAJR_ANGLE,
     CONF_GHURUB_OFFSET,
     CONF_HIGH_LATITUDE_RULE,
@@ -41,14 +49,17 @@ from .const import (
     CONF_IMSAK_OFFSET,
     CONF_ISHA_ANGLE,
     CONF_ISTIWA_OFFSET,
+    CONF_JUMUA_TIME,
     CONF_LAT,
     CONF_LOCATION,
     CONF_LON,
     CONF_METHOD,
+    CONF_NAME,
     CONF_NAMES_LANGUAGE,
     CONF_TULU_OFFSET,
     DEFAULT_ADJUST,
     DEFAULT_ANGLE,
+    DEFAULT_EXTRA_EVENTS,
     DEFAULT_GHURUB,
     DEFAULT_HIGH_LATITUDE_RULE,
     DEFAULT_HIJRI_DAY_START,
@@ -56,18 +67,21 @@ from .const import (
     DEFAULT_IQAMAH,
     DEFAULT_ISTIWA,
     DEFAULT_METHOD,
+    DEFAULT_TITLE,
     DEFAULT_TULU,
     DOMAIN,
+    EXTRA_EVENTS,
     HIGH_LATITUDE_RULES,
     HIJRI_DAY_STARTS,
     LOCATION_CUSTOM,
     MADHAB_SHAFI,
     METHOD_CUSTOM,
     PRAYERS,
+    SUBENTRY_LOCATION,
     adjust_key,
     iqamah_key,
 )
-from .coordinator import entry_config
+from .coordinator import entry_config, parse_time
 from .names import DEFAULT_NAMES_LANGUAGE, NAMES_LANGUAGES
 
 CONF_COORDINATES = "coordinates"
@@ -112,21 +126,77 @@ def _angle() -> NumberSelector:
     )
 
 
-def build_schema(hass: HomeAssistant, config: dict[str, Any]) -> vol.Schema:
-    """The form, filled with ``config``."""
+def _names_language(hass: HomeAssistant, config: dict[str, Any]) -> str:
+    # Entries of version 2.0 had English names; new ones follow Home Assistant.
+    ha_lang = (hass.config.language or "").split("-")[0]
+    return config.get(
+        CONF_NAMES_LANGUAGE,
+        DEFAULT_NAMES_LANGUAGE
+        if CONF_HIJRI_DAY_START in config or ha_lang not in NAMES_LANGUAGES
+        else ha_lang,
+    )
+
+
+def build_shared_schema(hass: HomeAssistant, config: dict[str, Any]) -> vol.Schema:
+    """Settings shared by every location: names and Hijri calendar."""
+    return vol.Schema(
+        {
+            vol.Required(
+                CONF_NAMES_LANGUAGE, default=_names_language(hass, config)
+            ): SelectSelector(
+                SelectSelectorConfig(
+                    options=list(NAMES_LANGUAGES), translation_key=CONF_NAMES_LANGUAGE
+                )
+            ),
+            vol.Required(
+                CONF_HIJRI_DAY_START,
+                default=config.get(CONF_HIJRI_DAY_START, DEFAULT_HIJRI_DAY_START),
+            ): SelectSelector(
+                SelectSelectorConfig(
+                    options=list(HIJRI_DAY_STARTS),
+                    translation_key=CONF_HIJRI_DAY_START,
+                    mode=SelectSelectorMode.LIST,
+                )
+            ),
+            vol.Required(
+                CONF_HIJRI_OFFSET, default=int(config.get(CONF_HIJRI_OFFSET, 0))
+            ): NumberSelector(
+                NumberSelectorConfig(min=-2, max=2, step=1, mode=NumberSelectorMode.BOX)
+            ),
+            vol.Required(
+                CONF_EXTRA_EVENTS,
+                default=list(config.get(CONF_EXTRA_EVENTS, DEFAULT_EXTRA_EVENTS)),
+            ): SelectSelector(
+                SelectSelectorConfig(
+                    options=list(EXTRA_EVENTS),
+                    translation_key=CONF_EXTRA_EVENTS,
+                    multiple=True,
+                    mode=SelectSelectorMode.LIST,
+                )
+            ),
+        }
+    )
+
+
+def parse_shared(user_input: dict[str, Any]) -> dict[str, Any]:
+    """The shared settings to store."""
+    return {
+        CONF_NAMES_LANGUAGE: user_input[CONF_NAMES_LANGUAGE],
+        CONF_HIJRI_DAY_START: user_input[CONF_HIJRI_DAY_START],
+        CONF_HIJRI_OFFSET: int(user_input[CONF_HIJRI_OFFSET]),
+        CONF_EXTRA_EVENTS: [e for e in EXTRA_EVENTS if e in user_input[CONF_EXTRA_EVENTS]],
+    }
+
+
+def build_schema(
+    hass: HomeAssistant, config: dict[str, Any], name: str | None = None
+) -> vol.Schema:
+    """The form of a location, filled with ``config``."""
     options = location_options(hass)
     location = config.get(CONF_LOCATION, "zone.home")
     if location not in {o["value"] for o in options}:
         location = LOCATION_CUSTOM
     lat = config.get(CONF_LAT, hass.config.latitude)
-    # Entries of version 2.0 had English names; new ones follow Home Assistant.
-    ha_lang = (hass.config.language or "").split("-")[0]
-    names_language = config.get(
-        CONF_NAMES_LANGUAGE,
-        DEFAULT_NAMES_LANGUAGE
-        if CONF_METHOD in config or ha_lang not in NAMES_LANGUAGES
-        else ha_lang,
-    )
     lon = config.get(CONF_LON, hass.config.longitude)
 
     adjustments = {
@@ -134,33 +204,25 @@ def build_schema(hass: HomeAssistant, config: dict[str, Any]) -> vol.Schema:
         for p in PRAYERS
     }
     adjustments[
-        vol.Required(CONF_HIJRI_OFFSET, default=int(config.get(CONF_HIJRI_OFFSET, 0)))
-    ] = NumberSelector(NumberSelectorConfig(min=-2, max=2, step=1, mode=NumberSelectorMode.BOX))
-    adjustments[
-        vol.Required(
-            CONF_HIJRI_DAY_START,
-            default=config.get(CONF_HIJRI_DAY_START, DEFAULT_HIJRI_DAY_START),
-        )
-    ] = SelectSelector(
-        SelectSelectorConfig(
-            options=list(HIJRI_DAY_STARTS),
-            translation_key=CONF_HIJRI_DAY_START,
-            mode=SelectSelectorMode.LIST,
-        )
-    )
-    adjustments[
         vol.Required(CONF_IMSAK_OFFSET, default=int(config.get(CONF_IMSAK_OFFSET, DEFAULT_IMSAK)))
     ] = _minutes(0, 60)
-    iqamah = {
+    iqamah: dict[Any, Any] = {
         vol.Required(iqamah_key(p), default=int(config.get(iqamah_key(p), DEFAULT_IQAMAH[p]))): _minutes(0, 120)
         for p in PRAYERS
     }
+    jumua = config.get(CONF_JUMUA_TIME)
+    iqamah[
+        vol.Optional(CONF_JUMUA_TIME, description={"suggested_value": jumua} if jumua else None)
+    ] = TimeSelector()
     makruh = {
         vol.Required(CONF_TULU_OFFSET, default=int(config.get(CONF_TULU_OFFSET, DEFAULT_TULU))): _minutes(0, 60),
         vol.Required(CONF_ISTIWA_OFFSET, default=int(config.get(CONF_ISTIWA_OFFSET, DEFAULT_ISTIWA))): _minutes(0, 60),
         vol.Required(CONF_GHURUB_OFFSET, default=int(config.get(CONF_GHURUB_OFFSET, DEFAULT_GHURUB))): _minutes(0, 60),
     }
-    return vol.Schema(
+    fields: dict[Any, Any] = {}
+    if name is not None:
+        fields[vol.Required(CONF_NAME, default=name)] = TextSelector()
+    fields.update(
         {
             vol.Required(CONF_LOCATION, default=location): SelectSelector(
                 SelectSelectorConfig(options=options, translation_key=CONF_LOCATION)
@@ -188,11 +250,6 @@ def build_schema(hass: HomeAssistant, config: dict[str, Any]) -> vol.Schema:
                     mode=SelectSelectorMode.LIST,
                 )
             ),
-            vol.Required(CONF_NAMES_LANGUAGE, default=names_language): SelectSelector(
-                SelectSelectorConfig(
-                    options=list(NAMES_LANGUAGES), translation_key=CONF_NAMES_LANGUAGE
-                )
-            ),
             vol.Required(CONF_FAJR_ANGLE, default=float(config.get(CONF_FAJR_ANGLE, DEFAULT_ANGLE))): _angle(),
             vol.Required(CONF_ISHA_ANGLE, default=float(config.get(CONF_ISHA_ANGLE, DEFAULT_ANGLE))): _angle(),
             vol.Required(SECTION_ADJUSTMENTS): section(vol.Schema(adjustments), {"collapsed": True}),
@@ -200,12 +257,13 @@ def build_schema(hass: HomeAssistant, config: dict[str, Any]) -> vol.Schema:
             vol.Required(SECTION_MAKRUH): section(vol.Schema(makruh), {"collapsed": True}),
         }
     )
+    return vol.Schema(fields)
 
 
 def parse_input(
     hass: HomeAssistant, user_input: dict[str, Any]
 ) -> tuple[dict[str, Any], dict[str, str]]:
-    """Flatten the form into the stored keys, or return errors."""
+    """Flatten the form of a location into the stored keys, or return errors."""
     data: dict[str, Any] = {}
     errors: dict[str, str] = {}
     location = user_input[CONF_LOCATION]
@@ -230,64 +288,158 @@ def parse_input(
     data[CONF_HIGH_LATITUDE_RULE] = user_input.get(
         CONF_HIGH_LATITUDE_RULE, DEFAULT_HIGH_LATITUDE_RULE
     )
-    data[CONF_NAMES_LANGUAGE] = user_input[CONF_NAMES_LANGUAGE]
     if user_input[CONF_METHOD] == METHOD_CUSTOM:
         data[CONF_FAJR_ANGLE] = float(user_input[CONF_FAJR_ANGLE])
         data[CONF_ISHA_ANGLE] = float(user_input[CONF_ISHA_ANGLE])
     for name in SECTIONS:
         for key, value in user_input.get(name, {}).items():
-            data[key] = value if key == CONF_HIJRI_DAY_START else int(value)
+            if key == CONF_JUMUA_TIME:
+                if parse_time(value) is not None:
+                    data[key] = parse_time(value).strftime("%H:%M")
+            else:
+                data[key] = int(value)
     return data, errors
 
 
-def _title(hass: HomeAssistant, data: dict[str, Any]) -> str:
-    state = hass.states.get(data[CONF_LOCATION])
-    where = state.name if state else f"{data[CONF_LAT]:.3f}, {data[CONF_LON]:.3f}"
-    return f"Muslim Calendar ({where})"
+def _default_name(hass: HomeAssistant, location: str) -> str:
+    state = hass.states.get(location)
+    return state.name if state else DEFAULT_TITLE
 
 
 class MuslimCalendarConfigFlow(ConfigFlow, domain=DOMAIN):
-    """Add a location."""
+    """The single entry: shared settings, then the first location."""
 
-    VERSION = 1
-    MINOR_VERSION = 4
+    VERSION = 2
+    MINOR_VERSION = 1
+
+    def __init__(self) -> None:
+        """Initialize."""
+        self._shared: dict[str, Any] = {}
 
     async def async_step_user(
         self, user_input: dict[str, Any] | None = None
     ) -> ConfigFlowResult:
-        """Location, method and settings."""
+        """Shared settings."""
+        if user_input is not None:
+            self._shared = parse_shared(user_input)
+            return await self.async_step_location()
+        return self.async_show_form(
+            step_id="user", data_schema=build_shared_schema(self.hass, {})
+        )
+
+    async def async_step_location(
+        self, user_input: dict[str, Any] | None = None
+    ) -> ConfigFlowResult:
+        """The first location."""
         errors: dict[str, str] = {}
         config: dict[str, Any] = {}
+        name = _default_name(self.hass, "zone.home")
         if user_input is not None:
+            name = user_input.get(CONF_NAME) or name
             data, errors = parse_input(self.hass, user_input)
             if not errors:
-                return self.async_create_entry(title=_title(self.hass, data), data=data)
+                return self.async_create_entry(
+                    title=DEFAULT_TITLE,
+                    data={},
+                    options=self._shared,
+                    subentries=[
+                        ConfigSubentryData(
+                            data=data,
+                            subentry_type=SUBENTRY_LOCATION,
+                            title=name,
+                            unique_id=None,
+                        )
+                    ],
+                )
             config = data
         return self.async_show_form(
-            step_id="user", data_schema=build_schema(self.hass, config), errors=errors
+            step_id="location",
+            data_schema=build_schema(self.hass, config, name),
+            errors=errors,
         )
 
     @staticmethod
     @callback
     def async_get_options_flow(config_entry: ConfigEntry) -> OptionsFlow:
-        """Options: the same form."""
+        """Options: the shared settings."""
         return MuslimCalendarOptionsFlow()
+
+    @classmethod
+    @callback
+    def async_get_supported_subentry_types(
+        cls, config_entry: ConfigEntry
+    ) -> dict[str, type[ConfigSubentryFlow]]:
+        """Locations."""
+        return {SUBENTRY_LOCATION: LocationSubentryFlow}
 
 
 class MuslimCalendarOptionsFlow(OptionsFlow):
-    """Change the settings of a location; the entry reloads to apply them."""
+    """Change the shared settings; the entry reloads to apply them."""
 
     async def async_step_init(
         self, user_input: dict[str, Any] | None = None
     ) -> ConfigFlowResult:
         """The form, filled with the current settings."""
+        if user_input is not None:
+            return self.async_create_entry(
+                data={**self.config_entry.options, **parse_shared(user_input)}
+            )
+        return self.async_show_form(
+            step_id="init",
+            data_schema=build_shared_schema(self.hass, entry_config(self.config_entry)),
+        )
+
+
+class LocationSubentryFlow(ConfigSubentryFlow):
+    """Add or change a location; the entry reloads to apply it."""
+
+    async def async_step_user(
+        self, user_input: dict[str, Any] | None = None
+    ) -> SubentryFlowResult:
+        """A new location."""
         errors: dict[str, str] = {}
-        config = entry_config(self.config_entry)
+        config: dict[str, Any] = {}
+        name = ""
         if user_input is not None:
             data, errors = parse_input(self.hass, user_input)
+            name = user_input.get(CONF_NAME) or _default_name(self.hass, data[CONF_LOCATION])
             if not errors:
-                return self.async_create_entry(data=data)
+                return self.async_create_entry(title=name, data=data)
+            config = data
+        return self.async_show_form(
+            step_id="user",
+            data_schema=build_schema(self.hass, config, name),
+            errors=errors,
+        )
+
+    async def async_step_reconfigure(
+        self, user_input: dict[str, Any] | None = None
+    ) -> SubentryFlowResult:
+        """Change a location, filled with its settings."""
+        subentry = self._get_reconfigure_subentry()
+        errors: dict[str, str] = {}
+        config = dict(subentry.data)
+        name = subentry.title
+        if user_input is not None:
+            data, errors = parse_input(self.hass, user_input)
+            name = user_input.get(CONF_NAME) or name
+            if not errors:
+                # Keep what the form doesn't show (unique ID prefix, device).
+                kept = {
+                    key: value
+                    for key, value in subentry.data.items()
+                    if key not in data and key not in _FORM_KEYS
+                }
+                return self.async_update_and_abort(
+                    self._get_entry(), subentry, title=name, data={**kept, **data}
+                )
             config = {**config, **data}
         return self.async_show_form(
-            step_id="init", data_schema=build_schema(self.hass, config), errors=errors
+            step_id="reconfigure",
+            data_schema=build_schema(self.hass, config, name),
+            errors=errors,
         )
+
+
+# Keys a form may remove (angles of a method that is no longer custom, Jumu'a).
+_FORM_KEYS = (CONF_FAJR_ANGLE, CONF_ISHA_ANGLE, CONF_JUMUA_TIME)

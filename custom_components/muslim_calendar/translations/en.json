@@ -3,24 +3,40 @@
     "step": {
       "user": {
         "title": "Muslim Calendar",
-        "description": "Prayer times are calculated on this Home Assistant, without any internet service. Every setting can be changed later in the options.",
+        "description": "Prayer times are calculated on this Home Assistant, without any internet service. These settings are shared by all your locations: the next step adds the first one. Each location (home, a person who travels...) is then added with “Add location”.",
         "data": {
+          "names_language": "Language of month and event names",
+          "hijri_offset": "Hijri date offset (days)",
+          "hijri_day_start": "Hijri day starts at",
+          "extra_events": "Additional events"
+        },
+        "data_description": {
+          "names_language": "For the states of the Hijri date, month, events and the calendar. Attributes stay in English, and the Arabic names are also in the attributes.",
+          "hijri_offset": "The Hijri date is calculated with the Umm al-Qura calendar. Shift it by a day or two if your country follows the moon sighting.",
+          "hijri_day_start": "In Islamic law the day starts at sunset: the Hijri date changes at Maghrib, and nights such as Laylat al-Qadr start the evening before. Choose midnight to keep the Hijri date on the Gregorian day.",
+          "extra_events": "Shown in the calendar and the events sensor. Weekly and monthly ones are off by default so as not to fill the calendar."
+        }
+      },
+      "location": {
+        "title": "Location",
+        "description": "Settings of this location. Other locations can be added later with “Add location”.",
+        "data": {
+          "name": "Name",
           "location": "Location",
           "coordinates": "Custom coordinates",
           "method": "Calculation method",
           "asr_madhab": "Asr",
           "high_latitude_rule": "High latitudes",
-          "names_language": "Language of month and event names",
           "fajr_angle": "Fajr angle",
           "isha_angle": "Isha angle"
         },
         "data_description": {
+          "name": "For example “Home”, or your name for a phone that travels with you. Entities are named after it.",
           "location": "Home, a person or a phone: times follow its position, and are recomputed as soon as it moves. Choose “Custom coordinates” to use the map below.",
           "coordinates": "Used only with “Custom coordinates”.",
           "method": "Use the method of your mosque or of the official body of your country.",
           "asr_madhab": "Hanafi: Asr starts when shadows are twice the length of objects, later than in the other schools.",
           "high_latitude_rule": "Bound for Fajr and Isha when the night is short (above about 48° in summer). Middle of the night is the behaviour of previous versions. In the polar circles, the times of the closest day with a sunrise and a sunset are used.",
-          "names_language": "For the states of the Hijri date, month, events and the calendar. Attributes stay in English, and the Arabic names are also in the attributes.",
           "fajr_angle": "Used only with the “Custom” method: depth of the sun below the horizon, in degrees.",
           "isha_angle": "Used only with the “Custom” method: depth of the sun below the horizon, in degrees."
         },
@@ -34,13 +50,9 @@
               "adjust_asr": "Asr adjustment",
               "adjust_maghrib": "Maghrib adjustment",
               "adjust_isha": "Isha adjustment",
-              "hijri_offset": "Hijri date offset (days)",
-              "hijri_day_start": "Hijri day starts at",
               "imsak_offset": "Imsak (minutes before Fajr)"
             },
             "data_description": {
-              "hijri_offset": "The Hijri date is calculated with the Umm al-Qura calendar. Shift it by a day or two if your country follows the moon sighting.",
-              "hijri_day_start": "In Islamic law the day starts at sunset: the Hijri date changes at Maghrib, and nights such as Laylat al-Qadr start the evening before. Choose midnight to keep the Hijri date on the Gregorian day.",
               "imsak_offset": "Start of the fast in Ramadan. 10 minutes is a common precaution; some use 0, others 15 or 20: follow your mosque."
             }
           },
@@ -52,7 +64,11 @@
               "iqamah_dhuhr": "Iqamah Dhuhr",
               "iqamah_asr": "Iqamah Asr",
               "iqamah_maghrib": "Iqamah Maghrib",
-              "iqamah_isha": "Iqamah Isha"
+              "iqamah_isha": "Iqamah Isha",
+              "jumua_time": "Jumu'a time"
+            },
+            "data_description": {
+              "jumua_time": "Time of the Friday prayer (khutba) at your mosque. Empty: the time of Dhuhr."
             }
           },
           "makruh": {
@@ -70,79 +86,176 @@
     "error": {
       "invalid_location": "Invalid latitude or longitude.",
       "location_not_available": "This location has no coordinates right now. Choose another one or custom coordinates."
+    },
+    "abort": {
+      "single_instance_allowed": "Muslim Calendar is already set up. Add a location with “Add location” on the integration page."
     }
   },
   "options": {
     "step": {
       "init": {
         "title": "Muslim Calendar options",
-        "description": "The integration reloads to apply the changes.",
+        "description": "Settings shared by all the locations. The integration reloads to apply the changes. The settings of a location are changed with its own menu (⋮).",
         "data": {
-          "location": "Location",
-          "coordinates": "Custom coordinates",
-          "method": "Calculation method",
-          "asr_madhab": "Asr",
-          "high_latitude_rule": "High latitudes",
           "names_language": "Language of month and event names",
-          "fajr_angle": "Fajr angle",
-          "isha_angle": "Isha angle"
+          "hijri_offset": "Hijri date offset (days)",
+          "hijri_day_start": "Hijri day starts at",
+          "extra_events": "Additional events"
         },
         "data_description": {
-          "location": "Home, a person or a phone: times follow its position, and are recomputed as soon as it moves. Choose “Custom coordinates” to use the map below.",
-          "coordinates": "Used only with “Custom coordinates”.",
-          "method": "Use the method of your mosque or of the official body of your country.",
-          "asr_madhab": "Hanafi: Asr starts when shadows are twice the length of objects, later than in the other schools.",
-          "high_latitude_rule": "Bound for Fajr and Isha when the night is short (above about 48° in summer). Middle of the night is the behaviour of previous versions. In the polar circles, the times of the closest day with a sunrise and a sunset are used.",
           "names_language": "For the states of the Hijri date, month, events and the calendar. Attributes stay in English, and the Arabic names are also in the attributes.",
-          "fajr_angle": "Used only with the “Custom” method: depth of the sun below the horizon, in degrees.",
-          "isha_angle": "Used only with the “Custom” method: depth of the sun below the horizon, in degrees."
-        },
-        "sections": {
-          "adjustments": {
-            "name": "Adjust the times",
-            "description": "Minutes to add (or remove, with a minus sign) to each prayer, to match the timetable of your mosque.",
-            "data": {
-              "adjust_fajr": "Fajr adjustment",
-              "adjust_dhuhr": "Dhuhr adjustment",
-              "adjust_asr": "Asr adjustment",
-              "adjust_maghrib": "Maghrib adjustment",
-              "adjust_isha": "Isha adjustment",
-              "hijri_offset": "Hijri date offset (days)",
-              "hijri_day_start": "Hijri day starts at",
-              "imsak_offset": "Imsak (minutes before Fajr)"
+          "hijri_offset": "The Hijri date is calculated with the Umm al-Qura calendar. Shift it by a day or two if your country follows the moon sighting.",
+          "hijri_day_start": "In Islamic law the day starts at sunset: the Hijri date changes at Maghrib, and nights such as Laylat al-Qadr start the evening before. Choose midnight to keep the Hijri date on the Gregorian day.",
+          "extra_events": "Shown in the calendar and the events sensor. Weekly and monthly ones are off by default so as not to fill the calendar."
+        }
+      }
+    }
+  },
+  "config_subentries": {
+    "location": {
+      "entry_type": "Location",
+      "initiate_flow": {
+        "user": "Add location"
+      },
+      "step": {
+        "user": {
+          "title": "Location",
+          "description": "Settings of this location. Other locations can be added later with “Add location”.",
+          "data": {
+            "name": "Name",
+            "location": "Location",
+            "coordinates": "Custom coordinates",
+            "method": "Calculation method",
+            "asr_madhab": "Asr",
+            "high_latitude_rule": "High latitudes",
+            "fajr_angle": "Fajr angle",
+            "isha_angle": "Isha angle"
+          },
+          "data_description": {
+            "name": "For example “Home”, or your name for a phone that travels with you. Entities are named after it.",
+            "location": "Home, a person or a phone: times follow its position, and are recomputed as soon as it moves. Choose “Custom coordinates” to use the map below.",
+            "coordinates": "Used only with “Custom coordinates”.",
+            "method": "Use the method of your mosque or of the official body of your country.",
+            "asr_madhab": "Hanafi: Asr starts when shadows are twice the length of objects, later than in the other schools.",
+            "high_latitude_rule": "Bound for Fajr and Isha when the night is short (above about 48° in summer). Middle of the night is the behaviour of previous versions. In the polar circles, the times of the closest day with a sunrise and a sunset are used.",
+            "fajr_angle": "Used only with the “Custom” method: depth of the sun below the horizon, in degrees.",
+            "isha_angle": "Used only with the “Custom” method: depth of the sun below the horizon, in degrees."
+          },
+          "sections": {
+            "adjustments": {
+              "name": "Adjust the times",
+              "description": "Minutes to add (or remove, with a minus sign) to each prayer, to match the timetable of your mosque.",
+              "data": {
+                "adjust_fajr": "Fajr adjustment",
+                "adjust_dhuhr": "Dhuhr adjustment",
+                "adjust_asr": "Asr adjustment",
+                "adjust_maghrib": "Maghrib adjustment",
+                "adjust_isha": "Isha adjustment",
+                "imsak_offset": "Imsak (minutes before Fajr)"
+              },
+              "data_description": {
+                "imsak_offset": "Start of the fast in Ramadan. 10 minutes is a common precaution; some use 0, others 15 or 20: follow your mosque."
+              }
             },
-            "data_description": {
-              "hijri_offset": "The Hijri date is calculated with the Umm al-Qura calendar. Shift it by a day or two if your country follows the moon sighting.",
-              "hijri_day_start": "In Islamic law the day starts at sunset: the Hijri date changes at Maghrib, and nights such as Laylat al-Qadr start the evening before. Choose midnight to keep the Hijri date on the Gregorian day.",
-              "imsak_offset": "Start of the fast in Ramadan. 10 minutes is a common precaution; some use 0, others 15 or 20: follow your mosque."
+            "iqamah": {
+              "name": "Iqamah",
+              "description": "Minutes between the adhan and the iqamah.",
+              "data": {
+                "iqamah_fajr": "Iqamah Fajr",
+                "iqamah_dhuhr": "Iqamah Dhuhr",
+                "iqamah_asr": "Iqamah Asr",
+                "iqamah_maghrib": "Iqamah Maghrib",
+                "iqamah_isha": "Iqamah Isha",
+                "jumua_time": "Jumu'a time"
+              },
+              "data_description": {
+                "jumua_time": "Time of the Friday prayer (khutba) at your mosque. Empty: the time of Dhuhr."
+              }
+            },
+            "makruh": {
+              "name": "Makruh times",
+              "description": "Length of the three times when voluntary prayer is disliked.",
+              "data": {
+                "tulu_offset": "After sunrise (tulu)",
+                "istiwa_offset": "Before noon (istiwa)",
+                "ghurub_offset": "Before sunset (ghurub)"
+              }
             }
+          }
+        },
+        "reconfigure": {
+          "title": "Change the location",
+          "description": "Settings of this location. Other locations can be added later with “Add location”.",
+          "data": {
+            "name": "Name",
+            "location": "Location",
+            "coordinates": "Custom coordinates",
+            "method": "Calculation method",
+            "asr_madhab": "Asr",
+            "high_latitude_rule": "High latitudes",
+            "fajr_angle": "Fajr angle",
+            "isha_angle": "Isha angle"
           },
-          "iqamah": {
-            "name": "Iqamah",
-            "description": "Minutes between the adhan and the iqamah.",
-            "data": {
-              "iqamah_fajr": "Iqamah Fajr",
-              "iqamah_dhuhr": "Iqamah Dhuhr",
-              "iqamah_asr": "Iqamah Asr",
-              "iqamah_maghrib": "Iqamah Maghrib",
-              "iqamah_isha": "Iqamah Isha"
-            }
+          "data_description": {
+            "name": "For example “Home”, or your name for a phone that travels with you. Entities are named after it.",
+            "location": "Home, a person or a phone: times follow its position, and are recomputed as soon as it moves. Choose “Custom coordinates” to use the map below.",
+            "coordinates": "Used only with “Custom coordinates”.",
+            "method": "Use the method of your mosque or of the official body of your country.",
+            "asr_madhab": "Hanafi: Asr starts when shadows are twice the length of objects, later than in the other schools.",
+            "high_latitude_rule": "Bound for Fajr and Isha when the night is short (above about 48° in summer). Middle of the night is the behaviour of previous versions. In the polar circles, the times of the closest day with a sunrise and a sunset are used.",
+            "fajr_angle": "Used only with the “Custom” method: depth of the sun below the horizon, in degrees.",
+            "isha_angle": "Used only with the “Custom” method: depth of the sun below the horizon, in degrees."
           },
-          "makruh": {
-            "name": "Makruh times",
-            "description": "Length of the three times when voluntary prayer is disliked.",
-            "data": {
-              "tulu_offset": "After sunrise (tulu)",
-              "istiwa_offset": "Before noon (istiwa)",
-              "ghurub_offset": "Before sunset (ghurub)"
+          "sections": {
+            "adjustments": {
+              "name": "Adjust the times",
+              "description": "Minutes to add (or remove, with a minus sign) to each prayer, to match the timetable of your mosque.",
+              "data": {
+                "adjust_fajr": "Fajr adjustment",
+                "adjust_dhuhr": "Dhuhr adjustment",
+                "adjust_asr": "Asr adjustment",
+                "adjust_maghrib": "Maghrib adjustment",
+                "adjust_isha": "Isha adjustment",
+                "imsak_offset": "Imsak (minutes before Fajr)"
+              },
+              "data_description": {
+                "imsak_offset": "Start of the fast in Ramadan. 10 minutes is a common precaution; some use 0, others 15 or 20: follow your mosque."
+              }
+            },
+            "iqamah": {
+              "name": "Iqamah",
+              "description": "Minutes between the adhan and the iqamah.",
+              "data": {
+                "iqamah_fajr": "Iqamah Fajr",
+                "iqamah_dhuhr": "Iqamah Dhuhr",
+                "iqamah_asr": "Iqamah Asr",
+                "iqamah_maghrib": "Iqamah Maghrib",
+                "iqamah_isha": "Iqamah Isha",
+                "jumua_time": "Jumu'a time"
+              },
+              "data_description": {
+                "jumua_time": "Time of the Friday prayer (khutba) at your mosque. Empty: the time of Dhuhr."
+              }
+            },
+            "makruh": {
+              "name": "Makruh times",
+              "description": "Length of the three times when voluntary prayer is disliked.",
+              "data": {
+                "tulu_offset": "After sunrise (tulu)",
+                "istiwa_offset": "Before noon (istiwa)",
+                "ghurub_offset": "Before sunset (ghurub)"
+              }
             }
           }
         }
+      },
+      "abort": {
+        "reconfigure_successful": "The location was changed."
+      },
+      "error": {
+        "invalid_location": "Invalid latitude or longitude.",
+        "location_not_available": "This location has no coordinates right now. Choose another one or custom coordinates."
       }
-    },
-    "error": {
-      "invalid_location": "Invalid latitude or longitude.",
-      "location_not_available": "This location has no coordinates right now. Choose another one or custom coordinates."
     }
   },
   "selector": {
@@ -221,6 +334,17 @@
         "11": "11. Dhu al-Qa'dah",
         "12": "12. Dhu al-Hijjah"
       }
+    },
+    "extra_events": {
+      "options": {
+        "tasua": "Tasu'a (9 Muharram)",
+        "tarwiyah": "Day of Tarwiyah (8 Dhu al-Hijjah)",
+        "tashriq": "Days of Tashriq (11-13 Dhu al-Hijjah)",
+        "white_days": "White days (13-15 of each month)",
+        "monday_thursday": "Mondays and Thursdays",
+        "six_shawwal": "Six days of Shawwal",
+        "odd_nights": "Odd nights of the last ten of Ramadan"
+      }
     }
   },
   "entity": {
@@ -288,6 +412,15 @@
       "events": {
         "name": "Events"
       },
+      "iftar": {
+        "name": "Minutes until iftar"
+      },
+      "suhur": {
+        "name": "Minutes until imsak"
+      },
+      "jumua": {
+        "name": "Jumu'a"
+      },
       "qibla_direction": {
         "name": "Qibla direction"
       },
@@ -317,6 +450,48 @@
     "binary_sensor": {
       "makruh_time": {
         "name": "Makruh time"
+      },
+      "fasting_recommended": {
+        "name": "Fasting recommended"
+      },
+      "ramadan": {
+        "name": "Ramadan"
+      },
+      "sacred_night": {
+        "name": "Sacred night"
+      }
+    },
+    "event": {
+      "adhan": {
+        "name": "Adhan",
+        "state_attributes": {
+          "event_type": {
+            "name": "Prayer",
+            "state": {
+              "fajr": "Fajr",
+              "dhuhr": "Dhuhr",
+              "asr": "Asr",
+              "maghrib": "Maghrib",
+              "isha": "Isha",
+              "jumua": "Jumu'a"
+            }
+          }
+        }
+      },
+      "iqamah": {
+        "name": "Iqamah",
+        "state_attributes": {
+          "event_type": {
+            "name": "Prayer",
+            "state": {
+              "fajr": "Fajr",
+              "dhuhr": "Dhuhr",
+              "asr": "Asr",
+              "maghrib": "Maghrib",
+              "isha": "Isha"
+            }
+          }
+        }
       }
     }
   },
@@ -326,8 +501,8 @@
       "description": "Sets the first day of a Hijri month as announced after the crescent was sighted, for example 1 Ramadan. Other months keep the calculation. Leave the date empty to go back to the calculation.",
       "fields": {
         "config_entry_id": {
-          "name": "Location",
-          "description": "Entry to correct. All the entries if empty."
+          "name": "Entry",
+          "description": "Muslim Calendar entry. Optional: there is only one."
         },
         "hijri_year": {
           "name": "Hijri year",
@@ -342,6 +517,34 @@
           "description": "Gregorian day of the 1st of the month. Empty: back to the calculation."
         }
       }
+    },
+    "get_times": {
+      "name": "Get prayer times",
+      "description": "Returns the prayer times, iqamahs, imsak and Hijri date of one or more days, for one or all locations.",
+      "fields": {
+        "device_id": {
+          "name": "Location",
+          "description": "Device of the location. All the locations if empty."
+        },
+        "date": {
+          "name": "First day",
+          "description": "Today if empty."
+        },
+        "days": {
+          "name": "Number of days",
+          "description": "From 1 to 366, for a monthly or yearly timetable."
+        }
+      }
+    },
+    "get_hijri": {
+      "name": "Get the Hijri date",
+      "description": "Returns the Hijri date of a day, its events and whether fasting is recommended.",
+      "fields": {
+        "date": {
+          "name": "Day",
+          "description": "Gregorian day. Today if empty."
+        }
+      }
     }
   },
   "exceptions": {
@@ -350,6 +553,12 @@
     },
     "month_start_too_far": {
       "message": "{date} is more than {days} days away from the calculated start ({computed}): check the year and the month."
+    },
+    "location_not_found": {
+      "message": "No location of Muslim Calendar matches."
+    },
+    "date_out_of_range": {
+      "message": "{date} is outside the Umm al-Qura calendar (1924-2077)."
     }
   }
 }

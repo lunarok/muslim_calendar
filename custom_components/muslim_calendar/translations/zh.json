@@ -3,12 +3,17 @@
     "step": {
       "user": {
         "title": "伊斯兰日历",
-        "description": "为您的位置配置伊斯兰日历集成。",
+        "description": "为您的位置配置伊斯兰日历集成。"
+      },
+      "location": {
         "data": {
           "location": "位置",
           "method": "计算方法",
           "fajr_angle": "晨礼（Fajr）角度（自定义）",
           "isha_angle": "宵礼（Isha）角度（自定义）"
+        },
+        "data_description": {
+          "method": "祈祷时间计算方法"
         },
         "sections": {
           "adjustments": {
@@ -29,9 +34,6 @@
               "iqamah_isha": "宵礼Iqamah（分钟）"
             }
           }
-        },
-        "data_description": {
-          "method": "祈祷时间计算方法"
         }
       }
     },
@@ -42,34 +44,7 @@
   "options": {
     "step": {
       "init": {
-        "title": "伊斯兰日历 - 选项",
-        "description": "修改参数。",
-        "data": {
-          "location": "位置",
-          "method": "计算方法",
-          "fajr_angle": "晨礼角度（自定义）",
-          "isha_angle": "宵礼角度（自定义）"
-        },
-        "sections": {
-          "adjustments": {
-            "data": {
-              "adjust_fajr": "晨礼调整",
-              "adjust_dhuhr": "晌礼调整",
-              "adjust_asr": "晡礼调整",
-              "adjust_maghrib": "昏礼调整",
-              "adjust_isha": "宵礼调整"
-            }
-          },
-          "iqamah": {
-            "data": {
-              "iqamah_fajr": "晨礼Iqamah",
-              "iqamah_dhuhr": "晌礼Iqamah",
-              "iqamah_asr": "晡礼Iqamah",
-              "iqamah_maghrib": "昏礼Iqamah",
-              "iqamah_isha": "宵礼Iqamah"
-            }
-          }
-        }
+        "title": "伊斯兰日历 - 选项"
       }
     }
   }

@@ -3,12 +3,17 @@
     "step": {
       "user": {
         "title": "تقویم اسلامی",
-        "description": "یکپارچگی تقویم اسلامی را برای مکان خود پیکربندی کنید.",
+        "description": "یکپارچگی تقویم اسلامی را برای مکان خود پیکربندی کنید."
+      },
+      "location": {
         "data": {
           "location": "مکان",
           "method": "روش محاسبه",
           "fajr_angle": "زاویه فجر (سفارشی)",
           "isha_angle": "زاویه عشا (سفارشی)"
+        },
+        "data_description": {
+          "method": "روش محاسبه اوقات نماز"
         },
         "sections": {
           "adjustments": {
@@ -29,9 +34,6 @@
               "iqamah_isha": "اقامه عشا (دقیقه)"
             }
           }
-        },
-        "data_description": {
-          "method": "روش محاسبه اوقات نماز"
         }
       }
     },
@@ -42,34 +44,7 @@
   "options": {
     "step": {
       "init": {
-        "title": "تقویم اسلامی - گزینه‌ها",
-        "description": "پارامترها را تغییر دهید.",
-        "data": {
-          "location": "مکان",
-          "method": "روش محاسبه",
-          "fajr_angle": "زاویه فجر (سفارشی)",
-          "isha_angle": "زاویه عشا (سفارشی)"
-        },
-        "sections": {
-          "adjustments": {
-            "data": {
-              "adjust_fajr": "تنظیم فجر",
-              "adjust_dhuhr": "تنظیم ظهر",
-              "adjust_asr": "تنظیم عصر",
-              "adjust_maghrib": "تنظیم مغرب",
-              "adjust_isha": "تنظیم عشا"
-            }
-          },
-          "iqamah": {
-            "data": {
-              "iqamah_fajr": "اقامه فجر",
-              "iqamah_dhuhr": "اقامه ظهر",
-              "iqamah_asr": "اقامه عصر",
-              "iqamah_maghrib": "اقامه مغرب",
-              "iqamah_isha": "اقامه عشا"
-            }
-          }
-        }
+        "title": "تقویم اسلامی - گزینه‌ها"
       }
     }
   }

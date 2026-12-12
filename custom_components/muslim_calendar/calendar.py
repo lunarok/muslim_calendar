@@ -27,7 +27,11 @@ async def async_setup_entry(
     async_add_entities: AddConfigEntryEntitiesCallback,
 ) -> None:
     """Set up the calendar."""
-    async_add_entities([MuslimCalendarCalendar(entry.runtime_data, "islamic_events", "calendar")])
+    for subentry_id, coordinator in entry.runtime_data.items():
+        async_add_entities(
+            [MuslimCalendarCalendar(coordinator, "islamic_events", "calendar")],
+            config_subentry_id=subentry_id,
+        )
 
 
 def _event(ev: dict[str, Any], lang: str) -> CalendarEvent:

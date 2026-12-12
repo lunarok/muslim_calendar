@@ -56,6 +56,15 @@ EVENTS: dict[str, dict[str, str]] = {
     "10 Most Blessed Days": {"ar": "العشر الأوائل من ذي الحجة", "fr": "Dix premiers jours de Dhou al-Hijja", "id": "Sepuluh hari pertama Zulhijah"},
     "Day of Arafat": {"ar": "يوم عرفة", "fr": "Jour d'Arafat", "id": "Hari Arafah"},
     "Eid al-Adha": {"ar": "عيد الأضحى", "fr": "Aïd al-Adha", "id": "Iduladha"},
+    # Additional events (2.5), each enabled in the options.
+    "Tasua": {"ar": "تاسوعاء", "fr": "Tasu'a", "id": "Tasua"},
+    "Day of Tarwiyah": {"ar": "يوم التروية", "fr": "Jour de Tarwiya", "id": "Hari Tarwiyah"},
+    "Days of Tashriq": {"ar": "أيام التشريق", "fr": "Jours de Tachriq", "id": "Hari Tasyrik"},
+    "White Days": {"ar": "الأيام البيض", "fr": "Jours blancs", "id": "Ayyamul Bidh"},
+    "Monday Fast": {"ar": "صيام الاثنين", "fr": "Jeûne du lundi", "id": "Puasa Senin"},
+    "Thursday Fast": {"ar": "صيام الخميس", "fr": "Jeûne du jeudi", "id": "Puasa Kamis"},
+    "Six Days of Shawwal": {"ar": "ست من شوال", "fr": "Six jours de Chawwal", "id": "Puasa Syawal"},
+    "Odd Night": {"ar": "ليلة وتر", "fr": "Nuit impaire", "id": "Malam ganjil"},
 }
 
 

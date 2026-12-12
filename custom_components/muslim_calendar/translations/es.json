@@ -3,12 +3,17 @@
     "step": {
       "user": {
         "title": "Calendario Islamico",
-        "description": "Configura la integracion del Calendario Islamico para tu ubicacion.",
+        "description": "Configura la integracion del Calendario Islamico para tu ubicacion."
+      },
+      "location": {
         "data": {
           "location": "Ubicacion",
           "method": "Metodo de calculo",
           "fajr_angle": "Angulo Fajr (personalizado)",
           "isha_angle": "Angulo Isha (personalizado)"
+        },
+        "data_description": {
+          "method": "Metodo de calculo de horarios de oracion"
         },
         "sections": {
           "adjustments": {
@@ -29,9 +34,6 @@
               "iqamah_isha": "Iqamah Isha (minutos)"
             }
           }
-        },
-        "data_description": {
-          "method": "Metodo de calculo de horarios de oracion"
         }
       }
     },
@@ -42,34 +44,7 @@
   "options": {
     "step": {
       "init": {
-        "title": "Calendario Islamico - Opciones",
-        "description": "Modifica los parametros.",
-        "data": {
-          "location": "Ubicacion",
-          "method": "Metodo de calculo",
-          "fajr_angle": "Angulo Fajr (personalizado)",
-          "isha_angle": "Angulo Isha (personalizado)"
-        },
-        "sections": {
-          "adjustments": {
-            "data": {
-              "adjust_fajr": "Ajuste Fajr",
-              "adjust_dhuhr": "Ajuste Dhuhr",
-              "adjust_asr": "Ajuste Asr",
-              "adjust_maghrib": "Ajuste Maghrib",
-              "adjust_isha": "Ajuste Isha"
-            }
-          },
-          "iqamah": {
-            "data": {
-              "iqamah_fajr": "Iqamah Fajr",
-              "iqamah_dhuhr": "Iqamah Dhuhr",
-              "iqamah_asr": "Iqamah Asr",
-              "iqamah_maghrib": "Iqamah Maghrib",
-              "iqamah_isha": "Iqamah Isha"
-            }
-          }
-        }
+        "title": "Calendario Islamico - Opciones"
       }
     }
   }

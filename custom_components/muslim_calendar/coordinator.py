@@ -6,17 +6,25 @@ slot, Tahajjud of the current night, Hijri date that changes at Maghrib) is
 recomputed every minute, without calculation, so that these sensors never
 stay frozen. When the location is a person, a phone or a zone, a move of
 more than about 1 km recomputes the day at once.
+
+Since 2.5 there is one coordinator per location (config subentry). Its
+settings are the shared settings of the entry (Hijri calendar, names,
+additional events) with the settings of the location over them. At each
+adhan and iqamah it fires ``muslim_calendar_prayer`` on the bus.
 """
 
 from __future__ import annotations
 
 import logging
-from datetime import datetime, timedelta
+import math
+from collections.abc import Callable
+from datetime import datetime, time, timedelta
 from typing import Any
 from zoneinfo import ZoneInfo
 
-from homeassistant.config_entries import ConfigEntry
+from homeassistant.config_entries import ConfigEntry, ConfigSubentry
 from homeassistant.core import CALLBACK_TYPE, Event, EventStateChangedData, HomeAssistant, callback
+from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers.device_registry import DeviceEntryType, DeviceInfo
 from homeassistant.helpers.event import (
     async_track_state_change_event,
@@ -28,6 +36,8 @@ from homeassistant.util import dt as dt_util
 from . import calculations as calc
 from .const import (
     CONF_ASR_MADHAB,
+    CONF_DEVICE_IDENTIFIER,
+    CONF_EXTRA_EVENTS,
     CONF_FAJR_ANGLE,
     CONF_GHURUB_OFFSET,
     CONF_HIGH_LATITUDE_RULE,
@@ -36,15 +46,17 @@ from .const import (
     CONF_IMSAK_OFFSET,
     CONF_ISHA_ANGLE,
     CONF_ISTIWA_OFFSET,
+    CONF_JUMUA_TIME,
     CONF_LAT,
-    CONF_LEGACY_IDS,
     CONF_LOCATION,
     CONF_LON,
     CONF_METHOD,
     CONF_MONTH_STARTS,
     CONF_NAMES_LANGUAGE,
     CONF_TULU_OFFSET,
+    CONF_UNIQUE_ID_PREFIX,
     DEFAULT_ADJUST,
+    DEFAULT_EXTRA_EVENTS,
     DEFAULT_GHURUB,
     DEFAULT_HIGH_LATITUDE_RULE,
     DEFAULT_HIJRI_DAY_START,
@@ -57,8 +69,9 @@ from .const import (
     DEFAULT_TULU,
     DEVICE_MANUFACTURER,
     DEVICE_MODEL,
-    DEVICE_NAME,
     DOMAIN,
+    EVENT_PRAYER,
+    JUMUA_DURATION_MINUTES,
     LOCATION_CUSTOM,
     MADHAB_SHAFI,
     PRAYERS,
@@ -73,7 +86,8 @@ _LOGGER = logging.getLogger(__name__)
 # the times change by less than a few seconds.
 MIN_MOVE = 0.01
 
-type MuslimCalendarConfigEntry = ConfigEntry[MuslimCalendarCoordinator]
+type MuslimCalendarConfigEntry = ConfigEntry[dict[str, MuslimCalendarCoordinator]]
+type PrayerListener = Callable[[str, str, datetime], None]
 
 
 def entry_config(entry: ConfigEntry) -> dict[str, Any]:
@@ -81,59 +95,84 @@ def entry_config(entry: ConfigEntry) -> dict[str, Any]:
     return {**entry.data, **entry.options}
 
 
+def location_config(entry: ConfigEntry, subentry: ConfigSubentry) -> dict[str, Any]:
+    """Settings of a location: its own, over the shared settings of the entry."""
+    return {**entry_config(entry), **subentry.data}
+
+
+def parse_time(value: Any) -> time | None:
+    """A time of the form "13:30" or "13:30:00", or None."""
+    if not value:
+        return None
+    try:
+        return time.fromisoformat(str(value))
+    except ValueError:
+        return None
+
+
 class MuslimCalendarCoordinator(DataUpdateCoordinator[dict[str, Any]]):
     """Compute the prayer times and the Hijri calendar of one location."""
 
     config_entry: MuslimCalendarConfigEntry
 
-    def __init__(self, hass: HomeAssistant, entry: MuslimCalendarConfigEntry) -> None:
+    def __init__(
+        self,
+        hass: HomeAssistant,
+        entry: MuslimCalendarConfigEntry,
+        subentry: ConfigSubentry,
+    ) -> None:
         """Initialize."""
         super().__init__(
             hass,
             _LOGGER,
             config_entry=entry,
-            name=DOMAIN,
+            name=f"{DOMAIN} {subentry.title}",
             update_interval=timedelta(hours=1),
         )
-        self.config = entry_config(entry)
+        self.subentry = subentry
+        self.config = location_config(entry, subentry)
         self._day: calc.Day | None = None
         self._settings_cache: calc.Settings | None = None
         self._unsub_minute: CALLBACK_TYPE | None = None
-        self.uses_legacy_ids = bool(entry.data.get(CONF_LEGACY_IDS, False))
+        self._last_tick: datetime | None = None
+        self._prayer_listeners: list[PrayerListener] = []
+        self.unique_id_prefix: str = subentry.data.get(
+            CONF_UNIQUE_ID_PREFIX, subentry.subentry_id
+        )
+        self.uses_legacy_ids = self.unique_id_prefix == DOMAIN
 
     # ------------------------------------------------------------------
     # Settings
     # ------------------------------------------------------------------
 
     def unique_id(self, key: str) -> str:
-        """Unique ID of an entity of this entry.
+        """Unique ID of an entity of this location.
 
-        The entry that existed before 2.3 keeps the IDs of version 2.0; the
-        others are scoped by entry, so that two entries never collide.
+        A location migrated from an entry of 2.4 keeps the IDs of that entry
+        (``muslim_calendar_<key>`` for the entry of version 2.0); a location
+        added later uses its subentry ID.
         """
-        if self.uses_legacy_ids:
-            return f"{DOMAIN}_{key}"
-        return f"{self.config_entry.entry_id}_{key}"
+        return f"{self.unique_id_prefix}_{key}"
 
     @property
     def device_identifier(self) -> str:
-        """Identifier of the device of the entry.
+        """Identifier of the device of the location (kept by the migration)."""
+        return self.subentry.data.get(CONF_DEVICE_IDENTIFIER, self.subentry.subentry_id)
 
-        The entry that existed before 2.3 keeps the one of version 2.0, which
-        came from the location chosen at the first setup. Others use their
-        entry ID: two entries on the same location get two devices.
-        """
-        if self.uses_legacy_ids:
-            location = self.config_entry.data.get(CONF_LOCATION, LOCATION_CUSTOM)
-            return f"{DOMAIN}_{location}"
-        return self.config_entry.entry_id
+    @property
+    def device_id(self) -> str | None:
+        """ID of the device in the device registry."""
+        device = dr.async_get(self.hass).async_get_device(
+            identifiers={(DOMAIN, self.device_identifier)}
+        )
+        return device.id if device else None
 
     @property
     def device_info(self) -> DeviceInfo:
-        """The single device of the entry."""
+        """The device of the location, named after it."""
         return DeviceInfo(
             identifiers={(DOMAIN, self.device_identifier)},
-            name=DEVICE_NAME,
+            name=self.subentry.title,
             manufacturer=DEVICE_MANUFACTURER,
             model=DEVICE_MODEL,
             entry_type=DeviceEntryType.SERVICE,
@@ -174,6 +213,8 @@ class MuslimCalendarCoordinator(DataUpdateCoordinator[dict[str, Any]]):
                 CONF_HIGH_LATITUDE_RULE, DEFAULT_HIGH_LATITUDE_RULE
             ),
             month_starts=calc.parse_month_starts(config.get(CONF_MONTH_STARTS)),
+            extra_events=frozenset(config.get(CONF_EXTRA_EVENTS, DEFAULT_EXTRA_EVENTS)),
+            jumua_time=parse_time(config.get(CONF_JUMUA_TIME)),
         )
 
     @property
@@ -221,8 +262,43 @@ class MuslimCalendarCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         index: dict[str, dict[str, Any]] = {}
         for event in upcoming:
             index.setdefault(event["name"], event)
+        # Ramadan follows the Hijri date of now (from Maghrib of the eve
+        # when the day starts at Maghrib); the fast follows the daytime.
+        fasts = static["fasting"]
+        iftar = next(
+            (
+                times["maghrib"]
+                for fast, times in fasts
+                if fast["ramadan"] and times["maghrib"] > now
+            ),
+            None,
+        )
+        suhur_end = next(
+            (
+                calc.imsak(times["fajr"], settings.imsak)
+                for fast, times in fasts
+                if fast["ramadan"] and calc.imsak(times["fajr"], settings.imsak) > now
+            ),
+            None,
+        )
+        nights = [n for n in static["sacred_nights"] if n["start"] <= now < n["end"]]
+        jumua = next(
+            (
+                at
+                for at in static["jumua_times"]
+                if now < at + timedelta(minutes=JUMUA_DURATION_MINUTES)
+            ),
+            static["jumua_times"][-1],
+        )
         return {
             "now": now,
+            "ramadan": infos[hijri_day]["month"] == 9,
+            "iftar": iftar,
+            "iftar_minutes": _minutes_until(iftar, now),
+            "imsak_next": suhur_end,
+            "imsak_minutes": _minutes_until(suhur_end, now),
+            "sacred_night": nights[0] if nights else None,
+            "jumua": jumua,
             "next_prayer": calc.next_prayer(day, settings, now),
             "forbidden_now": 1 if current else 0,
             "forbidden_current": current,
@@ -243,6 +319,7 @@ class MuslimCalendarCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             if self._day is None or self.data is None:
                 return
             local = dt_util.as_local(now)
+            self._fire_prayer_events(local)
             if local.date() != self._day.today:
                 # New day: compute it (also done by the hourly refresh).
                 self.hass.async_create_task(self.async_refresh())
@@ -250,6 +327,7 @@ class MuslimCalendarCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             self.data = {**self.data, **self._dynamic(local, self.data)}
             self.async_update_listeners()
 
+        self._last_tick = dt_util.now()
         self._unsub_minute = async_track_time_change(self.hass, _tick, second=0)
         self.config_entry.async_on_unload(self._unsub_minute)
 
@@ -258,6 +336,46 @@ class MuslimCalendarCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             self.config_entry.async_on_unload(
                 async_track_state_change_event(self.hass, location, self._on_move)
             )
+
+    @callback
+    def async_add_prayer_listener(self, listener: PrayerListener) -> CALLBACK_TYPE:
+        """Call ``listener(prayer, kind, time)`` at each adhan and iqamah."""
+        self._prayer_listeners.append(listener)
+
+        @callback
+        def _remove() -> None:
+            self._prayer_listeners.remove(listener)
+
+        return _remove
+
+    @callback
+    def _fire_prayer_events(self, now: datetime) -> None:
+        """Fire the adhans and iqamahs whose time came since the last tick.
+
+        Times are whole minutes and the clock ticks at second 0, so an event
+        fires at its minute. Nothing fires for what passed before the start
+        of Home Assistant.
+        """
+        last, self._last_tick = self._last_tick, now
+        if last is None or self.data is None:
+            return
+        for at, prayer, kind in self.data["prayer_moments"]:
+            if not last < at <= now:
+                continue
+            self.hass.bus.async_fire(
+                EVENT_PRAYER,
+                {
+                    "entry_id": self.config_entry.entry_id,
+                    "subentry_id": self.subentry.subentry_id,
+                    "device_id": self.device_id,
+                    "location": self.subentry.title,
+                    "prayer": prayer,
+                    "kind": kind,
+                    "time": at.isoformat(),
+                },
+            )
+            for listener in list(self._prayer_listeners):
+                listener(prayer, kind, at)
 
     @callback
     def _on_move(self, event: Event[EventStateChangedData]) -> None:
@@ -288,11 +406,42 @@ def _compute_static(
     # Gregorian day is tomorrow already starts this evening.
     events = calc.with_spans(
         calc.find_events(
-            today, offset=settings.hijri_offset, month_starts=settings.month_starts
+            today,
+            offset=settings.hijri_offset,
+            month_starts=settings.month_starts,
+            extra=settings.extra_events,
         ),
         settings,
         tz,
     )
+    # The nights of today and tonight are those of today and tomorrow, which
+    # may already be past in ``events`` (the night of today ends at Fajr).
+    nights = calc.sacred_nights(
+        day,
+        calc.find_events(
+            today,
+            days=2,
+            offset=settings.hijri_offset,
+            month_starts=settings.month_starts,
+            extra=settings.extra_events,
+        ),
+    )
+    fridays = calc.next_fridays(today)
+    jumua_times = [
+        calc.jumua(
+            day.times if friday == today else calc.day_times(settings, friday, tz),
+            settings,
+            tz,
+        )
+        for friday in fridays
+    ]
+    fasting = [
+        (
+            calc.fasting(today + timedelta(days=i), settings.hijri_offset, settings.month_starts),
+            times,
+        )
+        for i, times in enumerate((day.times, day.tomorrow))
+    ]
     hijri_by_day = {
         today + timedelta(days=i): calc.hijri_info(
             today + timedelta(days=i), settings.hijri_offset, settings.month_starts
@@ -317,8 +466,20 @@ def _compute_static(
         "month_starts": month_starts,
         "next_month": month_starts[0] if month_starts else None,
         "all_events": events,
+        "fasting": fasting,
+        "sacred_nights": nights,
+        "jumua_times": jumua_times,
+        "prayer_moments": calc.prayer_moments(
+            day, settings, [at for at in jumua_times if at.date() <= today + timedelta(days=1)]
+        ),
         "qibla_direction": qibla,
         "qibla_cardinal": calc.cardinal(qibla),
         "latitude": settings.lat,
         "longitude": settings.lon,
     }
+
+
+def _minutes_until(at: datetime | None, now: datetime) -> int | None:
+    if at is None:
+        return None
+    return max(0, math.ceil((at - now).total_seconds() / 60))

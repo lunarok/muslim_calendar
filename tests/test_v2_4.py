@@ -240,9 +240,9 @@ async def test_migration_to_1_4(hass: HomeAssistant, time_zone) -> None:
     assert await hass.config_entries.async_setup(entry.entry_id)
     await hass.async_block_till_done()
 
-    assert entry.minor_version == 4
-    assert entry.data["method"] == "kuwait"
-    assert entry.options["method"] == "kuwait"
+    assert (entry.version, entry.minor_version) == (2, 1)
+    (location,) = entry.subentries.values()
+    assert location.data["method"] == "kuwait"
     assert registry.async_get(old.entity_id) is None
     assert ir.async_get(hass).async_get_issue(
         DOMAIN, f"deprecated_makruh_sensor_{entry.entry_id}"

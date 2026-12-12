@@ -5,24 +5,57 @@ day from the start of a month announced after the crescent was sighted,
 and the difference changes from one month and one country to another.
 This action sets the first day of one Hijri month (Ramadan, Shawwal, Dhu
 al-Hijjah...), or clears it to go back to the calculation. Other months
-keep the calculation and the global offset.
+keep the calculation and the global offset. Since 2.5 the corrections are
+shared by every location.
+
+``get_times`` (2.5): times of a day or of several days, for one location or
+all of them, as a response (print a timetable, answer with Assist...).
+
+``get_hijri`` (2.5): the Hijri date of a Gregorian day, its events and
+whether fasting is recommended.
 """
 
 from __future__ import annotations
 
-from datetime import date
+from datetime import date, timedelta
+from typing import Any
 
 import voluptuous as vol
 from homeassistant.config_entries import ConfigEntryState
-from homeassistant.core import HomeAssistant, ServiceCall, callback
+from homeassistant.core import (
+    HomeAssistant,
+    ServiceCall,
+    ServiceResponse,
+    SupportsResponse,
+    callback,
+)
 from homeassistant.exceptions import ServiceValidationError
 from homeassistant.helpers import config_validation as cv
+from homeassistant.util import dt as dt_util
 
 from . import calculations as calc
-from .const import CONF_HIJRI_OFFSET, CONF_MONTH_STARTS, DOMAIN
-from .coordinator import MuslimCalendarConfigEntry, entry_config
+from . import names
+from .const import (
+    CONF_EXTRA_EVENTS,
+    CONF_HIJRI_OFFSET,
+    CONF_MONTH_STARTS,
+    CONF_NAMES_LANGUAGE,
+    DEFAULT_EXTRA_EVENTS,
+    DOMAIN,
+)
+from .coordinator import (
+    MuslimCalendarConfigEntry,
+    MuslimCalendarCoordinator,
+    entry_config,
+)
+from .names import DEFAULT_NAMES_LANGUAGE
 
 SERVICE_SET_MONTH_START = "set_month_start"
+SERVICE_GET_TIMES = "get_times"
+SERVICE_GET_HIJRI = "get_hijri"
+ATTR_DEVICE_ID = "device_id"
+ATTR_DAYS = "days"
+MAX_DAYS = 366
 ATTR_CONFIG_ENTRY_ID = "config_entry_id"
 ATTR_YEAR = "hijri_year"
 ATTR_MONTH = "hijri_month"
@@ -40,6 +73,19 @@ SET_MONTH_START_SCHEMA = vol.Schema(
         vol.Optional(ATTR_DATE): cv.date,
     }
 )
+
+
+GET_TIMES_SCHEMA = vol.Schema(
+    {
+        vol.Optional(ATTR_DEVICE_ID): vol.All(cv.ensure_list, [cv.string]),
+        vol.Optional(ATTR_DATE): cv.date,
+        vol.Optional(ATTR_DAYS, default=1): vol.All(
+            vol.Coerce(int), vol.Range(min=1, max=MAX_DAYS)
+        ),
+    }
+)
+
+GET_HIJRI_SCHEMA = vol.Schema({vol.Optional(ATTR_DATE): cv.date})
 
 
 def _entries(hass: HomeAssistant, entry_id: str | None) -> list[MuslimCalendarConfigEntry]:
@@ -96,4 +142,118 @@ def async_setup_services(hass: HomeAssistant) -> None:
         set_month_start,
         schema=SET_MONTH_START_SCHEMA,
     )
+
+    async def get_times(call: ServiceCall) -> ServiceResponse:
+        coordinators = _coordinators(hass, call.data.get(ATTR_DEVICE_ID))
+        first: date = call.data.get(ATTR_DATE) or dt_util.now().date()
+        days: int = call.data[ATTR_DAYS]
+        locations = []
+        for coordinator in coordinators:
+            settings = coordinator.settings
+            if settings is None:
+                continue
+            tz = coordinator.time_zone()
+            table = await hass.async_add_executor_job(_table, settings, first, days, tz)
+            locations.append(
+                {
+                    "name": coordinator.subentry.title,
+                    "device_id": coordinator.device_id,
+                    "method": settings.method,
+                    "time_zone": str(tz),
+                    "days": table,
+                }
+            )
+        return {"locations": locations}
+
+    hass.services.async_register(
+        DOMAIN,
+        SERVICE_GET_TIMES,
+        get_times,
+        schema=GET_TIMES_SCHEMA,
+        supports_response=SupportsResponse.ONLY,
+    )
+
+    async def get_hijri(call: ServiceCall) -> ServiceResponse:
+        entry = _entries(hass, None)[0]
+        config = entry_config(entry)
+        day: date = call.data.get(ATTR_DATE) or dt_util.now().date()
+        return await hass.async_add_executor_job(_hijri_response, config, day)
+
+    hass.services.async_register(
+        DOMAIN,
+        SERVICE_GET_HIJRI,
+        get_hijri,
+        schema=GET_HIJRI_SCHEMA,
+        supports_response=SupportsResponse.ONLY,
+    )
+
+
+def _coordinators(
+    hass: HomeAssistant, device_ids: list[str] | None
+) -> list[MuslimCalendarCoordinator]:
+    """Coordinators of the devices asked for, or of every location."""
+    coordinators = [
+        coordinator
+        for entry in _entries(hass, None)
+        for coordinator in entry.runtime_data.values()
+    ]
+    if device_ids:
+        coordinators = [c for c in coordinators if c.device_id in device_ids]
+    if not coordinators:
+        raise ServiceValidationError(
+            translation_domain=DOMAIN, translation_key="location_not_found"
+        )
+    return coordinators
+
+
+def _table(
+    settings: calc.Settings, first: date, days: int, tz
+) -> list[dict[str, Any]]:
+    return [calc.day_table(settings, first + timedelta(days=i), tz) for i in range(days)]
+
+
+def _hijri_response(config: dict[str, Any], day: date) -> dict[str, Any]:
+    offset = int(config.get(CONF_HIJRI_OFFSET, 0))
+    month_starts = calc.parse_month_starts(config.get(CONF_MONTH_STARTS))
+    lang = config.get(CONF_NAMES_LANGUAGE, DEFAULT_NAMES_LANGUAGE)
+    try:
+        info = calc.hijri_info(day, offset, month_starts)
+    except (OverflowError, ValueError) as err:
+        raise ServiceValidationError(
+            translation_domain=DOMAIN,
+            translation_key="date_out_of_range",
+            translation_placeholders={"date": day.isoformat()},
+        ) from err
+    events = calc.find_events(
+        day,
+        days=1,
+        offset=offset,
+        month_starts=month_starts,
+        extra=config.get(CONF_EXTRA_EVENTS, DEFAULT_EXTRA_EVENTS),
+    )
+    fast = calc.fasting(day, offset, month_starts)
+    return {
+        "date": day.isoformat(),
+        "hijri": f"{info['day']:02d}-{info['month']:02d}-{info['year']}",
+        "day": info["day"],
+        "month": info["month"],
+        "month_key": info["month_key"],
+        "month_name": info["month_name"],
+        "year": info["year"],
+        "date_full": info["date_full"],
+        "date_local": names.hijri_date(info["day"], info["month"], info["year"], lang),
+        "date_arabic": names.hijri_date(info["day"], info["month"], info["year"], "ar"),
+        "events": [
+            {
+                "name": ev["name"],
+                "name_local": names.event_name(ev["name"], lang),
+                "night": ev["night"],
+            }
+            for ev in events
+        ],
+        "fasting_recommended": fast["recommended"],
+        "fasting_reasons": fast["reasons"],
+        "fasting_forbidden": fast["forbidden"],
+        "ramadan": fast["ramadan"],
+    }
 

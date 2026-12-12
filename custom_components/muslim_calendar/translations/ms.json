@@ -3,12 +3,17 @@
     "step": {
       "user": {
         "title": "Muslim Calendar",
-        "description": "Konfigurasikan integrasi Muslim Calendar untuk lokasi anda.",
+        "description": "Konfigurasikan integrasi Muslim Calendar untuk lokasi anda."
+      },
+      "location": {
         "data": {
           "location": "Lokasi",
           "method": "Kaedah pengiraan",
           "fajr_angle": "Sudut Fajr (tersuai)",
           "isha_angle": "Sudut Isha (tersuai)"
+        },
+        "data_description": {
+          "method": "Kaedah pengiraan waktu solat"
         },
         "sections": {
           "adjustments": {
@@ -29,9 +34,6 @@
               "iqamah_isha": "Iqamah Isha (minit)"
             }
           }
-        },
-        "data_description": {
-          "method": "Kaedah pengiraan waktu solat"
         }
       }
     },
@@ -42,34 +44,7 @@
   "options": {
     "step": {
       "init": {
-        "title": "Muslim Calendar - Pilihan",
-        "description": "Ubah parameter.",
-        "data": {
-          "location": "Lokasi",
-          "method": "Kaedah pengiraan",
-          "fajr_angle": "Sudut Fajr (tersuai)",
-          "isha_angle": "Sudut Isha (tersuai)"
-        },
-        "sections": {
-          "adjustments": {
-            "data": {
-              "adjust_fajr": "Pelarasan Fajr",
-              "adjust_dhuhr": "Pelarasan Dhuhr",
-              "adjust_asr": "Pelarasan Asr",
-              "adjust_maghrib": "Pelarasan Maghrib",
-              "adjust_isha": "Pelarasan Isha"
-            }
-          },
-          "iqamah": {
-            "data": {
-              "iqamah_fajr": "Iqamah Fajr",
-              "iqamah_dhuhr": "Iqamah Dhuhr",
-              "iqamah_asr": "Iqamah Asr",
-              "iqamah_maghrib": "Iqamah Maghrib",
-              "iqamah_isha": "Iqamah Isha"
-            }
-          }
-        }
+        "title": "Muslim Calendar - Pilihan"
       }
     }
   }

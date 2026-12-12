@@ -12,6 +12,7 @@ from homeassistant.components.sensor import (
     SensorEntity,
     SensorEntityDescription,
 )
+from homeassistant.const import UnitOfTime
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 
@@ -26,6 +27,10 @@ type Data = dict[str, Any]
 def _hhmm(value: datetime | None) -> str:
     """Local "HH:MM", the format of the attributes since version 2.0."""
     return value.strftime("%H:%M") if value else "--:--"
+
+
+def _iso(value: datetime | None) -> str | None:
+    return value.isoformat() if value else None
 
 
 def _hijri_date(data: Data, key: str) -> str:
@@ -241,6 +246,35 @@ SENSORS: tuple[MuslimCalendarSensorDescription, ...] = (
         ),
         attrs_fn=_events_attrs,
     ),
+    # 2.5: Ramadan countdowns (unknown outside Ramadan) and Jumu'a.
+    MuslimCalendarSensorDescription(
+        key="iftar",
+        translation_key="iftar",
+        unique_id="ramadan_iftar",
+        icon="mdi:food-variant",
+        device_class=SensorDeviceClass.DURATION,
+        native_unit_of_measurement=UnitOfTime.MINUTES,
+        value_fn=lambda data: data["iftar_minutes"],
+        attrs_fn=lambda data: {"time": _iso(data["iftar"])},
+    ),
+    MuslimCalendarSensorDescription(
+        key="suhur",
+        translation_key="suhur",
+        unique_id="ramadan_imsak",
+        icon="mdi:food-off-outline",
+        device_class=SensorDeviceClass.DURATION,
+        native_unit_of_measurement=UnitOfTime.MINUTES,
+        value_fn=lambda data: data["imsak_minutes"],
+        attrs_fn=lambda data: {"time": _iso(data["imsak_next"])},
+    ),
+    MuslimCalendarSensorDescription(
+        key="jumua",
+        translation_key="jumua",
+        unique_id="jumua",
+        icon="mdi:mosque",
+        device_class=SensorDeviceClass.TIMESTAMP,
+        value_fn=lambda data: data["jumua"],
+    ),
     MuslimCalendarSensorDescription(
         key="qibla_direction",
         translation_key="qibla_direction",
@@ -263,10 +297,11 @@ async def async_setup_entry(
     async_add_entities: AddConfigEntryEntitiesCallback,
 ) -> None:
     """Set up the sensors."""
-    coordinator = entry.runtime_data
-    async_add_entities(
-        MuslimCalendarSensor(coordinator, description) for description in SENSORS
-    )
+    for subentry_id, coordinator in entry.runtime_data.items():
+        async_add_entities(
+            (MuslimCalendarSensor(coordinator, description) for description in SENSORS),
+            config_subentry_id=subentry_id,
+        )
 
 
 class MuslimCalendarSensor(MuslimCalendarEntity, SensorEntity):

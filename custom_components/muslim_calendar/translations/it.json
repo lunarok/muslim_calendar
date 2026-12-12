@@ -3,12 +3,17 @@
     "step": {
       "user": {
         "title": "Calendario Islamico",
-        "description": "Configura l'integrazione Calendario Islamico per la tua posizione.",
+        "description": "Configura l'integrazione Calendario Islamico per la tua posizione."
+      },
+      "location": {
         "data": {
           "location": "Posizione",
           "method": "Metodo di calcolo",
           "fajr_angle": "Angolo Fajr (personalizzato)",
           "isha_angle": "Angolo Isha (personalizzato)"
+        },
+        "data_description": {
+          "method": "Metodo di calcolo degli orari di preghiera"
         },
         "sections": {
           "adjustments": {
@@ -29,9 +34,6 @@
               "iqamah_isha": "Iqamah Isha (minuti)"
             }
           }
-        },
-        "data_description": {
-          "method": "Metodo di calcolo degli orari di preghiera"
         }
       }
     },
@@ -42,34 +44,7 @@
   "options": {
     "step": {
       "init": {
-        "title": "Calendario Islamico - Opzioni",
-        "description": "Modifica i parametri.",
-        "data": {
-          "location": "Posizione",
-          "method": "Metodo di calcolo",
-          "fajr_angle": "Angolo Fajr (personalizzato)",
-          "isha_angle": "Angolo Isha (personalizzato)"
-        },
-        "sections": {
-          "adjustments": {
-            "data": {
-              "adjust_fajr": "Regolazione Fajr",
-              "adjust_dhuhr": "Regolazione Dhuhr",
-              "adjust_asr": "Regolazione Asr",
-              "adjust_maghrib": "Regolazione Maghrib",
-              "adjust_isha": "Regolazione Isha"
-            }
-          },
-          "iqamah": {
-            "data": {
-              "iqamah_fajr": "Iqamah Fajr",
-              "iqamah_dhuhr": "Iqamah Dhuhr",
-              "iqamah_asr": "Iqamah Asr",
-              "iqamah_maghrib": "Iqamah Maghrib",
-              "iqamah_isha": "Iqamah Isha"
-            }
-          }
-        }
+        "title": "Calendario Islamico - Opzioni"
       }
     }
   }

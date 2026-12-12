@@ -3,12 +3,17 @@
     "step": {
       "user": {
         "title": "اسلامی کیلنڈر",
-        "description": "اپنے مقام کے لیے اسلامی کیلنڈر انٹیگریشن کو ترتیب دیں۔",
+        "description": "اپنے مقام کے لیے اسلامی کیلنڈر انٹیگریشن کو ترتیب دیں۔"
+      },
+      "location": {
         "data": {
           "location": "مقام",
           "method": "حساب کا طریقہ",
           "fajr_angle": "فجر کا زاویہ (حسب ضرورت)",
           "isha_angle": "عشاء کا زاویہ (حسب ضرورت)"
+        },
+        "data_description": {
+          "method": "نماز کے اوقات کا حساب کا طریقہ"
         },
         "sections": {
           "adjustments": {
@@ -29,9 +34,6 @@
               "iqamah_isha": "عشاء کی اقامت (منٹ)"
             }
           }
-        },
-        "data_description": {
-          "method": "نماز کے اوقات کا حساب کا طریقہ"
         }
       }
     },
@@ -42,34 +44,7 @@
   "options": {
     "step": {
       "init": {
-        "title": "اسلامی کیلنڈر - اختیارات",
-        "description": "پیرامیٹرز تبدیل کریں۔",
-        "data": {
-          "location": "مقام",
-          "method": "حساب کا طریقہ",
-          "fajr_angle": "فجر کا زاویہ (حسب ضرورت)",
-          "isha_angle": "عشاء کا زاویہ (حسب ضرورت)"
-        },
-        "sections": {
-          "adjustments": {
-            "data": {
-              "adjust_fajr": "فجر کی ترتیب",
-              "adjust_dhuhr": "ظہر کی ترتیب",
-              "adjust_asr": "عصر کی ترتیب",
-              "adjust_maghrib": "مغرب کی ترتیب",
-              "adjust_isha": "عشاء کی ترتیب"
-            }
-          },
-          "iqamah": {
-            "data": {
-              "iqamah_fajr": "فجر کی اقامت",
-              "iqamah_dhuhr": "ظہر کی اقامت",
-              "iqamah_asr": "عصر کی اقامت",
-              "iqamah_maghrib": "مغرب کی اقامت",
-              "iqamah_isha": "عشاء کی اقامت"
-            }
-          }
-        }
+        "title": "اسلامی کیلنڈر - اختیارات"
       }
     }
   }

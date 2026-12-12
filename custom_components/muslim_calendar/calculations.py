@@ -7,9 +7,9 @@ that sensors, the next prayer and the makruh slots work across midnight.
 from __future__ import annotations
 
 import math
-from collections.abc import Mapping
+from collections.abc import Iterable, Mapping
 from dataclasses import dataclass, field
-from datetime import UTC, date, datetime, timedelta
+from datetime import UTC, date, datetime, time, timedelta
 from typing import Any
 from zoneinfo import ZoneInfo
 
@@ -29,6 +29,8 @@ from .const import (
     DAY_START_MIDNIGHT,
     DEFAULT_HIGH_LATITUDE_RULE,
     DEFAULT_IMSAK,
+    EXTRA_DAY_EVENTS,
+    EXTRA_MONDAY_THURSDAY,
     HIGH_LAT_ANGLE,
     HIGH_LAT_SEVENTH,
     HIJRI_MONTH_KEYS,
@@ -39,6 +41,7 @@ from .const import (
     METHOD_CUSTOM,
     NIGHT_EVENTS,
     PRAYERS,
+    WEEKDAY_EVENTS,
 )
 
 KAABA = (21.4225, 39.8262)
@@ -119,6 +122,10 @@ class Settings:
     high_latitude_rule: str = DEFAULT_HIGH_LATITUDE_RULE
     # (Hijri year, month) -> first Gregorian day, set after the crescent was seen.
     month_starts: dict[tuple[int, int], date] = field(default_factory=dict)
+    # Additional events enabled in the shared options (const.EXTRA_EVENTS).
+    extra_events: frozenset[str] = frozenset()
+    # Time of the Jumu'a set by the mosque, or None for the time of Dhuhr.
+    jumua_time: time | None = None
 
 
 def _parameters(settings: Settings) -> tuple[CalculationParameters, float | None]:
@@ -414,12 +421,20 @@ def find_events(
     days: int = 400,
     offset: int = 0,
     month_starts: MonthStarts | None = None,
+    extra: Iterable[str] = (),
 ) -> list[dict[str, Any]]:
     """Islamic events from ``start`` on, one entry per day of each event.
 
     ``night`` is True for the events that are a night: the night before the
-    Gregorian day of their Hijri date.
+    Gregorian day of their Hijri date. ``extra`` lists the additional events
+    enabled (``const.EXTRA_EVENTS``).
     """
+    extra = frozenset(extra)
+    periods = [
+        (month, first, last, info)
+        for key in sorted(extra)
+        for month, first, last, info in EXTRA_DAY_EVENTS.get(key, ())
+    ]
     events = []
     for i in range(days):
         day = start + timedelta(days=i)
@@ -435,6 +450,13 @@ def find_events(
             for month, first, last, info in ISLAMIC_PERIODS
             if h.month == month and first <= h.day <= last
         )
+        matches.extend(
+            info
+            for month, first, last, info in periods
+            if month in (None, h.month) and first <= h.day <= last
+        )
+        if EXTRA_MONDAY_THURSDAY in extra and day.weekday() in WEEKDAY_EVENTS:
+            matches.append(WEEKDAY_EVENTS[day.weekday()])
         for info in matches:
             events.append(
                 {
@@ -533,7 +555,13 @@ def calendar_items(
     if days <= 0:
         return [], []
     # Nights start the evening before: look one day further.
-    events = find_events(start, days + 1, settings.hijri_offset, settings.month_starts)
+    events = find_events(
+        start,
+        days + 1,
+        settings.hijri_offset,
+        settings.month_starts,
+        settings.extra_events,
+    )
     first = datetime(start.year, start.month, start.day, tzinfo=tz)
     events = [
         ev
@@ -548,6 +576,146 @@ def calendar_items(
         month_starts=settings.month_starts,
     )
     return events, [m for m in months if m["gregorian"] <= end.isoformat()]
+
+
+# --------------------------------------------------------------------------
+# Fasting, sacred nights, Jumu'a and the moments of each prayer (2.5)
+# --------------------------------------------------------------------------
+
+# Days when fasting is forbidden: the two Eids and the days of Tashriq.
+_FORBIDDEN_FAST = {(10, 1): "eid_al_fitr", (12, 10): "eid_al_adha"}
+
+
+def fasting(
+    day: date, offset: int = 0, month_starts: MonthStarts | None = None
+) -> dict[str, Any]:
+    """Fasting on the daytime of a Gregorian day.
+
+    ``recommended`` (Sunnah fast) lists its ``reasons``: ``monday``,
+    ``thursday``, ``white_days`` (13-15), ``tasua``, ``ashura``,
+    ``dhu_al_hijjah`` (1-8), ``arafat``, ``six_shawwal`` (2-30 Shawwal).
+    Ramadan is obligatory, not recommended; the Eids and Tashriq are
+    forbidden. The fast is the daytime, so the Hijri date of the Gregorian
+    day is used, whatever the start of the Hijri day.
+    """
+    h = hijri(day, offset, month_starts)
+    forbidden = _FORBIDDEN_FAST.get((h.month, h.day))
+    if h.month == 12 and 11 <= h.day <= 13:
+        forbidden = "tashriq"
+    reasons: list[str] = []
+    if h.month != 9 and forbidden is None:
+        if day.weekday() == 0:
+            reasons.append("monday")
+        if day.weekday() == 3:
+            reasons.append("thursday")
+        if 13 <= h.day <= 15:
+            reasons.append("white_days")
+        if h.month == 1 and h.day == 9:
+            reasons.append("tasua")
+        if h.month == 1 and h.day == 10:
+            reasons.append("ashura")
+        if h.month == 12 and h.day <= 8:
+            reasons.append("dhu_al_hijjah")
+        if h.month == 12 and h.day == 9:
+            reasons.append("arafat")
+        if h.month == 10 and h.day >= 2:
+            reasons.append("six_shawwal")
+    return {
+        "date": day.isoformat(),
+        "hijri": f"{h.day:02d}-{h.month:02d}-{h.year}",
+        "ramadan": h.month == 9,
+        "ramadan_day": h.day if h.month == 9 else None,
+        "recommended": bool(reasons),
+        "reasons": reasons,
+        "forbidden": forbidden is not None,
+        "forbidden_reason": forbidden,
+    }
+
+
+def sacred_nights(
+    day: Day, events: Iterable[dict[str, Any]]
+) -> list[dict[str, Any]]:
+    """Nights of today and tonight, from Maghrib of the eve to Fajr.
+
+    Whatever the start of the Hijri day chosen, a night such as Laylat
+    al-Qadr is the one before its Gregorian day.
+    """
+    tomorrow = day.today + timedelta(days=1)
+    bounds = {
+        day.today: (day.yesterday["maghrib"], day.times["fajr"]),
+        tomorrow: (day.times["maghrib"], day.tomorrow["fajr"]),
+    }
+    nights = []
+    for event in events:
+        if not event.get("night"):
+            continue
+        gregorian = date.fromisoformat(event["gregorian"])
+        if gregorian in bounds:
+            start, end = bounds[gregorian]
+            nights.append({"name": event["name"], "arabic": event["arabic"], "start": start, "end": end})
+    return nights
+
+
+def jumua(times: dict[str, datetime], settings: Settings, tz: ZoneInfo) -> datetime:
+    """Time of the Jumu'a of a Friday: the time set by the mosque, or Dhuhr."""
+    dhuhr = times["dhuhr"]
+    if settings.jumua_time is None:
+        return dhuhr
+    local = dhuhr.astimezone(tz)
+    return datetime.combine(local.date(), settings.jumua_time, tzinfo=tz)
+
+
+def next_fridays(today: date, count: int = 2) -> list[date]:
+    """Today if it is a Friday, then the next Fridays."""
+    first = today + timedelta(days=(4 - today.weekday()) % 7)
+    return [first + timedelta(weeks=i) for i in range(count)]
+
+
+def prayer_moments(
+    day: Day, settings: Settings, jumua_times: Iterable[datetime] = ()
+) -> list[tuple[datetime, str, str]]:
+    """(time, prayer, kind) of every adhan and iqamah of yesterday, today and
+    tomorrow, and of the Jumu'a, for the prayer events."""
+    moments: list[tuple[datetime, str, str]] = []
+    for times in (day.yesterday, day.times, day.tomorrow):
+        for prayer in PRAYERS:
+            at = times[prayer]
+            moments.append((at, prayer, "adhan"))
+            moments.append(
+                (at + timedelta(minutes=settings.iqamah.get(prayer, 10)), prayer, "iqamah")
+            )
+    moments.extend((at, "jumua", "adhan") for at in jumua_times)
+    return sorted(moments)
+
+
+_WEEKDAYS = ("monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday")
+
+
+def day_table(
+    settings: Settings, day: date, tz: ZoneInfo
+) -> dict[str, Any]:
+    """Times of a day for the action ``get_times``: local "HH:MM"."""
+    times = day_times(settings, day, tz)
+    info = hijri_info(day, settings.hijri_offset, settings.month_starts)
+
+    def hhmm(value: datetime) -> str:
+        return value.astimezone(tz).strftime("%H:%M")
+
+    table: dict[str, Any] = {
+        "date": day.isoformat(),
+        "weekday": _WEEKDAYS[day.weekday()],
+        "hijri": f"{info['day']:02d}-{info['month']:02d}-{info['year']}",
+        "hijri_date": info["date_full"],
+        "imsak": hhmm(imsak(times["fajr"], settings.imsak)),
+        **{key: hhmm(value) for key, value in times.items()},
+        "iqamah": {
+            p: hhmm(times[p] + timedelta(minutes=settings.iqamah.get(p, 10)))
+            for p in PRAYERS
+        },
+    }
+    if day.weekday() == 4:
+        table["jumua"] = hhmm(jumua(times, settings, tz))
+    return table
 
 
 def qibla_direction(lat: float, lon: float) -> float:
