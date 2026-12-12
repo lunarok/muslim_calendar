@@ -8,13 +8,15 @@
           "names_language": "Bahasa nama bulan dan peristiwa",
           "hijri_offset": "Selisih tanggal Hijriah (hari)",
           "hijri_day_start": "Awal hari Hijriah",
-          "extra_events": "Peristiwa tambahan"
+          "extra_events": "Peristiwa tambahan",
+          "makruh_fasts": "Hitung puasa makruh"
         },
         "data_description": {
           "names_language": "Untuk status tanggal Hijriah, bulan, peristiwa, dan kalender. Atribut tetap dalam bahasa Inggris, dan nama Arab juga ada di atribut.",
           "hijri_offset": "Tanggal Hijriah dihitung dengan kalender Umm al-Qura. Geser satu atau dua hari jika negara Anda mengikuti rukyat.",
           "hijri_day_start": "Dalam fikih, hari dimulai saat matahari terbenam: tanggal Hijriah berganti saat Magrib, dan malam seperti Lailatul Qadar dimulai sejak petang sebelumnya. Pilih tengah malam agar tanggal Hijriah tetap mengikuti hari Masehi.",
-          "extra_events": "Ditampilkan di kalender dan sensor peristiwa. Yang berulang setiap minggu atau bulan nonaktif secara bawaan agar kalender tidak penuh."
+          "extra_events": "Ditampilkan di kalender dan sensor peristiwa. Yang berulang setiap minggu atau bulan nonaktif secara bawaan agar kalender tidak penuh.",
+          "makruh_fasts": "Hari syak (30 Syakban), serta Jumat atau Sabtu yang dipuasakan sendiri jika bukan puasa sunah: ditandai oleh sensor Puasa haram sebagai makruh. Mazhab berbeda pendapat tentang hari-hari ini."
         }
       },
       "location": {
@@ -100,13 +102,15 @@
           "names_language": "Bahasa nama bulan dan peristiwa",
           "hijri_offset": "Selisih tanggal Hijriah (hari)",
           "hijri_day_start": "Awal hari Hijriah",
-          "extra_events": "Peristiwa tambahan"
+          "extra_events": "Peristiwa tambahan",
+          "makruh_fasts": "Hitung puasa makruh"
         },
         "data_description": {
           "names_language": "Untuk status tanggal Hijriah, bulan, peristiwa, dan kalender. Atribut tetap dalam bahasa Inggris, dan nama Arab juga ada di atribut.",
           "hijri_offset": "Tanggal Hijriah dihitung dengan kalender Umm al-Qura. Geser satu atau dua hari jika negara Anda mengikuti rukyat.",
           "hijri_day_start": "Dalam fikih, hari dimulai saat matahari terbenam: tanggal Hijriah berganti saat Magrib, dan malam seperti Lailatul Qadar dimulai sejak petang sebelumnya. Pilih tengah malam agar tanggal Hijriah tetap mengikuti hari Masehi.",
-          "extra_events": "Ditampilkan di kalender dan sensor peristiwa. Yang berulang setiap minggu atau bulan nonaktif secara bawaan agar kalender tidak penuh."
+          "extra_events": "Ditampilkan di kalender dan sensor peristiwa. Yang berulang setiap minggu atau bulan nonaktif secara bawaan agar kalender tidak penuh.",
+          "makruh_fasts": "Hari syak (30 Syakban), serta Jumat atau Sabtu yang dipuasakan sendiri jika bukan puasa sunah: ditandai oleh sensor Puasa haram sebagai makruh. Mazhab berbeda pendapat tentang hari-hari ini."
         }
       }
     }
@@ -453,6 +457,9 @@
       },
       "fasting_recommended": {
         "name": "Puasa sunah"
+      },
+      "fasting_forbidden": {
+        "name": "Puasa haram"
       },
       "ramadan": {
         "name": "Ramadan"

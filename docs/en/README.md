@@ -68,6 +68,7 @@ reloads to apply a change.
 | **Language of month and event names** | see [§ 5](#5-language-of-hijri-names) |
 | **Hijri date offset** | −2 to +2 days if your country follows the moon sighting |
 | **Hijri day starts at** | **Maghrib** (default for new entries): the Hijri date changes at sunset and nights (Laylat al-Qadr, al-Bara'ah, al-Isra', last ten nights) start the evening before. **Midnight**: behaviour before 2.3, kept for existing entries |
+| **Count disliked fasts** | on by default: the day of doubt and a Friday or a Saturday fasted alone are shown as makruh by the Fasting forbidden sensor. Schools differ on these days |
 | **Additional events** | Tasu'a, Day of Tarwiyah and Days of Tashriq (on by default); white days, Mondays and Thursdays, six days of Shawwal and odd nights of the last ten (off by default, as they come back every week or month) |
 
 Available methods (angles in the [README](../../README.md#calculation-methods)): `isna`, `moonsighting`, `mwl`, `makkah`, `egypt`, `karachi`, `kuwait`, `qatar`, `dubai`, `singapore`, `jakim`, `kemenag`, `france`, `france_15`, `france_18`, `turkey`, `algeria`, `tunisia`, `morocco`, `russia`, `tehran`, `jafari`, `london`, `custom`.
@@ -106,7 +107,8 @@ The card finds the device's entities by itself, even when they are renamed.
 | Makruh time (binary sensor) | on during a makruh time | attribute `current`: `tulu`, `istiwa` or `ghurub` |
 | Qibla direction | degrees from North | |
 | Islamic events (calendar) | events and month starts | Home Assistant calendar |
-| Minutes until iftar, Minutes until imsak | minutes, during Ramadan only (unknown otherwise) | Ramadan countdowns; attribute `time` |
+| Minutes until iftar, Minutes until imsak | minutes until the next Maghrib and the next imsak, every day | countdowns for Ramadan, Sunnah fasts and days made up; attributes `time`, `date`, `ramadan`, `recommended`, `reasons`, `forbidden` |
+| Fasting forbidden (binary sensor) | on on the two Eids and the days of Tashriq (`kind`: `haram`); with the option *Count disliked fasts*, also on the day of doubt (30 Sha'ban) and on a Friday or a Saturday with no Sunnah of its own (`kind`: `makruh`) | attributes `reason`, `kind`, `tomorrow`, `next_date`, `next_reason`, `upcoming` (the coming forbidden days, about a year ahead) |
 | Jumu'a | time of the next Friday prayer (the time set, or Dhuhr) | reminder on Friday |
 | Fasting recommended (binary sensor) | on when fasting today is a Sunnah: Monday, Thursday, white days, Tasu'a, Ashura, first days of Dhu al-Hijjah, Arafat, six days of Shawwal | attributes `reasons`, `tomorrow`, `tomorrow_reasons`; off in Ramadan and on the days when fasting is forbidden (Eids, Tashriq) |
 | Ramadan (binary sensor) | on during Ramadan, from Maghrib of the eve when the day starts at Maghrib | attributes `day`, `last_ten_nights`, `fasting_today`, `fasting_tomorrow` |

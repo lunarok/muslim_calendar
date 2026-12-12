@@ -69,6 +69,7 @@ L'intégration se recharge pour appliquer un changement.
 | **Langue des noms de mois et d'événements** | voir [§ 5](#5-langue-des-noms-hégiriens) |
 | **Décalage de la date hégirienne** | −2 à +2 jours si votre pays suit l'observation de la lune |
 | **Début du jour hégirien** | **Maghrib** (par défaut pour les nouvelles entrées) : la date hégirienne change au coucher du soleil et les nuits (Laylat al-Qadr, al-Barā'a, al-Isrā', dix dernières nuits) commencent la veille au soir. **Minuit** : comportement d'avant la 2.3, conservé pour les entrées existantes |
+| **Compter les jeûnes déconseillés** | activé par défaut : le jour du doute et le vendredi ou le samedi jeûnés seuls sont signalés makrouh par le capteur Jeûne interdit. Les écoles divergent sur ces jours |
 | **Événements supplémentaires** | Tasu'a, jour de Tarwiya et jours de Tachriq (activés par défaut) ; jours blancs, lundis et jeudis, six jours de Chawwal et nuits impaires des dix dernières (désactivés par défaut, car ils reviennent chaque semaine ou chaque mois) |
 
 Méthodes disponibles (angles dans le [README](../../README.md#calculation-methods)) : `isna`, `moonsighting`, `mwl`, `makkah`, `egypt`, `karachi`, `kuwait`, `qatar`, `dubai`, `singapore`, `jakim`, `kemenag`, `france`, `france_15`, `france_18`, `turkey`, `algeria`, `tunisia`, `morocco`, `russia`, `tehran`, `jafari`, `london`, `custom`.
@@ -108,7 +109,8 @@ La carte retrouve seule les entités de l'appareil, même renommées.
 | Moment makruh (capteur binaire) | activé pendant un moment makruh | attribut `current` : `tulu`, `istiwa` ou `ghurub` |
 | Direction de la qibla | degrés depuis le nord | |
 | Événements islamiques (calendrier) | événements et débuts de mois | calendrier de Home Assistant |
-| Minutes avant l'iftar, Minutes avant l'imsak | minutes, pendant le Ramadan seulement (inconnu sinon) | comptes à rebours du Ramadan ; attribut `time` |
+| Minutes avant l'iftar, Minutes avant l'imsak | minutes jusqu'au prochain Maghrib et au prochain imsak, tous les jours | comptes à rebours pour le Ramadan, les jeûnes sunna et les jours rattrapés ; attributs `time`, `date`, `ramadan`, `recommended`, `reasons`, `forbidden` |
+| Jeûne interdit (capteur binaire) | activé les deux Aïds et les jours de Tachriq (`kind` : `haram`) ; avec l'option *Compter les jeûnes déconseillés*, aussi le jour du doute (30 Chaabane) et un vendredi ou un samedi sans jeûne sunna propre (`kind` : `makruh`) | attributs `reason`, `kind`, `tomorrow`, `next_date`, `next_reason`, `upcoming` (les prochains jours interdits, sur environ un an) |
 | Jumu'a | heure de la prochaine prière du vendredi (l'heure réglée, sinon Dhuhr) | rappel le vendredi |
 | Jeûne recommandé (capteur binaire) | activé quand jeûner aujourd'hui est sunna : lundi, jeudi, jours blancs, Tasu'a, Achoura, premiers jours de Dhou al-Hijja, Arafat, six jours de Chawwal | attributs `reasons`, `tomorrow`, `tomorrow_reasons` ; désactivé pendant le Ramadan et les jours où le jeûne est interdit (Aïds, Tachriq) |
 | Ramadan (capteur binaire) | activé pendant le Ramadan, dès le Maghrib de la veille si le jour commence au Maghrib | attributs `day`, `last_ten_nights`, `fasting_today`, `fasting_tomorrow` |

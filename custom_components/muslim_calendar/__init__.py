@@ -28,6 +28,7 @@ from .const import (
     CONF_HIJRI_OFFSET,
     CONF_LEGACY_IDS,
     CONF_LOCATION,
+    CONF_MAKRUH_FASTS,
     CONF_METHOD,
     CONF_MONTH_STARTS,
     CONF_NAMES_LANGUAGE,
@@ -59,7 +60,13 @@ PLATFORMS: list[Platform] = [
 VERSION = 2
 MINOR_VERSION = 1
 # Settings shared by the locations, moved to the options of the entry.
-SHARED_KEYS = (CONF_NAMES_LANGUAGE, CONF_HIJRI_OFFSET, CONF_HIJRI_DAY_START, CONF_EXTRA_EVENTS)
+SHARED_KEYS = (
+    CONF_NAMES_LANGUAGE,
+    CONF_HIJRI_OFFSET,
+    CONF_HIJRI_DAY_START,
+    CONF_EXTRA_EVENTS,
+    CONF_MAKRUH_FASTS,
+)
 # Internal keys of an entry of 2.4 that don't go into the location.
 _ENTRY_ONLY_KEYS = (*SHARED_KEYS, CONF_MONTH_STARTS, CONF_LEGACY_IDS)
 

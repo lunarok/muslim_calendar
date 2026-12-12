@@ -35,6 +35,9 @@ CONF_LEGACY_IDS = "legacy_unique_ids"
 # Version 2.5: one entry, one subentry per location.
 # Shared settings, in entry.options: one Hijri calendar for the household.
 CONF_EXTRA_EVENTS = "extra_events"
+# Disliked (makruh) fasts: day of doubt, Friday or Saturday alone.
+CONF_MAKRUH_FASTS = "makruh_fasts"
+DEFAULT_MAKRUH_FASTS = True
 # Location settings, in the data of each subentry.
 SUBENTRY_LOCATION = "location"
 CONF_NAME = "name"

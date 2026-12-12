@@ -33,6 +33,20 @@ def _iso(value: datetime | None) -> str | None:
     return value.isoformat() if value else None
 
 
+def _countdown_attrs(at: datetime | None, fast: dict[str, Any] | None) -> dict[str, Any]:
+    """Time of the iftar or imsak, and what the fast of that day is."""
+    fast = fast or {}
+    return {
+        "time": _iso(at),
+        "date": fast.get("date"),
+        "ramadan": fast.get("ramadan", False),
+        "recommended": fast.get("recommended", False),
+        "reasons": fast.get("reasons", []),
+        "forbidden": fast.get("forbidden", False),
+        "disliked": fast.get("disliked", False),
+    }
+
+
 def _hijri_date(data: Data, key: str) -> str:
     info = data[key]
     return names.hijri_date(info["day"], info["month"], info["year"], data["names_language"])
@@ -246,7 +260,7 @@ SENSORS: tuple[MuslimCalendarSensorDescription, ...] = (
         ),
         attrs_fn=_events_attrs,
     ),
-    # 2.5: Ramadan countdowns (unknown outside Ramadan) and Jumu'a.
+    # 2.5: countdowns to the next iftar and imsak, every day, and Jumu'a.
     MuslimCalendarSensorDescription(
         key="iftar",
         translation_key="iftar",
@@ -255,7 +269,7 @@ SENSORS: tuple[MuslimCalendarSensorDescription, ...] = (
         device_class=SensorDeviceClass.DURATION,
         native_unit_of_measurement=UnitOfTime.MINUTES,
         value_fn=lambda data: data["iftar_minutes"],
-        attrs_fn=lambda data: {"time": _iso(data["iftar"])},
+        attrs_fn=lambda data: _countdown_attrs(data["iftar"], data["iftar_fast"]),
     ),
     MuslimCalendarSensorDescription(
         key="suhur",
@@ -265,7 +279,7 @@ SENSORS: tuple[MuslimCalendarSensorDescription, ...] = (
         device_class=SensorDeviceClass.DURATION,
         native_unit_of_measurement=UnitOfTime.MINUTES,
         value_fn=lambda data: data["imsak_minutes"],
-        attrs_fn=lambda data: {"time": _iso(data["imsak_next"])},
+        attrs_fn=lambda data: _countdown_attrs(data["imsak_next"], data["imsak_fast"]),
     ),
     MuslimCalendarSensorDescription(
         key="jumua",

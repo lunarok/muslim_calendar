@@ -126,6 +126,8 @@ class Settings:
     extra_events: frozenset[str] = frozenset()
     # Time of the Jumu'a set by the mosque, or None for the time of Dhuhr.
     jumua_time: time | None = None
+    # Count the disliked fasts (day of doubt, Friday or Saturday alone).
+    makruh_fasts: bool = True
 
 
 def _parameters(settings: Settings) -> tuple[CalculationParameters, float | None]:
@@ -586,8 +588,23 @@ def calendar_items(
 _FORBIDDEN_FAST = {(10, 1): "eid_al_fitr", (12, 10): "eid_al_adha"}
 
 
+def _makruh_fast(day: date, h: HijriDate) -> str | None:
+    """Disliked fast of a day with no Sunnah of its own: the day of doubt
+    (30 Sha'ban), or a Friday or a Saturday fasted alone."""
+    if h.month == 8 and h.day == 30:
+        return "day_of_doubt"
+    if day.weekday() == 4:
+        return "friday_alone"
+    if day.weekday() == 5:
+        return "saturday_alone"
+    return None
+
+
 def fasting(
-    day: date, offset: int = 0, month_starts: MonthStarts | None = None
+    day: date,
+    offset: int = 0,
+    month_starts: MonthStarts | None = None,
+    makruh: bool = True,
 ) -> dict[str, Any]:
     """Fasting on the daytime of a Gregorian day.
 
@@ -595,7 +612,10 @@ def fasting(
     ``thursday``, ``white_days`` (13-15), ``tasua``, ``ashura``,
     ``dhu_al_hijjah`` (1-8), ``arafat``, ``six_shawwal`` (2-30 Shawwal).
     Ramadan is obligatory, not recommended; the Eids and Tashriq are
-    forbidden. The fast is the daytime, so the Hijri date of the Gregorian
+    forbidden. With ``makruh``, a day with no Sunnah of its own is
+    ``disliked`` when it is the day of doubt (30 Sha'ban) or a Friday or a
+    Saturday (fasted alone: with the day before or after it is not, which
+    can't be known here). The fast is the daytime, so the Hijri date of the Gregorian
     day is used, whatever the start of the Hijri day.
     """
     h = hijri(day, offset, month_starts)
@@ -620,6 +640,11 @@ def fasting(
             reasons.append("arafat")
         if h.month == 10 and h.day >= 2:
             reasons.append("six_shawwal")
+    disliked = (
+        _makruh_fast(day, h)
+        if makruh and h.month != 9 and forbidden is None and not reasons
+        else None
+    )
     return {
         "date": day.isoformat(),
         "hijri": f"{h.day:02d}-{h.month:02d}-{h.year}",
@@ -629,7 +654,37 @@ def fasting(
         "reasons": reasons,
         "forbidden": forbidden is not None,
         "forbidden_reason": forbidden,
+        "disliked": disliked is not None,
+        "disliked_reason": disliked,
     }
+
+
+def forbidden_days(
+    start: date,
+    days: int = 400,
+    offset: int = 0,
+    month_starts: MonthStarts | None = None,
+    makruh: bool = True,
+) -> list[dict[str, str]]:
+    """Days from ``start`` on when fasting is forbidden (``kind`` ``haram``):
+    ``eid_al_fitr``, ``eid_al_adha`` and ``tashriq`` (11-13 Dhu al-Hijjah);
+    with ``makruh``, also the day of doubt (``kind`` ``makruh``). Fridays and
+    Saturdays fasted alone come back every week: they are not listed."""
+    result = []
+    for i in range(days):
+        day = start + timedelta(days=i)
+        try:
+            h = hijri(day, offset, month_starts)
+        except (OverflowError, ValueError):
+            continue
+        reason = _FORBIDDEN_FAST.get((h.month, h.day))
+        if h.month == 12 and 11 <= h.day <= 13:
+            reason = "tashriq"
+        if reason:
+            result.append({"date": day.isoformat(), "reason": reason, "kind": "haram"})
+        elif makruh and h.month == 8 and h.day == 30:
+            result.append({"date": day.isoformat(), "reason": "day_of_doubt", "kind": "makruh"})
+    return result
 
 
 def sacred_nights(
