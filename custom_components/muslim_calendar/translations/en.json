@@ -454,6 +454,9 @@
       "fasting_recommended": {
         "name": "Fasting recommended"
       },
+      "fasting_forbidden": {
+        "name": "Fasting forbidden"
+      },
       "ramadan": {
         "name": "Ramadan"
       },

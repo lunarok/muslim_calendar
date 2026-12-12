@@ -108,7 +108,8 @@ La carte retrouve seule les entités de l'appareil, même renommées.
 | Moment makruh (capteur binaire) | activé pendant un moment makruh | attribut `current` : `tulu`, `istiwa` ou `ghurub` |
 | Direction de la qibla | degrés depuis le nord | |
 | Événements islamiques (calendrier) | événements et débuts de mois | calendrier de Home Assistant |
-| Minutes avant l'iftar, Minutes avant l'imsak | minutes, pendant le Ramadan seulement (inconnu sinon) | comptes à rebours du Ramadan ; attribut `time` |
+| Minutes avant l'iftar, Minutes avant l'imsak | minutes jusqu'au prochain Maghrib et au prochain imsak, tous les jours | comptes à rebours pour le Ramadan, les jeûnes sunna et les jours rattrapés ; attributs `time`, `date`, `ramadan`, `recommended`, `reasons`, `forbidden` |
+| Jeûne interdit (capteur binaire) | activé les deux Aïds et les jours de Tachriq | attributs `reason`, `tomorrow`, `next_date`, `next_reason`, `upcoming` (les prochains jours interdits, sur environ un an) |
 | Jumu'a | heure de la prochaine prière du vendredi (l'heure réglée, sinon Dhuhr) | rappel le vendredi |
 | Jeûne recommandé (capteur binaire) | activé quand jeûner aujourd'hui est sunna : lundi, jeudi, jours blancs, Tasu'a, Achoura, premiers jours de Dhou al-Hijja, Arafat, six jours de Chawwal | attributs `reasons`, `tomorrow`, `tomorrow_reasons` ; désactivé pendant le Ramadan et les jours où le jeûne est interdit (Aïds, Tachriq) |
 | Ramadan (capteur binaire) | activé pendant le Ramadan, dès le Maghrib de la veille si le jour commence au Maghrib | attributs `day`, `last_ten_nights`, `fasting_today`, `fasting_tomorrow` |

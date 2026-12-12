@@ -454,6 +454,9 @@
       "fasting_recommended": {
         "name": "Jeûne recommandé"
       },
+      "fasting_forbidden": {
+        "name": "Jeûne interdit"
+      },
       "ramadan": {
         "name": "Ramadan"
       },

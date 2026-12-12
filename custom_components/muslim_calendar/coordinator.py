@@ -265,21 +265,19 @@ class MuslimCalendarCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         # Ramadan follows the Hijri date of now (from Maghrib of the eve
         # when the day starts at Maghrib); the fast follows the daytime.
         fasts = static["fasting"]
-        iftar = next(
-            (
-                times["maghrib"]
-                for fast, times in fasts
-                if fast["ramadan"] and times["maghrib"] > now
-            ),
-            None,
+        # Countdowns to the next iftar and imsak, every day: Ramadan, Sunnah
+        # fasts or days made up. ``fast`` is the day of that fast.
+        iftar_fast, iftar = next(
+            ((fast, times["maghrib"]) for fast, times in fasts if times["maghrib"] > now),
+            (None, None),
         )
-        suhur_end = next(
+        imsak_fast, suhur_end = next(
             (
-                calc.imsak(times["fajr"], settings.imsak)
+                (fast, calc.imsak(times["fajr"], settings.imsak))
                 for fast, times in fasts
-                if fast["ramadan"] and calc.imsak(times["fajr"], settings.imsak) > now
+                if calc.imsak(times["fajr"], settings.imsak) > now
             ),
-            None,
+            (None, None),
         )
         nights = [n for n in static["sacred_nights"] if n["start"] <= now < n["end"]]
         jumua = next(
@@ -295,7 +293,9 @@ class MuslimCalendarCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             "ramadan": infos[hijri_day]["month"] == 9,
             "iftar": iftar,
             "iftar_minutes": _minutes_until(iftar, now),
+            "iftar_fast": iftar_fast,
             "imsak_next": suhur_end,
+            "imsak_fast": imsak_fast,
             "imsak_minutes": _minutes_until(suhur_end, now),
             "sacred_night": nights[0] if nights else None,
             "jumua": jumua,
@@ -468,6 +468,9 @@ def _compute_static(
         "all_events": events,
         "fasting": fasting,
         "sacred_nights": nights,
+        "forbidden_days": calc.forbidden_days(
+            today, offset=settings.hijri_offset, month_starts=settings.month_starts
+        ),
         "jumua_times": jumua_times,
         "prayer_moments": calc.prayer_moments(
             day, settings, [at for at in jumua_times if at.date() <= today + timedelta(days=1)]

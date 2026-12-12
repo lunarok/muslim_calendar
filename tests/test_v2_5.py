@@ -263,11 +263,11 @@ async def test_ramadan_and_iftar(
     assert ramadan.state == "on"
     assert ramadan.attributes["day"] == 22
     assert ramadan.attributes["last_ten_nights"] is True
-    iftar = _state(hass, "sensor", f"{home}_ramadan_iftar")
+    iftar = _state(hass, "sensor", f"{home}_iftar_countdown")
     maghrib = dt_util.parse_datetime(iftar.attributes["time"])
     assert maghrib.date() == date(2027, 3, 1)
     assert int(iftar.state) == round((maghrib - dt_util.now()).total_seconds() / 60)
-    imsak = _state(hass, "sensor", f"{home}_ramadan_imsak")
+    imsak = _state(hass, "sensor", f"{home}_imsak_countdown")
     assert dt_util.parse_datetime(imsak.attributes["time"]).date() == date(2027, 3, 2)
     assert _state(hass, "binary_sensor", f"{home}_fasting_recommended").state == "off"
 
@@ -275,8 +275,8 @@ async def test_ramadan_and_iftar(
 async def test_ramadan_starts_at_maghrib_of_the_eve(
     hass: HomeAssistant, time_zone, freezer: FrozenDateTimeFactory
 ) -> None:
-    """7 February 2027: Ramadan starts at Maghrib (first Tarawih); no
-    countdown before the first fast but the imsak of tomorrow."""
+    """7 February 2027: Ramadan starts at Maghrib (first Tarawih); the next
+    imsak is the one of the first fast."""
     tz = dt_util.get_default_time_zone()
     freezer.move_to(datetime(2027, 2, 7, 12, 0, tzinfo=tz))
     entry = _entry(hass, ("Home", LOCATION))
@@ -284,23 +284,69 @@ async def test_ramadan_starts_at_maghrib_of_the_eve(
     home = _sub(entry, "Home")
     assert _state(hass, "binary_sensor", f"{home}_ramadan").state == "off"
     assert _state(hass, "binary_sensor", f"{home}_ramadan").attributes["fasting_tomorrow"] is True
-    iftar = _state(hass, "sensor", f"{home}_ramadan_iftar")
-    assert dt_util.parse_datetime(iftar.attributes["time"]).date() == date(2027, 2, 8)
+    iftar = _state(hass, "sensor", f"{home}_iftar_countdown")
+    assert iftar.attributes["ramadan"] is False
+    imsak = _state(hass, "sensor", f"{home}_imsak_countdown")
+    assert imsak.attributes["date"] == "2027-02-08"
+    assert imsak.attributes["ramadan"] is True
     freezer.move_to(datetime(2027, 2, 7, 20, 0, tzinfo=tz))
     async_fire_time_changed(hass)
     await hass.async_block_till_done()
     assert _state(hass, "binary_sensor", f"{home}_ramadan").state == "on"
 
 
-async def test_no_countdown_outside_ramadan(
+async def test_countdowns_every_day(
     hass: HomeAssistant, time_zone, freezer: FrozenDateTimeFactory
 ) -> None:
-    freezer.move_to(datetime(2026, 12, 1, 12, 0, tzinfo=dt_util.get_default_time_zone()))
+    """Outside Ramadan too (Sunnah fasts, days made up): after Maghrib the next
+    iftar is tomorrow's."""
+    tz = dt_util.get_default_time_zone()
+    freezer.move_to(datetime(2026, 12, 1, 18, 0, tzinfo=tz))
     entry = _entry(hass, ("Home", LOCATION))
     await _setup(hass, entry)
     home = _sub(entry, "Home")
-    assert _state(hass, "sensor", f"{home}_ramadan_iftar").state == "unknown"
+    iftar = _state(hass, "sensor", f"{home}_iftar_countdown")
+    assert dt_util.parse_datetime(iftar.attributes["time"]).date() == date(2026, 12, 2)
+    assert iftar.attributes["ramadan"] is False
+    assert int(iftar.state) > 0
+    imsak = _state(hass, "sensor", f"{home}_imsak_countdown")
+    assert imsak.attributes["date"] == "2026-12-02"
     assert _state(hass, "binary_sensor", f"{home}_ramadan").state == "off"
+
+
+async def test_fasting_forbidden(
+    hass: HomeAssistant, time_zone, freezer: FrozenDateTimeFactory
+) -> None:
+    """Eid al-Adha 1448 is 16 May 2027, then three days of Tashriq."""
+    tz = dt_util.get_default_time_zone()
+    freezer.move_to(datetime(2027, 5, 15, 12, 0, tzinfo=tz))
+    entry = _entry(hass, ("Home", LOCATION))
+    await _setup(hass, entry)
+    home = _sub(entry, "Home")
+    forbidden = _state(hass, "binary_sensor", f"{home}_fasting_forbidden")
+    assert forbidden.state == "off"
+    assert forbidden.attributes["tomorrow"] is True
+    assert forbidden.attributes["tomorrow_reason"] == "eid_al_adha"
+    assert forbidden.attributes["next_date"] == "2027-05-16"
+    assert [d["date"] for d in forbidden.attributes["upcoming"][:4]] == [
+        "2027-05-16", "2027-05-17", "2027-05-18", "2027-05-19",
+    ]
+    assert forbidden.attributes["upcoming"][1]["reason"] == "tashriq"
+
+    freezer.move_to(datetime(2027, 5, 16, 12, 0, tzinfo=tz))
+    async_fire_time_changed(hass)
+    await hass.async_block_till_done()
+    forbidden = _state(hass, "binary_sensor", f"{home}_fasting_forbidden")
+    assert forbidden.state == "on"
+    assert forbidden.attributes["reason"] == "eid_al_adha"
+    assert forbidden.attributes["next_date"] == "2027-05-17"
+
+
+def test_forbidden_days_of_a_year() -> None:
+    days = calc.forbidden_days(date(2027, 1, 1), 365)
+    assert {d["reason"] for d in days} == {"eid_al_fitr", "eid_al_adha", "tashriq"}
+    assert len(days) == 5
+    assert days[0] == {"date": "2027-03-09", "reason": "eid_al_fitr"}
 
 
 async def test_sacred_night(

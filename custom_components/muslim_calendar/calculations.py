@@ -632,6 +632,29 @@ def fasting(
     }
 
 
+def forbidden_days(
+    start: date,
+    days: int = 400,
+    offset: int = 0,
+    month_starts: MonthStarts | None = None,
+) -> list[dict[str, str]]:
+    """Days from ``start`` on when fasting is forbidden: ``eid_al_fitr``,
+    ``eid_al_adha`` and ``tashriq`` (11-13 Dhu al-Hijjah)."""
+    result = []
+    for i in range(days):
+        day = start + timedelta(days=i)
+        try:
+            h = hijri(day, offset, month_starts)
+        except (OverflowError, ValueError):
+            continue
+        reason = _FORBIDDEN_FAST.get((h.month, h.day))
+        if h.month == 12 and 11 <= h.day <= 13:
+            reason = "tashriq"
+        if reason:
+            result.append({"date": day.isoformat(), "reason": reason})
+    return result
+
+
 def sacred_nights(
     day: Day, events: Iterable[dict[str, Any]]
 ) -> list[dict[str, Any]]:

@@ -23,6 +23,7 @@ async def async_setup_entry(
             [
                 MakruhTimeSensor(coordinator),
                 FastingRecommendedSensor(coordinator),
+                FastingForbiddenSensor(coordinator),
                 RamadanSensor(coordinator),
                 SacredNightSensor(coordinator),
             ],
@@ -90,6 +91,43 @@ class FastingRecommendedSensor(MuslimCalendarEntity, BinarySensorEntity):
             "tomorrow": tomorrow["recommended"],
             "tomorrow_reasons": tomorrow["reasons"],
             "tomorrow_forbidden": tomorrow["forbidden"],
+        }
+
+
+class FastingForbiddenSensor(MuslimCalendarEntity, BinarySensorEntity):
+    """On on the days when fasting is forbidden: the two Eids and the days
+    of Tashriq (11-13 Dhu al-Hijjah).
+
+    ``reason`` says which; ``next_date`` / ``next_reason`` and ``upcoming``
+    (about a year ahead) list the coming ones.
+    """
+
+    _attr_icon = "mdi:food-off-outline"
+
+    def __init__(self, coordinator: MuslimCalendarCoordinator) -> None:
+        """Initialize."""
+        super().__init__(coordinator, "fasting_forbidden", "fasting_forbidden")
+
+    @property
+    def is_on(self) -> bool:
+        """Return True if fasting today is forbidden."""
+        today, _ = self.coordinator.data["fasting"][0]
+        return today["forbidden"]
+
+    @property
+    def extra_state_attributes(self) -> dict[str, Any]:
+        """Reason today, tomorrow, and the coming forbidden days."""
+        data = self.coordinator.data
+        (today, _), (tomorrow, _) = data["fasting"]
+        upcoming = [d for d in data["forbidden_days"] if d["date"] > today["date"]]
+        nxt = upcoming[0] if upcoming else {}
+        return {
+            "reason": today["forbidden_reason"],
+            "tomorrow": tomorrow["forbidden"],
+            "tomorrow_reason": tomorrow["forbidden_reason"],
+            "next_date": nxt.get("date"),
+            "next_reason": nxt.get("reason"),
+            "upcoming": upcoming,
         }
 
 

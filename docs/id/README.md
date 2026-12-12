@@ -107,7 +107,8 @@ Kartu menemukan entitas perangkat sendiri, meskipun namanya diubah.
 | Waktu makruh (sensor biner) | aktif saat waktu makruh | atribut `current`: `tulu`, `istiwa`, atau `ghurub` |
 | Arah kiblat | derajat dari utara | |
 | Hari besar Islam (kalender) | hari besar dan awal bulan | kalender Home Assistant |
-| Menit menuju berbuka, Menit menuju imsak | menit, hanya saat Ramadan (tidak diketahui di luar itu) | hitung mundur Ramadan; atribut `time` |
+| Menit menuju berbuka, Menit menuju imsak | menit menuju Magrib dan imsak berikutnya, setiap hari | hitung mundur untuk Ramadan, puasa sunah, dan qada; atribut `time`, `date`, `ramadan`, `recommended`, `reasons`, `forbidden` |
+| Puasa haram (sensor biner) | aktif pada dua hari raya dan hari Tasyrik | atribut `reason`, `tomorrow`, `next_date`, `next_reason`, `upcoming` (hari terlarang berikutnya, sekitar setahun ke depan) |
 | Jumat | waktu salat Jumat berikutnya (waktu yang diatur, atau Zuhur) | pengingat hari Jumat |
 | Puasa sunah (sensor biner) | aktif jika puasa hari ini sunah: Senin, Kamis, Ayyamul Bidh, Tasua, Asyura, awal Zulhijah, Arafah, enam hari Syawal | atribut `reasons`, `tomorrow`, `tomorrow_reasons`; nonaktif saat Ramadan dan pada hari terlarang berpuasa (Id, Tasyrik) |
 | Ramadan (sensor biner) | aktif selama Ramadan, sejak Magrib malam sebelumnya jika hari dimulai saat Magrib | atribut `day`, `last_ten_nights`, `fasting_today`, `fasting_tomorrow` |

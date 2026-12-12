@@ -454,6 +454,9 @@
       "fasting_recommended": {
         "name": "Puasa sunah"
       },
+      "fasting_forbidden": {
+        "name": "Puasa haram"
+      },
       "ramadan": {
         "name": "Ramadan"
       },

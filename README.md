@@ -21,7 +21,7 @@ It ships with its own Lovelace card, loaded automatically: no resource to add by
 - **Month and event names** in English, Arabic, French or Indonesian
 - **Islamic events** and **Hijri month starts**, as sensors and as a native **calendar**, with optional additional events (Tasu'a, Tarwiyah, Tashriq, white days, Mondays and Thursdays, six days of Shawwal, odd nights)
 - **Prayer events** at each adhan and iqamah (`muslim_calendar_prayer` and event entities), and **Jumu'a**
-- **Fasting** (recommended days), **Ramadan** (with iftar and imsak countdowns) and **sacred nights** binary sensors
+- **Fasting** (recommended and forbidden days, with the coming ones), **Ramadan** and **sacred nights** binary sensors, and **iftar and imsak countdowns** every day
 - **Actions** `get_times` (timetable of a day, a month or a year) and `get_hijri`
 - **Qibla direction**
 - **Card**: prayer times, next prayer, Hijri date, next events and Qibla compass
@@ -148,7 +148,8 @@ Entity names follow the language of Home Assistant. The states of the Hijri date
 | Next months | next Hijri month | `next_month_name`, `month_<month>` (start dates) |
 | Events | next event | `next_event_name`, `next_event_date`, `next_event_hijri`, `next_event_arabic`, `next_event_start`, `next_event_end`, `next_event_night`, `event_<event>` |
 | Makruh time (binary sensor) | `on` in a makruh slot | `current` (`tulu`, `istiwa`, `ghurub` or none), `tulu_start` … `ghurub_end` (ISO) |
-| Minutes until iftar, Minutes until imsak | minutes, in Ramadan only | `time` |
+| Minutes until iftar, Minutes until imsak | minutes until the next Maghrib and imsak, every day | `time`, `date`, `ramadan`, `recommended`, `reasons`, `forbidden` |
+| Fasting forbidden (binary sensor) | `on` on the two Eids and the days of Tashriq | `reason`, `tomorrow`, `tomorrow_reason`, `next_date`, `next_reason`, `upcoming` |
 | Jumu'a | next Friday prayer (time set, or Dhuhr) | |
 | Fasting recommended (binary sensor) | `on` when fasting today is a Sunnah | `reasons`, `forbidden`, `forbidden_reason`, `tomorrow`, `tomorrow_reasons`, `tomorrow_forbidden` |
 | Ramadan (binary sensor) | `on` in Ramadan (from Maghrib of the eve when the day starts at Maghrib) | `day`, `last_ten_nights`, `fasting_today`, `fasting_day`, `fasting_tomorrow` |

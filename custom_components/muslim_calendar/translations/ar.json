@@ -454,6 +454,9 @@
       "fasting_recommended": {
         "name": "صيام مستحب"
       },
+      "fasting_forbidden": {
+        "name": "صيام محرّم"
+      },
       "ramadan": {
         "name": "رمضان"
       },
