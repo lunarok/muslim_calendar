@@ -50,6 +50,11 @@ dan peristiwa tambahan. Integrasi dimuat ulang untuk menerapkan perubahan.
 > ID unik, dan atribut tidak berubah. Pengaturan bersama diambil dari entri
 > pertama.
 
+**Tambah aksi salat** (3.0), di halaman yang sama, membuat aturan yang
+menjalankan aksi pada waktu salat di suatu lokasi (lampu, tirai, TV…):
+lihat [§ 6](#6-otomasi-azan-dan-lainnya). Bagian **Notifikasi** di lokasi
+mengirim pesan teks saat azan.
+
 | Pengaturan lokasi | Saran |
 |---|---|
 | **Nama** | misalnya *Rumah*, atau nama Anda untuk ponsel; entitas diberi nama ini |
@@ -180,6 +185,104 @@ Speaker yang mendukung pengumuman (Sonos, Music Assistant, ESPHome, Google
 Cast…) menjeda musiknya lalu melanjutkannya. Pemutar lain yang sedang
 memutar akan dijeda, dan tetap dijeda.
 
+### Aksi di setiap waktu salat (3.0, tanpa otomasi)
+
+Di halaman integrasi, **Tambah aksi salat** membuat sebuah aturan:
+**lokasi**, **salat** (Subuh, Terbit, Zuhur, Asar, Magrib, Isya, atau
+Jumat), **momen**, dan **aksi**. Momennya adalah azan, ikamah (untuk lima
+salat), atau **sebelum atau sesudah salat** dengan **selisih** dalam menit
+dari azan (−15: seperempat jam sebelum Magrib; 30: Isya + 30 menit). Aksi
+ditulis di editor skrip: lampu, adegan, skrip, `automation.turn_on`,
+kondisi, jeda… Terbit tidak punya azan, tetapi saat itulah tirai dibuka
+atau lampu subuh dimatikan.
+
+Tambahkan aturan sebanyak yang Anda mau, beberapa per salat bila perlu;
+masing-masing diubah atau dihapus dari menu ⋮-nya. Aksi berjalan
+**bersamaan dengan azan**, di latar belakang: tidak pernah menundanya, dan
+aksi yang gagal dicatat di log tanpa menghentikan azan, notifikasi, atau
+aksi berikutnya. Dengan **Hanya jika azan salat itu aktif** (dicentang
+secara bawaan), sakelar **Azan Subuh** sebuah kamar juga mematikan aksinya.
+Seperti peristiwa salat, salat yang lewat saat Home Assistant mati tidak
+memicu apa pun saat dinyalakan.
+
+Contoh: menyalakan lampu teras saat Magrib dan mematikannya pada Isya + 30
+menit, dua aturan dengan aksi berikut:
+
+```yaml
+# Magrib · azan
+- action: light.turn_on
+  target:
+    entity_id: light.teras
+# Isya, selisih 30
+- action: light.turn_off
+  target:
+    entity_id: light.teras
+```
+
+Variabel templat: `prayer` (`fajr` … `isha`, `shuruq`, `jumua`),
+`prayer_name` (nama terjemahan), `prayer_label` (ikon dan nama, misalnya
+`🌇 Magrib`), `kind` (`adhan`, `iqamah`, `offset`), `offset`, `time` (waktu
+salat), `at` (waktu momen: ikamah, atau salat yang digeser), `location`,
+`adhan_enabled`, `hijri_date`, dan `next_prayer` (`prayer`, `name`,
+`time`). Jumlah eksekusi, eksekusi terakhir, dan galat terakhir setiap
+aturan ada di diagnostik integrasi; setiap eksekusi muncul di buku log
+dengan nama aturannya.
+
+> **Tirai dan gorden yang mengikuti matahari** (Adaptive Cover Pro dan
+> integrasi serupa): perintah langsung `cover.close_cover` dianggap
+> **penimpaan manual**, yang menangguhkan otomatisasi untuk sementara.
+> Lewati integrasi tirainya: matikan kontrol otomatisnya lalu tutup, tekan
+> tombol "terapkan posisi", atau panggil skrip Anda sendiri yang melakukan
+> salah satunya:
+>
+> ```yaml
+> # Magrib · azan: tutup tanpa penimpaan manual
+> - action: switch.turn_off          # kontrol otomatis tirai
+>   target:
+>     entity_id: switch.tirai_ruang_tamu_automatic_control
+> - action: cover.close_cover
+>   target:
+>     entity_id: cover.tirai_ruang_tamu
+> # Subuh: serahkan kembali ke otomatisasi
+> - action: switch.turn_on
+>   target:
+>     entity_id: switch.tirai_ruang_tamu_automatic_control
+> ```
+>
+> Nama entitas bergantung pada integrasi tirai Anda.
+
+### Notifikasi teks saat azan (3.0)
+
+Bagian **Notifikasi** di lokasi mengirim pesan saat azan:
+
+- **Entitas notifikasi**: satu atau beberapa entitas `notify` (dikirim
+  dengan `notify.send_message`: Telegram, aplikasi seluler, e-mail… jika
+  integrasinya membuat entitas notify);
+- **Atau sebuah aksi**: skrip Anda sendiri, atau `telegram_bot.send_message`
+  dengan opsi; teksnya ada di variabel `message`;
+- **Kapan**: azan atau ikamah setiap salat. Bawaan: azan lima salat, tanpa
+  Jumat (azan Zuhur sudah berbunyi hari Jumat), dan hanya jika azan salat
+  itu aktif;
+- **Pesan saat azan** (bawaan
+  `🕌 Adhan · {{ prayer_label }} · {{ time.strftime('%H:%M') }}`) dan
+  **pesan saat ikamah**, dengan variabel di atas;
+- **Tambahkan nama Indonesia dan Malaysia**: `🌌 Fajr (Subuh)`,
+  `☀️ Dhuhr (Zuhur)`, `🌙 Isha (Isya)` (jika bahasa nama sudah Indonesia,
+  nama tidak diulang);
+- **Pengingat sebelum azan** (dalam menit, 0: tidak ada) dan pesannya;
+- **Jadwal hari ini pada pukul**: jam untuk mengirim jadwal hari itu dalam
+  satu pesan.
+
+Pesan dikirim di latar belakang tanpa menunda azan, dan pengiriman yang
+gagal dicoba lagi (3 kali, jeda 10 detik).
+
+### Menjeda TV selama azan (3.0)
+
+Di bagian **Azan**, **Pemutar lain yang dijeda** menjeda setiap pemutar ini
+(TV, speaker lain) jika sedang memutar saat azan. Dengan **Lanjutkan
+setelah azan**, pemutar itu diputar lagi saat azan selesai (paling lama 7
+menit); jika tidak, tetap dijeda dan dilanjutkan secara manual.
+
 ### Azan dengan peristiwa salat (paling sederhana)
 
 Setiap azan dan ikamah, integrasi memicu peristiwa `muslim_calendar_prayer`
@@ -212,6 +315,26 @@ triggers:
     event_type: muslim_calendar_prayer
     event_data:
       kind: iqamah
+```
+
+### Pengingat puasa pada malam sebelumnya
+
+```yaml
+alias: "Puasa sunah besok"
+triggers:
+  - trigger: time
+    at: "21:00:00"
+conditions:
+  - condition: state
+    entity_id: binary_sensor.home_fasting_recommended
+    attribute: tomorrow
+    state: true
+actions:
+  - action: notify.notify
+    data:
+      message: >-
+        Puasa dianjurkan besok:
+        {{ state_attr('binary_sensor.home_fasting_recommended', 'tomorrow_reasons') | join(', ') }}
 ```
 
 ### Jadwal bulanan dengan `get_times`

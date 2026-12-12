@@ -4,8 +4,9 @@ Since 2.5 there is a single entry. Its first form and its options hold the
 shared settings (names, Hijri calendar, additional events). Each location
 is a subentry ("Add location"), with its own form: location, calculation
 method, then three folded sections (prayer adjustments, iqamah delays,
-makruh slots) and, since 2.7, the adhan (players, media, volume). The keys
-stored are those of version 2.0, flattened.
+makruh slots) and, since 2.7, the adhan (players, media, volume); since
+3.0, the notification. The keys stored are those of version 2.0, flattened.
+Since 3.0 an action at a prayer is a subentry too ("Add prayer action").
 """
 
 from __future__ import annotations
@@ -24,7 +25,9 @@ from homeassistant.config_entries import (
 )
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.data_entry_flow import section
+from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers.selector import (
+    ActionSelector,
     BooleanSelector,
     EntitySelector,
     EntitySelectorConfig,
@@ -38,6 +41,7 @@ from homeassistant.helpers.selector import (
     SelectSelector,
     SelectSelectorConfig,
     SelectSelectorMode,
+    TemplateSelector,
     TextSelector,
     TimeSelector,
 )
@@ -48,7 +52,9 @@ from .const import (
     ASR_MADHABS,
     CALC_METHODS,
     CONF_ADHAN_MEDIA,
+    CONF_ADHAN_PAUSE_PLAYERS,
     CONF_ADHAN_PLAYERS,
+    CONF_ADHAN_RESUME,
     CONF_ADHAN_VOLUME,
     CONF_ASR_MADHAB,
     CONF_ASSIST_SENTENCES,
@@ -70,7 +76,25 @@ from .const import (
     CONF_METHOD,
     CONF_NAME,
     CONF_NAMES_LANGUAGE,
+    CONF_NOTIFY_ACTION,
+    CONF_NOTIFY_CALLS,
+    CONF_NOTIFY_DAILY_MESSAGE,
+    CONF_NOTIFY_DAILY_TIME,
+    CONF_NOTIFY_ENTITIES,
+    CONF_NOTIFY_IQAMAH_MESSAGE,
+    CONF_NOTIFY_LOCAL_NAMES,
+    CONF_NOTIFY_MESSAGE,
+    CONF_NOTIFY_ONLY_IF_ENABLED,
+    CONF_NOTIFY_REMINDER,
+    CONF_NOTIFY_REMINDER_MESSAGE,
+    CONF_RULE_ACTIONS,
+    CONF_RULE_LOCATION,
+    CONF_RULE_MOMENT,
+    CONF_RULE_OFFSET,
+    CONF_RULE_ONLY_IF_ENABLED,
+    CONF_RULE_PRAYER,
     CONF_TULU_OFFSET,
+    DEFAULT_ADHAN_RESUME,
     DEFAULT_ADHAN_VOLUME,
     DEFAULT_ADJUST,
     DEFAULT_ANGLE,
@@ -84,23 +108,41 @@ from .const import (
     DEFAULT_ISTIWA,
     DEFAULT_MAKRUH_FASTS,
     DEFAULT_METHOD,
+    DEFAULT_NOTIFY_CALLS,
+    DEFAULT_NOTIFY_DAILY_MESSAGE,
+    DEFAULT_NOTIFY_IQAMAH_MESSAGE,
+    DEFAULT_NOTIFY_MESSAGE,
+    DEFAULT_NOTIFY_ONLY_IF_ENABLED,
+    DEFAULT_NOTIFY_REMINDER_MESSAGE,
+    DEFAULT_RULE_OFFSET,
     DEFAULT_TITLE,
     DEFAULT_TULU,
     DOMAIN,
     EXTRA_EVENTS,
     HIGH_LATITUDE_RULES,
     HIJRI_DAY_STARTS,
+    KIND_ADHAN,
+    KIND_IQAMAH,
+    KIND_OFFSET,
     LOCATION_CUSTOM,
     MADHAB_SHAFI,
     METHOD_CUSTOM,
+    NOTIFY_CALLS,
     PRAYERS,
+    RULE_MOMENTS,
+    RULE_OFFSET_MAX,
+    RULE_OFFSET_MIN,
+    RULE_PRAYERS,
+    SUBENTRY_ACTION,
     SUBENTRY_LOCATION,
     adhan_media_key,
     adjust_key,
     iqamah_key,
 )
+from .const import PRAYERS as FIVE_PRAYERS
 from .coordinator import entry_config, parse_time
-from .names import DEFAULT_NAMES_LANGUAGE, NAMES_LANGUAGES
+from .names import DEFAULT_NAMES_LANGUAGE, NAMES_LANGUAGES, prayer_name
+from .prayer_actions import async_build_script
 
 CONF_COORDINATES = "coordinates"
 SECTION_ADJUSTMENTS = "adjustments"
@@ -108,8 +150,16 @@ SECTION_IQAMAH = "iqamah"
 SECTION_MAKRUH = "makruh"
 SECTIONS = (SECTION_ADJUSTMENTS, SECTION_IQAMAH, SECTION_MAKRUH)
 # 2.7: players and media of the adhan; 2.7.1: one list per prayer and the
-# call at the iqamah.
+# call at the iqamah; 3.0: other players paused during the adhan.
 SECTION_ADHAN = "adhan"
+# 3.0: text notification at the adhan.
+SECTION_NOTIFICATION = "notification"
+_NOTIFY_MESSAGES = {
+    CONF_NOTIFY_MESSAGE: DEFAULT_NOTIFY_MESSAGE,
+    CONF_NOTIFY_IQAMAH_MESSAGE: DEFAULT_NOTIFY_IQAMAH_MESSAGE,
+    CONF_NOTIFY_REMINDER_MESSAGE: DEFAULT_NOTIFY_REMINDER_MESSAGE,
+    CONF_NOTIFY_DAILY_MESSAGE: DEFAULT_NOTIFY_DAILY_MESSAGE,
+}
 _ADHAN_MEDIA_KEYS = (
     CONF_ADHAN_MEDIA,
     *(adhan_media_key(prayer) for prayer in ADHAN_PRAYERS),
@@ -296,9 +346,73 @@ def build_schema(
             vol.Required(SECTION_ADHAN): section(
                 vol.Schema(_adhan_fields(config)), {"collapsed": True}
             ),
+            vol.Required(SECTION_NOTIFICATION): section(
+                vol.Schema(_notification_fields(config)), {"collapsed": True}
+            ),
         }
     )
     return vol.Schema(fields)
+
+
+def _suggested(config: dict[str, Any], key: str) -> dict[str, Any] | None:
+    value = config.get(key)
+    return {"suggested_value": value} if value else None
+
+
+def _notification_fields(config: dict[str, Any]) -> dict[Any, Any]:
+    """Where, when and what to notify (3.0)."""
+    fields: dict[Any, Any] = {
+        vol.Optional(
+            CONF_NOTIFY_ENTITIES, description=_suggested(config, CONF_NOTIFY_ENTITIES)
+        ): EntitySelector(EntitySelectorConfig(domain="notify", multiple=True)),
+        vol.Optional(
+            CONF_NOTIFY_ACTION, description=_suggested(config, CONF_NOTIFY_ACTION)
+        ): ActionSelector(),
+        vol.Required(
+            CONF_NOTIFY_CALLS,
+            default=list(config.get(CONF_NOTIFY_CALLS, DEFAULT_NOTIFY_CALLS)),
+        ): SelectSelector(
+            SelectSelectorConfig(
+                options=list(NOTIFY_CALLS),
+                translation_key=CONF_NOTIFY_CALLS,
+                multiple=True,
+                mode=SelectSelectorMode.LIST,
+            )
+        ),
+        vol.Required(
+            CONF_NOTIFY_ONLY_IF_ENABLED,
+            default=bool(
+                config.get(CONF_NOTIFY_ONLY_IF_ENABLED, DEFAULT_NOTIFY_ONLY_IF_ENABLED)
+            ),
+        ): BooleanSelector(),
+        vol.Required(
+            CONF_NOTIFY_LOCAL_NAMES, default=bool(config.get(CONF_NOTIFY_LOCAL_NAMES, False))
+        ): BooleanSelector(),
+        vol.Required(
+            CONF_NOTIFY_MESSAGE,
+            default=config.get(CONF_NOTIFY_MESSAGE) or DEFAULT_NOTIFY_MESSAGE,
+        ): TemplateSelector(),
+        vol.Required(
+            CONF_NOTIFY_IQAMAH_MESSAGE,
+            default=config.get(CONF_NOTIFY_IQAMAH_MESSAGE) or DEFAULT_NOTIFY_IQAMAH_MESSAGE,
+        ): TemplateSelector(),
+        vol.Required(
+            CONF_NOTIFY_REMINDER, default=int(config.get(CONF_NOTIFY_REMINDER) or 0)
+        ): _minutes(0, 120),
+        vol.Required(
+            CONF_NOTIFY_REMINDER_MESSAGE,
+            default=config.get(CONF_NOTIFY_REMINDER_MESSAGE)
+            or DEFAULT_NOTIFY_REMINDER_MESSAGE,
+        ): TemplateSelector(),
+        vol.Optional(
+            CONF_NOTIFY_DAILY_TIME, description=_suggested(config, CONF_NOTIFY_DAILY_TIME)
+        ): TimeSelector(),
+        vol.Required(
+            CONF_NOTIFY_DAILY_MESSAGE,
+            default=config.get(CONF_NOTIFY_DAILY_MESSAGE) or DEFAULT_NOTIFY_DAILY_MESSAGE,
+        ): TemplateSelector(),
+    }
+    return fields
 
 
 def _adhan_fields(config: dict[str, Any]) -> dict[Any, Any]:
@@ -329,6 +443,18 @@ def _adhan_fields(config: dict[str, Any]) -> dict[Any, Any]:
             min=0, max=100, step=5, mode=NumberSelectorMode.SLIDER, unit_of_measurement="%"
         )
     )
+    # Other players paused during the adhan (3.0).
+    fields[
+        vol.Optional(
+            CONF_ADHAN_PAUSE_PLAYERS, description=suggested(CONF_ADHAN_PAUSE_PLAYERS)
+        )
+    ] = EntitySelector(EntitySelectorConfig(domain="media_player", multiple=True))
+    fields[
+        vol.Required(
+            CONF_ADHAN_RESUME,
+            default=bool(config.get(CONF_ADHAN_RESUME, DEFAULT_ADHAN_RESUME)),
+        )
+    ] = BooleanSelector()
     return fields
 
 
@@ -377,7 +503,43 @@ def parse_input(
         if media := media_list(adhan.get(key)):
             data[key] = media
     data[CONF_ADHAN_VOLUME] = int(adhan.get(CONF_ADHAN_VOLUME, DEFAULT_ADHAN_VOLUME))
+    if pause := adhan.get(CONF_ADHAN_PAUSE_PLAYERS):
+        data[CONF_ADHAN_PAUSE_PLAYERS] = list(pause)
+    data[CONF_ADHAN_RESUME] = bool(adhan.get(CONF_ADHAN_RESUME, DEFAULT_ADHAN_RESUME))
+    data.update(_parse_notification(user_input.get(SECTION_NOTIFICATION, {})))
     return data, errors
+
+
+def _parse_notification(section_input: dict[str, Any]) -> dict[str, Any]:
+    """The settings of the notification to store (3.0).
+
+    Messages equal to the default ones are not stored: they follow the
+    defaults of later versions.
+    """
+    data: dict[str, Any] = {}
+    if entities := section_input.get(CONF_NOTIFY_ENTITIES):
+        data[CONF_NOTIFY_ENTITIES] = list(entities)
+    if action := section_input.get(CONF_NOTIFY_ACTION):
+        data[CONF_NOTIFY_ACTION] = list(action) if isinstance(action, list) else [action]
+    data[CONF_NOTIFY_CALLS] = [
+        call
+        for call in NOTIFY_CALLS
+        if call in section_input.get(CONF_NOTIFY_CALLS, DEFAULT_NOTIFY_CALLS)
+    ]
+    data[CONF_NOTIFY_ONLY_IF_ENABLED] = bool(
+        section_input.get(CONF_NOTIFY_ONLY_IF_ENABLED, DEFAULT_NOTIFY_ONLY_IF_ENABLED)
+    )
+    data[CONF_NOTIFY_LOCAL_NAMES] = bool(section_input.get(CONF_NOTIFY_LOCAL_NAMES, False))
+    data[CONF_NOTIFY_REMINDER] = int(section_input.get(CONF_NOTIFY_REMINDER) or 0)
+    if parse_time(section_input.get(CONF_NOTIFY_DAILY_TIME)) is not None:
+        data[CONF_NOTIFY_DAILY_TIME] = parse_time(
+            section_input[CONF_NOTIFY_DAILY_TIME]
+        ).strftime("%H:%M")
+    for key, default in _NOTIFY_MESSAGES.items():
+        message = (section_input.get(key) or "").strip()
+        if message and message != default.strip():
+            data[key] = message
+    return data
 
 
 def _default_name(hass: HomeAssistant, location: str) -> str:
@@ -448,8 +610,11 @@ class MuslimCalendarConfigFlow(ConfigFlow, domain=DOMAIN):
     def async_get_supported_subentry_types(
         cls, config_entry: ConfigEntry
     ) -> dict[str, type[ConfigSubentryFlow]]:
-        """Locations."""
-        return {SUBENTRY_LOCATION: LocationSubentryFlow}
+        """Locations, and actions at a prayer (3.0)."""
+        return {
+            SUBENTRY_LOCATION: LocationSubentryFlow,
+            SUBENTRY_ACTION: PrayerActionSubentryFlow,
+        }
 
 
 class MuslimCalendarOptionsFlow(OptionsFlow):
@@ -527,4 +692,141 @@ _FORM_KEYS = (
     CONF_JUMUA_TIME,
     CONF_ADHAN_PLAYERS,
     *_ADHAN_MEDIA_KEYS,
+    CONF_ADHAN_PAUSE_PLAYERS,
+    CONF_NOTIFY_ENTITIES,
+    CONF_NOTIFY_ACTION,
+    CONF_NOTIFY_DAILY_TIME,
+    *_NOTIFY_MESSAGES,
 )
+
+
+def _location_choices(entry: ConfigEntry) -> list[SelectOptionDict]:
+    return [
+        SelectOptionDict(value=subentry.subentry_id, label=subentry.title)
+        for subentry in entry.subentries.values()
+        if subentry.subentry_type == SUBENTRY_LOCATION
+    ]
+
+
+def build_action_schema(entry: ConfigEntry, config: dict[str, Any]) -> vol.Schema:
+    """The form of an action at a prayer (3.0)."""
+    locations = _location_choices(entry)
+    location = config.get(CONF_RULE_LOCATION)
+    if location not in {choice["value"] for choice in locations}:
+        location = locations[0]["value"] if locations else vol.UNDEFINED
+    return vol.Schema(
+        {
+            vol.Optional(CONF_NAME, description=_suggested(config, CONF_NAME)): TextSelector(),
+            vol.Required(CONF_RULE_LOCATION, default=location): SelectSelector(
+                SelectSelectorConfig(options=locations)
+            ),
+            vol.Required(
+                CONF_RULE_PRAYER, default=config.get(CONF_RULE_PRAYER, "maghrib")
+            ): SelectSelector(
+                SelectSelectorConfig(
+                    options=list(RULE_PRAYERS), translation_key=CONF_RULE_PRAYER
+                )
+            ),
+            vol.Required(
+                CONF_RULE_MOMENT, default=config.get(CONF_RULE_MOMENT, KIND_ADHAN)
+            ): SelectSelector(
+                SelectSelectorConfig(
+                    options=list(RULE_MOMENTS),
+                    translation_key=CONF_RULE_MOMENT,
+                    mode=SelectSelectorMode.LIST,
+                )
+            ),
+            vol.Required(
+                CONF_RULE_OFFSET,
+                default=int(config.get(CONF_RULE_OFFSET, DEFAULT_RULE_OFFSET)),
+            ): _minutes(RULE_OFFSET_MIN, RULE_OFFSET_MAX),
+            vol.Required(
+                CONF_RULE_ONLY_IF_ENABLED,
+                default=bool(config.get(CONF_RULE_ONLY_IF_ENABLED, True)),
+            ): BooleanSelector(),
+            vol.Required(
+                CONF_RULE_ACTIONS, description=_suggested(config, CONF_RULE_ACTIONS)
+            ): ActionSelector(),
+        }
+    )
+
+
+def _rule_title(hass: HomeAssistant, entry: ConfigEntry, data: dict[str, Any]) -> str:
+    """Default name of a rule: ``Maghrib · adhan``, ``Isha +30 min``."""
+    language = entry_config(entry).get(CONF_NAMES_LANGUAGE) or DEFAULT_NAMES_LANGUAGE
+    name = prayer_name(data[CONF_RULE_PRAYER], language)
+    if data[CONF_RULE_MOMENT] == KIND_OFFSET:
+        return f"{name} {data[CONF_RULE_OFFSET]:+d} min"
+    return f"{name} · {data[CONF_RULE_MOMENT]}"
+
+
+async def parse_action_input(
+    hass: HomeAssistant, entry: ConfigEntry, user_input: dict[str, Any]
+) -> tuple[dict[str, Any], str, dict[str, str]]:
+    """Data, title and errors of the form of an action at a prayer."""
+    errors: dict[str, str] = {}
+    actions = user_input.get(CONF_RULE_ACTIONS) or []
+    if isinstance(actions, dict):
+        actions = [actions]
+    data: dict[str, Any] = {
+        CONF_RULE_LOCATION: user_input[CONF_RULE_LOCATION],
+        CONF_RULE_PRAYER: user_input[CONF_RULE_PRAYER],
+        CONF_RULE_MOMENT: user_input[CONF_RULE_MOMENT],
+        CONF_RULE_OFFSET: int(user_input.get(CONF_RULE_OFFSET) or 0),
+        CONF_RULE_ONLY_IF_ENABLED: bool(user_input.get(CONF_RULE_ONLY_IF_ENABLED, True)),
+        CONF_RULE_ACTIONS: list(actions),
+    }
+    if data[CONF_RULE_LOCATION] not in {c["value"] for c in _location_choices(entry)}:
+        errors[CONF_RULE_LOCATION] = "location_not_available"
+    if data[CONF_RULE_MOMENT] == KIND_IQAMAH and data[CONF_RULE_PRAYER] not in FIVE_PRAYERS:
+        errors[CONF_RULE_MOMENT] = "no_iqamah"
+    if data[CONF_RULE_MOMENT] == KIND_OFFSET and data[CONF_RULE_OFFSET] == 0:
+        errors[CONF_RULE_OFFSET] = "offset_zero"
+    if not actions:
+        errors[CONF_RULE_ACTIONS] = "no_actions"
+    else:
+        try:
+            await async_build_script(hass, data[CONF_RULE_ACTIONS], "check", True)
+        except (vol.Invalid, ValueError, HomeAssistantError):
+            errors[CONF_RULE_ACTIONS] = "invalid_actions"
+    title = (user_input.get(CONF_NAME) or "").strip() or _rule_title(hass, entry, data)
+    return data, title, errors
+
+
+class PrayerActionSubentryFlow(ConfigSubentryFlow):
+    """Add or change an action at a prayer (3.0); the entry reloads."""
+
+    async def async_step_user(
+        self, user_input: dict[str, Any] | None = None
+    ) -> SubentryFlowResult:
+        """A new action."""
+        entry = self._get_entry()
+        errors: dict[str, str] = {}
+        config: dict[str, Any] = {}
+        if user_input is not None:
+            data, title, errors = await parse_action_input(self.hass, entry, user_input)
+            if not errors:
+                return self.async_create_entry(title=title, data=data)
+            config = {**data, CONF_NAME: user_input.get(CONF_NAME)}
+        return self.async_show_form(
+            step_id="user", data_schema=build_action_schema(entry, config), errors=errors
+        )
+
+    async def async_step_reconfigure(
+        self, user_input: dict[str, Any] | None = None
+    ) -> SubentryFlowResult:
+        """Change an action, filled with its settings."""
+        entry = self._get_entry()
+        subentry = self._get_reconfigure_subentry()
+        errors: dict[str, str] = {}
+        config: dict[str, Any] = {**subentry.data, CONF_NAME: subentry.title}
+        if user_input is not None:
+            data, title, errors = await parse_action_input(self.hass, entry, user_input)
+            if not errors:
+                return self.async_update_and_abort(entry, subentry, title=title, data=data)
+            config = {**data, CONF_NAME: user_input.get(CONF_NAME)}
+        return self.async_show_form(
+            step_id="reconfigure",
+            data_schema=build_action_schema(entry, config),
+            errors=errors,
+        )

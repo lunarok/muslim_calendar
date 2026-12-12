@@ -1,7 +1,7 @@
 """Diagnostics of Muslim Calendar: settings in effect and the times of the day.
 
-Coordinates are rounded to 0.1° (about 10 km) and the location entity is
-redacted, so a diagnostics file can be shared in an issue.
+Coordinates are rounded to 0.1° (about 10 km), the location entity and the
+targets of the notification are redacted, so a diagnostics file can be shared in an issue.
 """
 
 from __future__ import annotations
@@ -14,10 +14,18 @@ from homeassistant.components.diagnostics import async_redact_data
 from homeassistant.core import HomeAssistant
 
 from .calculations import month_start_key
-from .const import CONF_LAT, CONF_LOCATION, CONF_LON, LOCATION_CUSTOM
+from .const import (
+    CONF_LAT,
+    CONF_LOCATION,
+    CONF_LON,
+    CONF_NOTIFY_ACTION,
+    CONF_NOTIFY_ENTITIES,
+    LOCATION_CUSTOM,
+)
 from .coordinator import MuslimCalendarConfigEntry, MuslimCalendarCoordinator
 
-TO_REDACT = {CONF_LAT, CONF_LON}
+# The targets of the notification may hold account IDs (3.0).
+TO_REDACT = {CONF_LAT, CONF_LON, CONF_NOTIFY_ACTION, CONF_NOTIFY_ENTITIES}
 
 
 def _version(package: str) -> str | None:
@@ -90,5 +98,10 @@ def _location(coordinator: MuslimCalendarCoordinator) -> dict[str, Any]:
         "adhan_enabled": dict(coordinator.adhan_enabled),
         "iqamah_enabled": dict(coordinator.iqamah_enabled),
         "adhan_configured": coordinator.adhan.configured,
+        "adhan_pause_players": len(coordinator.adhan.pause_players),
+        "adhan_resume": coordinator.adhan.resume,
+        # Actions at a prayer and notification (3.0): counts, last run and
+        # last error, without the actions or the targets themselves.
+        **coordinator.automations.diagnostics(),
         "last_update_success": coordinator.last_update_success,
     }

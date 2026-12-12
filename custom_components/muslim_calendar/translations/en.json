@@ -97,14 +97,47 @@
               "adhan_media_isha": "Adhan of Isha",
               "adhan_media_jumua": "Adhan of Jumu'a",
               "iqamah_media": "Call at the iqamah",
-              "adhan_volume": "Volume"
+              "adhan_volume": "Volume",
+              "adhan_pause_players": "Other players to pause",
+              "adhan_resume": "Resume them after the adhan"
             },
             "data_description": {
               "adhan_players": "Empty: the adhan is not played (the adhan events still fire).",
               "adhan_media": "One or several audio files: one is picked at random at each adhan, for example in My media.",
               "adhan_media_fajr": "Prayers with their own adhans; empty: the adhans above. Often a different adhan for Fajr (with « as-salatu khayrun min an-nawm »).",
               "iqamah_media": "Played at the iqamah of each prayer whose Iqamah call switch is on. Empty: nothing at the iqamah.",
-              "adhan_volume": "Set for the adhan, then set back. 0: the volume of the player is kept."
+              "adhan_volume": "Set for the adhan, then set back. 0: the volume of the player is kept.",
+              "adhan_pause_players": "Each one that is playing (a TV, a speaker…) is paused during the adhan. The players of the adhan are handled above.",
+              "adhan_resume": "Plays again the players paused above when the adhan ends (at most 7 minutes). Off: they stay paused."
+            }
+          },
+          "notification": {
+            "name": "Notification",
+            "description": "Sends a text message at the adhan, in the background: it never delays the adhan, and a failed sending is tried again (3 attempts, 10 seconds apart). Nothing is sent without a target. Variables of the messages: prayer, prayer_name, prayer_label, kind, offset, time, at, location, adhan_enabled, hijri_date, next_prayer.",
+            "data": {
+              "notify_entities": "Notification entities",
+              "notify_action": "Or an action",
+              "notify_calls": "When",
+              "notify_only_if_adhan_enabled": "Only when the adhan of the prayer is on",
+              "notify_local_names": "Add the Indonesian and Malay names",
+              "notify_message": "Message at the adhan",
+              "notify_iqamah_message": "Message at the iqamah",
+              "notify_reminder": "Reminder before the adhan",
+              "notify_reminder_message": "Message of the reminder",
+              "notify_daily_time": "Times of the day at",
+              "notify_daily_message": "Message of the times of the day"
+            },
+            "data_description": {
+              "notify_entities": "Sent with notify.send_message (Telegram, mobile app, e-mail… when the integration has notify entities).",
+              "notify_action": "For a script of your own, or telegram_bot.send_message with options. The text is in the variable message.",
+              "notify_calls": "By default the five adhans; not Jumu'a, because Dhuhr already sounds on Fridays.",
+              "notify_only_if_adhan_enabled": "Uses the adhan switch of the prayer, also for its iqamah and its reminder.",
+              "notify_local_names": "Fajr (Subuh), Dhuhr (Zuhur), Isha (Isya) in prayer_label.",
+              "notify_message": "A template. The default one gives “🕌 Adhan · ☀️ Dhuhr · 12:52”: prayer_label, then time as hours and minutes.",
+              "notify_iqamah_message": "at is the time of the iqamah, time the one of the adhan.",
+              "notify_reminder": "Minutes before each adhan chosen above. 0: no reminder.",
+              "notify_reminder_message": "minutes is the number of minutes before the adhan.",
+              "notify_daily_time": "Empty: no message. The variable times lists the times of the day (label, time)."
             }
           }
         }
@@ -225,14 +258,47 @@
                 "adhan_media_isha": "Adhan of Isha",
                 "adhan_media_jumua": "Adhan of Jumu'a",
                 "iqamah_media": "Call at the iqamah",
-                "adhan_volume": "Volume"
+                "adhan_volume": "Volume",
+                "adhan_pause_players": "Other players to pause",
+                "adhan_resume": "Resume them after the adhan"
               },
               "data_description": {
                 "adhan_players": "Empty: the adhan is not played (the adhan events still fire).",
                 "adhan_media": "One or several audio files: one is picked at random at each adhan, for example in My media.",
                 "adhan_media_fajr": "Prayers with their own adhans; empty: the adhans above. Often a different adhan for Fajr (with « as-salatu khayrun min an-nawm »).",
                 "iqamah_media": "Played at the iqamah of each prayer whose Iqamah call switch is on. Empty: nothing at the iqamah.",
-                "adhan_volume": "Set for the adhan, then set back. 0: the volume of the player is kept."
+                "adhan_volume": "Set for the adhan, then set back. 0: the volume of the player is kept.",
+                "adhan_pause_players": "Each one that is playing (a TV, a speaker…) is paused during the adhan. The players of the adhan are handled above.",
+                "adhan_resume": "Plays again the players paused above when the adhan ends (at most 7 minutes). Off: they stay paused."
+              }
+            },
+            "notification": {
+              "name": "Notification",
+              "description": "Sends a text message at the adhan, in the background: it never delays the adhan, and a failed sending is tried again (3 attempts, 10 seconds apart). Nothing is sent without a target. Variables of the messages: prayer, prayer_name, prayer_label, kind, offset, time, at, location, adhan_enabled, hijri_date, next_prayer.",
+              "data": {
+                "notify_entities": "Notification entities",
+                "notify_action": "Or an action",
+                "notify_calls": "When",
+                "notify_only_if_adhan_enabled": "Only when the adhan of the prayer is on",
+                "notify_local_names": "Add the Indonesian and Malay names",
+                "notify_message": "Message at the adhan",
+                "notify_iqamah_message": "Message at the iqamah",
+                "notify_reminder": "Reminder before the adhan",
+                "notify_reminder_message": "Message of the reminder",
+                "notify_daily_time": "Times of the day at",
+                "notify_daily_message": "Message of the times of the day"
+              },
+              "data_description": {
+                "notify_entities": "Sent with notify.send_message (Telegram, mobile app, e-mail… when the integration has notify entities).",
+                "notify_action": "For a script of your own, or telegram_bot.send_message with options. The text is in the variable message.",
+                "notify_calls": "By default the five adhans; not Jumu'a, because Dhuhr already sounds on Fridays.",
+                "notify_only_if_adhan_enabled": "Uses the adhan switch of the prayer, also for its iqamah and its reminder.",
+                "notify_local_names": "Fajr (Subuh), Dhuhr (Zuhur), Isha (Isya) in prayer_label.",
+                "notify_message": "A template. The default one gives “🕌 Adhan · ☀️ Dhuhr · 12:52”: prayer_label, then time as hours and minutes.",
+                "notify_iqamah_message": "at is the time of the iqamah, time the one of the adhan.",
+                "notify_reminder": "Minutes before each adhan chosen above. 0: no reminder.",
+                "notify_reminder_message": "minutes is the number of minutes before the adhan.",
+                "notify_daily_time": "Empty: no message. The variable times lists the times of the day (label, time)."
               }
             }
           }
@@ -313,14 +379,47 @@
                 "adhan_media_isha": "Adhan of Isha",
                 "adhan_media_jumua": "Adhan of Jumu'a",
                 "iqamah_media": "Call at the iqamah",
-                "adhan_volume": "Volume"
+                "adhan_volume": "Volume",
+                "adhan_pause_players": "Other players to pause",
+                "adhan_resume": "Resume them after the adhan"
               },
               "data_description": {
                 "adhan_players": "Empty: the adhan is not played (the adhan events still fire).",
                 "adhan_media": "One or several audio files: one is picked at random at each adhan, for example in My media.",
                 "adhan_media_fajr": "Prayers with their own adhans; empty: the adhans above. Often a different adhan for Fajr (with « as-salatu khayrun min an-nawm »).",
                 "iqamah_media": "Played at the iqamah of each prayer whose Iqamah call switch is on. Empty: nothing at the iqamah.",
-                "adhan_volume": "Set for the adhan, then set back. 0: the volume of the player is kept."
+                "adhan_volume": "Set for the adhan, then set back. 0: the volume of the player is kept.",
+                "adhan_pause_players": "Each one that is playing (a TV, a speaker…) is paused during the adhan. The players of the adhan are handled above.",
+                "adhan_resume": "Plays again the players paused above when the adhan ends (at most 7 minutes). Off: they stay paused."
+              }
+            },
+            "notification": {
+              "name": "Notification",
+              "description": "Sends a text message at the adhan, in the background: it never delays the adhan, and a failed sending is tried again (3 attempts, 10 seconds apart). Nothing is sent without a target. Variables of the messages: prayer, prayer_name, prayer_label, kind, offset, time, at, location, adhan_enabled, hijri_date, next_prayer.",
+              "data": {
+                "notify_entities": "Notification entities",
+                "notify_action": "Or an action",
+                "notify_calls": "When",
+                "notify_only_if_adhan_enabled": "Only when the adhan of the prayer is on",
+                "notify_local_names": "Add the Indonesian and Malay names",
+                "notify_message": "Message at the adhan",
+                "notify_iqamah_message": "Message at the iqamah",
+                "notify_reminder": "Reminder before the adhan",
+                "notify_reminder_message": "Message of the reminder",
+                "notify_daily_time": "Times of the day at",
+                "notify_daily_message": "Message of the times of the day"
+              },
+              "data_description": {
+                "notify_entities": "Sent with notify.send_message (Telegram, mobile app, e-mail… when the integration has notify entities).",
+                "notify_action": "For a script of your own, or telegram_bot.send_message with options. The text is in the variable message.",
+                "notify_calls": "By default the five adhans; not Jumu'a, because Dhuhr already sounds on Fridays.",
+                "notify_only_if_adhan_enabled": "Uses the adhan switch of the prayer, also for its iqamah and its reminder.",
+                "notify_local_names": "Fajr (Subuh), Dhuhr (Zuhur), Isha (Isya) in prayer_label.",
+                "notify_message": "A template. The default one gives “🕌 Adhan · ☀️ Dhuhr · 12:52”: prayer_label, then time as hours and minutes.",
+                "notify_iqamah_message": "at is the time of the iqamah, time the one of the adhan.",
+                "notify_reminder": "Minutes before each adhan chosen above. 0: no reminder.",
+                "notify_reminder_message": "minutes is the number of minutes before the adhan.",
+                "notify_daily_time": "Empty: no message. The variable times lists the times of the day (label, time)."
               }
             }
           }
@@ -332,6 +431,66 @@
       "error": {
         "invalid_location": "Invalid latitude or longitude.",
         "location_not_available": "This location has no coordinates right now. Choose another one or custom coordinates."
+      }
+    },
+    "prayer_action": {
+      "entry_type": "Prayer action",
+      "initiate_flow": {
+        "user": "Add prayer action"
+      },
+      "step": {
+        "user": {
+          "title": "Action at a prayer",
+          "description": "Runs actions at a prayer of a location: close the shutters at Maghrib, turn the lights on at Fajr, pause a speaker… They start with the adhan, in the background, and never delay it; an action that fails is logged and doesn't stop the next ones. Variables: prayer, prayer_name, prayer_label, kind, offset, time, at, location, adhan_enabled, hijri_date, next_prayer.",
+          "data": {
+            "name": "Name",
+            "location_id": "Location",
+            "prayer": "Prayer",
+            "moment": "When",
+            "offset": "Offset",
+            "only_if_adhan_enabled": "Only when the adhan of the prayer is on",
+            "actions": "Actions"
+          },
+          "data_description": {
+            "name": "Shown in the list, the logbook and the diagnostics. Empty: the prayer and the moment, such as “Maghrib · adhan”.",
+            "prayer": "Shuruq has no adhan, but it is the time to open the shutters or turn the lights of the dawn off.",
+            "moment": "The iqamah is only for the five prayers.",
+            "offset": "Used with “Before or after the prayer”: minutes from the adhan, negative before it (-15: 15 minutes before Maghrib), positive after it (30: Isha + 30 minutes).",
+            "only_if_adhan_enabled": "Uses the adhan switch of the prayer of this location: the Fajr switch of a bedroom also mutes its actions. Shuruq has no switch.",
+            "actions": "As in a script: actions, conditions, delays. Shutters driven by an automatic integration (sun tracking): see the guide, a direct command may be seen as a manual override."
+          }
+        },
+        "reconfigure": {
+          "title": "Change the action",
+          "description": "Runs actions at a prayer of a location: close the shutters at Maghrib, turn the lights on at Fajr, pause a speaker… They start with the adhan, in the background, and never delay it; an action that fails is logged and doesn't stop the next ones. Variables: prayer, prayer_name, prayer_label, kind, offset, time, at, location, adhan_enabled, hijri_date, next_prayer.",
+          "data": {
+            "name": "Name",
+            "location_id": "Location",
+            "prayer": "Prayer",
+            "moment": "When",
+            "offset": "Offset",
+            "only_if_adhan_enabled": "Only when the adhan of the prayer is on",
+            "actions": "Actions"
+          },
+          "data_description": {
+            "name": "Shown in the list, the logbook and the diagnostics. Empty: the prayer and the moment, such as “Maghrib · adhan”.",
+            "prayer": "Shuruq has no adhan, but it is the time to open the shutters or turn the lights of the dawn off.",
+            "moment": "The iqamah is only for the five prayers.",
+            "offset": "Used with “Before or after the prayer”: minutes from the adhan, negative before it (-15: 15 minutes before Maghrib), positive after it (30: Isha + 30 minutes).",
+            "only_if_adhan_enabled": "Uses the adhan switch of the prayer of this location: the Fajr switch of a bedroom also mutes its actions. Shuruq has no switch.",
+            "actions": "As in a script: actions, conditions, delays. Shutters driven by an automatic integration (sun tracking): see the guide, a direct command may be seen as a manual override."
+          }
+        }
+      },
+      "abort": {
+        "reconfigure_successful": "The action was changed."
+      },
+      "error": {
+        "no_iqamah": "Shuruq and Jumu'a have no iqamah here: choose the adhan or an offset.",
+        "offset_zero": "Choose an offset other than 0, or the adhan.",
+        "no_actions": "Add at least one action.",
+        "invalid_actions": "These actions are not valid.",
+        "location_not_available": "This location no longer exists."
       }
     }
   },
@@ -437,6 +596,39 @@
       "options": {
         "adhan": "Adhan",
         "iqamah": "Iqamah"
+      }
+    },
+    "prayer": {
+      "options": {
+        "fajr": "Fajr",
+        "shuruq": "Shuruq (sunrise)",
+        "dhuhr": "Dhuhr",
+        "asr": "Asr",
+        "maghrib": "Maghrib",
+        "isha": "Isha",
+        "jumua": "Jumu'a"
+      }
+    },
+    "moment": {
+      "options": {
+        "adhan": "At the adhan",
+        "iqamah": "At the iqamah",
+        "offset": "Before or after the prayer"
+      }
+    },
+    "notify_calls": {
+      "options": {
+        "fajr_adhan": "Adhan Fajr",
+        "dhuhr_adhan": "Adhan Dhuhr",
+        "asr_adhan": "Adhan Asr",
+        "maghrib_adhan": "Adhan Maghrib",
+        "isha_adhan": "Adhan Isha",
+        "jumua_adhan": "Adhan Jumu'a",
+        "fajr_iqamah": "Iqamah Fajr",
+        "dhuhr_iqamah": "Iqamah Dhuhr",
+        "asr_iqamah": "Iqamah Asr",
+        "maghrib_iqamah": "Iqamah Maghrib",
+        "isha_iqamah": "Iqamah Isha"
       }
     }
   },

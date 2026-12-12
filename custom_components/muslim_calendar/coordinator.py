@@ -12,6 +12,8 @@ settings are the shared settings of the entry (Hijri calendar, names,
 additional events) with the settings of the location over them. At each
 adhan and iqamah it fires ``muslim_calendar_prayer`` on the bus and, since
 2.7, plays the adhan when the location has players and its switch is on.
+Since 3.0 it also runs the actions at a prayer and sends the notification
+of the location (``prayer_actions``).
 """
 
 from __future__ import annotations
@@ -94,6 +96,7 @@ from .const import (
     iqamah_key,
 )
 from .names import DEFAULT_NAMES_LANGUAGE
+from .prayer_actions import PrayerAutomations
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -164,6 +167,8 @@ class MuslimCalendarCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             CONF_UNIQUE_ID_PREFIX, subentry.subentry_id
         )
         self.uses_legacy_ids = self.unique_id_prefix == DOMAIN
+        # Actions at a prayer and notification (3.0), set up with the entry.
+        self.automations = PrayerAutomations(hass, self)
 
     # ------------------------------------------------------------------
     # Settings
@@ -241,6 +246,11 @@ class MuslimCalendarCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             jumua_time=parse_time(config.get(CONF_JUMUA_TIME)),
             makruh_fasts=bool(config.get(CONF_MAKRUH_FASTS, DEFAULT_MAKRUH_FASTS)),
         )
+
+    @property
+    def day(self) -> calc.Day | None:
+        """Times of yesterday, today and tomorrow, of the last calculation."""
+        return self._day
 
     @property
     def settings(self) -> calc.Settings | None:
@@ -429,6 +439,8 @@ class MuslimCalendarCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             self.adhan.on_prayer(prayer, kind, at, enabled)
             for listener in list(self._prayer_listeners):
                 listener(prayer, kind, at)
+        # Actions and notification (3.0), in the background.
+        self.automations.on_tick(last, now)
 
     @callback
     def _on_move(self, event: Event[EventStateChangedData]) -> None:

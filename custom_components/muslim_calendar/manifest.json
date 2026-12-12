@@ -3,7 +3,8 @@
   "name": "Muslim Calendar",
   "after_dependencies": [
     "conversation",
-    "frontend"
+    "frontend",
+    "logbook"
   ],
   "codeowners": [
     "@lunarok"
@@ -22,5 +23,5 @@
     "tzfpy>=1.0,<3"
   ],
   "single_config_entry": true,
-  "version": "2.8.0"
+  "version": "3.0.0"
 }
