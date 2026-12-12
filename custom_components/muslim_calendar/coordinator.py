@@ -30,6 +30,7 @@ from .const import (
     CONF_ASR_MADHAB,
     CONF_FAJR_ANGLE,
     CONF_GHURUB_OFFSET,
+    CONF_HIGH_LATITUDE_RULE,
     CONF_HIJRI_DAY_START,
     CONF_HIJRI_OFFSET,
     CONF_IMSAK_OFFSET,
@@ -40,10 +41,12 @@ from .const import (
     CONF_LOCATION,
     CONF_LON,
     CONF_METHOD,
+    CONF_MONTH_STARTS,
     CONF_NAMES_LANGUAGE,
     CONF_TULU_OFFSET,
     DEFAULT_ADJUST,
     DEFAULT_GHURUB,
+    DEFAULT_HIGH_LATITUDE_RULE,
     DEFAULT_HIJRI_DAY_START,
     DEFAULT_IMSAK,
     DEFAULT_IQAMAH,
@@ -167,6 +170,10 @@ class MuslimCalendarCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             ghurub=int(config.get(CONF_GHURUB_OFFSET, DEFAULT_GHURUB)),
             imsak=int(config.get(CONF_IMSAK_OFFSET, DEFAULT_IMSAK)),
             day_start=config.get(CONF_HIJRI_DAY_START, DEFAULT_HIJRI_DAY_START),
+            high_latitude_rule=config.get(
+                CONF_HIGH_LATITUDE_RULE, DEFAULT_HIGH_LATITUDE_RULE
+            ),
+            month_starts=calc.parse_month_starts(config.get(CONF_MONTH_STARTS)),
         )
 
     @property
@@ -194,7 +201,7 @@ class MuslimCalendarCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             day, static = await self.hass.async_add_executor_job(
                 _compute_static, settings, today, tz
             )
-        except Exception as err:  # adhanpy raises bare errors at high latitudes
+        except Exception as err:  # any error of the calculation
             raise UpdateFailed(f"Prayer times calculation failed: {err}") from err
         self._day = day
         self._settings_cache = settings
@@ -280,13 +287,21 @@ def _compute_static(
     # Events from today on. With the day starting at Maghrib, a night whose
     # Gregorian day is tomorrow already starts this evening.
     events = calc.with_spans(
-        calc.find_events(today, offset=settings.hijri_offset), settings, tz
+        calc.find_events(
+            today, offset=settings.hijri_offset, month_starts=settings.month_starts
+        ),
+        settings,
+        tz,
     )
     hijri_by_day = {
-        today + timedelta(days=i): calc.hijri_info(today + timedelta(days=i), settings.hijri_offset)
+        today + timedelta(days=i): calc.hijri_info(
+            today + timedelta(days=i), settings.hijri_offset, settings.month_starts
+        )
         for i in range(3)
     }
-    month_starts = calc.find_month_starts(today, offset=settings.hijri_offset)
+    month_starts = calc.find_month_starts(
+        today, offset=settings.hijri_offset, month_starts=settings.month_starts
+    )
     slots = calc.forbidden_slots(day, settings)
     qibla = calc.qibla_direction(settings.lat, settings.lon)
     return day, {

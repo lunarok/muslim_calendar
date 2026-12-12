@@ -45,6 +45,7 @@ lain.
 | **Lokasi** | rumah, seseorang, atau ponsel (jadwal dan kiblat mengikuti posisinya dan dihitung ulang begitu posisinya berubah), atau koordinat khusus di peta |
 | **Metode perhitungan** | pakai metode masjid Anda atau lembaga resmi negara Anda (di Indonesia, Kemenag memakai Subuh 20° / Isya 18°: pilih **Khusus** dengan sudut itu) |
 | **Asar** | Syafi'i, Maliki, Hanbali (bayangan = 1×) atau Hanafi (bayangan = 2×, lebih lambat) |
+| **Lintang tinggi** | batas Subuh dan Isya saat malam pendek: tengah malam (bawaan, seperti versi sebelumnya), sepertujuh malam, atau sudut senja. Di lingkar kutub, waktu dari hari terdekat yang memiliki matahari terbit dan terbenam digunakan |
 | **Sudut Subuh / Isya** | hanya untuk metode « Khusus » |
 | **Bahasa nama bulan dan peristiwa** | lihat [§ 5](#5-bahasa-nama-hijriah) |
 | **Sesuaikan waktu** | menit yang ditambah atau dikurangi pada setiap salat, agar sesuai jadwal masjid |
@@ -54,9 +55,7 @@ lain.
 | **Ikamah** | menit antara azan dan ikamah (10; 5 untuk Magrib dan Isya) |
 | **Waktu makruh** | lama waktu setelah matahari terbit, sebelum tengah hari, dan sebelum terbenam |
 
-Metode yang tersedia: `isna`, `mwl`, `makkah` (Umm al-Qura), `egypt`,
-`karachi`, `kuwait`, `qatar`, `singapore` (MUIS), `france`, `turkey`
-(Diyanet), `jafari`, `london`, `dubai`, dan `custom`.
+Metode yang tersedia (sudut di [README](../../README.md#calculation-methods)): `isna`, `moonsighting`, `mwl`, `makkah`, `egypt`, `karachi`, `kuwait`, `qatar`, `dubai`, `singapore`, `jakim`, `kemenag`, `france`, `france_15`, `france_18`, `turkey`, `algeria`, `tunisia`, `morocco`, `russia`, `tehran`, `jafari`, `london`, `custom`.
 
 ## 3. Kartu
 
@@ -91,7 +90,6 @@ Kartu menemukan entitas perangkat sendiri, meskipun namanya diubah.
 | Bulan berikutnya | bulan Hijriah berikutnya | atribut `month_<bulan>`: tanggal mulai |
 | Peristiwa | hari besar berikutnya | atribut `next_event_name`, `next_event_date`, `event_<peristiwa>`; sejak 2.3 `next_event_start`, `next_event_end` (malam dimulai saat Magrib sehari sebelumnya) dan `next_event_night` |
 | Waktu makruh (sensor biner) | aktif saat waktu makruh | atribut `current`: `tulu`, `istiwa`, atau `ghurub` |
-| Makruh ibadah (usang) | `1` saat waktu makruh, selain itu `0` | diganti sensor biner, dihapus di 2.4; tidak dibuat untuk entri baru |
 | Arah kiblat | derajat dari utara | |
 | Hari besar Islam (kalender) | hari besar dan awal bulan | kalender Home Assistant |
 
@@ -242,6 +240,24 @@ menit di **Sesuaikan waktu**.
 
 **Tanggal Hijriah selisih satu hari.**
 Gunakan **Selisih tanggal Hijriah** (±1 atau ±2 hari).
+
+**Ramadan (atau Id) diumumkan pada hari lain dari perhitungan.**
+Atur bulan itu saja dengan aksi `muslim_calendar.set_month_start` (Alat
+pengembang → Aksi): tahun dan bulan Hijriah, serta tanggal 1-nya. Bulan lain
+tetap memakai perhitungan; tanpa tanggal, kembali ke perhitungan.
+
+```yaml
+action: muslim_calendar.set_month_start
+data:
+  hijri_year: 1448
+  hijri_month: 9
+  date: "2027-02-09"
+```
+
+**Asar di masjid saya beberapa menit lebih lambat.**
+Beberapa jadwal yang diterbitkan memberi Asar 1 sampai 6 menit lebih lambat
+tergantung musim, sementara salat lainnya sama. Tambahkan beberapa menit pada
+Asar (misalnya +3) di **Sesuaikan waktu**.
 
 **Jadwal mengikuti ponsel tetapi tidak berubah.**
 Posisi diikuti secara langsung (mulai perpindahan sekitar 1 km). Pastikan pelacak ponsel memiliki koordinat

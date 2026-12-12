@@ -23,6 +23,10 @@ CONF_ISTIWA_OFFSET = "istiwa_offset"
 CONF_GHURUB_OFFSET = "ghurub_offset"
 CONF_IMSAK_OFFSET = "imsak_offset"
 CONF_HIJRI_DAY_START = "hijri_day_start"
+CONF_HIGH_LATITUDE_RULE = "high_latitude_rule"
+# Start of Hijri months set by the action ``set_month_start``, after the
+# crescent was sighted: {"1448-09": "2027-02-08"}. Kept in entry.data.
+CONF_MONTH_STARTS = "month_starts"
 # Stored by the migration to 1.3: True for the entry that owns the unique IDs
 # of version 2.0 (``muslim_calendar_<key>``). Entries created later use IDs
 # scoped by their entry ID, so that several entries can coexist.
@@ -65,24 +69,44 @@ def iqamah_key(prayer: str) -> str:
 
 # Calculation methods. Labels are translated in translations/*.json
 # under selector.method.
+# ``koc`` was a duplicate of ``kuwait``: entries are migrated to it (1.4).
+# ``london`` keeps the 15° angles it always used (ISNA), so that the times
+# of existing entries don't move; its label says so.
 METHOD_CUSTOM = "custom"
 CALC_METHODS = (
     "isna",
+    "moonsighting",
     "mwl",
     "makkah",
     "egypt",
     "karachi",
-    "koc",
     "kuwait",
     "qatar",
+    "dubai",
     "singapore",
+    "jakim",
+    "kemenag",
     "france",
+    "france_15",
+    "france_18",
     "turkey",
+    "algeria",
+    "tunisia",
+    "morocco",
+    "russia",
+    "tehran",
     "jafari",
     "london",
-    "dubai",
     METHOD_CUSTOM,
 )
+
+# What to do when Fajr or Isha is very early or late (high latitudes in
+# summer). Middle of the night is what adhanpy always applied before 2.4.
+HIGH_LAT_MIDDLE = "middle_of_the_night"
+HIGH_LAT_SEVENTH = "seventh_of_the_night"
+HIGH_LAT_ANGLE = "twilight_angle"
+HIGH_LATITUDE_RULES = (HIGH_LAT_MIDDLE, HIGH_LAT_SEVENTH, HIGH_LAT_ANGLE)
+DEFAULT_HIGH_LATITUDE_RULE = HIGH_LAT_MIDDLE
 
 MADHAB_SHAFI = "shafi"
 MADHAB_HANAFI = "hanafi"

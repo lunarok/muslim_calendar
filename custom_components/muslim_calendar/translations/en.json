@@ -9,6 +9,7 @@
           "coordinates": "Custom coordinates",
           "method": "Calculation method",
           "asr_madhab": "Asr",
+          "high_latitude_rule": "High latitudes",
           "names_language": "Language of month and event names",
           "fajr_angle": "Fajr angle",
           "isha_angle": "Isha angle"
@@ -18,6 +19,7 @@
           "coordinates": "Used only with “Custom coordinates”.",
           "method": "Use the method of your mosque or of the official body of your country.",
           "asr_madhab": "Hanafi: Asr starts when shadows are twice the length of objects, later than in the other schools.",
+          "high_latitude_rule": "Bound for Fajr and Isha when the night is short (above about 48° in summer). Middle of the night is the behaviour of previous versions. In the polar circles, the times of the closest day with a sunrise and a sunset are used.",
           "names_language": "For the states of the Hijri date, month, events and the calendar. Attributes stay in English, and the Arabic names are also in the attributes.",
           "fajr_angle": "Used only with the “Custom” method: depth of the sun below the horizon, in degrees.",
           "isha_angle": "Used only with the “Custom” method: depth of the sun below the horizon, in degrees."
@@ -80,6 +82,7 @@
           "coordinates": "Custom coordinates",
           "method": "Calculation method",
           "asr_madhab": "Asr",
+          "high_latitude_rule": "High latitudes",
           "names_language": "Language of month and event names",
           "fajr_angle": "Fajr angle",
           "isha_angle": "Isha angle"
@@ -89,6 +92,7 @@
           "coordinates": "Used only with “Custom coordinates”.",
           "method": "Use the method of your mosque or of the official body of your country.",
           "asr_madhab": "Hanafi: Asr starts when shadows are twice the length of objects, later than in the other schools.",
+          "high_latitude_rule": "Bound for Fajr and Isha when the night is short (above about 48° in summer). Middle of the night is the behaviour of previous versions. In the polar circles, the times of the closest day with a sunrise and a sunset are used.",
           "names_language": "For the states of the Hijri date, month, events and the calendar. Attributes stay in English, and the Arabic names are also in the attributes.",
           "fajr_angle": "Used only with the “Custom” method: depth of the sun below the horizon, in degrees.",
           "isha_angle": "Used only with the “Custom” method: depth of the sun below the horizon, in degrees."
@@ -150,19 +154,28 @@
     "method": {
       "options": {
         "isna": "North America (ISNA)",
+        "moonsighting": "Moonsighting Committee Worldwide",
         "mwl": "Muslim World League",
         "makkah": "Umm al-Qura, Makkah",
         "egypt": "Egyptian General Authority of Survey",
         "karachi": "University of Islamic Sciences, Karachi",
-        "koc": "Kuwait (KOC)",
         "kuwait": "Kuwait",
         "qatar": "Qatar",
-        "singapore": "Singapore (MUIS)",
-        "france": "France (UOIF, 12°)",
-        "turkey": "Turkey (Diyanet)",
-        "jafari": "Shia Ithna Ashari (Jafari)",
-        "london": "London (LUMB)",
         "dubai": "Dubai",
+        "singapore": "Singapore (MUIS)",
+        "jakim": "Malaysia (JAKIM)",
+        "kemenag": "Indonesia (Kemenag)",
+        "france": "France (UOIF, 12°)",
+        "france_15": "France (15°)",
+        "france_18": "France (18°)",
+        "turkey": "Turkey (Diyanet)",
+        "algeria": "Algeria",
+        "tunisia": "Tunisia",
+        "morocco": "Morocco",
+        "russia": "Russia (DUM)",
+        "tehran": "Tehran (Institute of Geophysics)",
+        "jafari": "Shia Ithna Ashari (Jafari)",
+        "london": "ISNA 15° (former “London” entry)",
         "custom": "Custom (Fajr and Isha angles)"
       }
     },
@@ -184,6 +197,29 @@
       "options": {
         "maghrib": "Maghrib (sunset)",
         "midnight": "Midnight"
+      }
+    },
+    "high_latitude_rule": {
+      "options": {
+        "middle_of_the_night": "Middle of the night",
+        "seventh_of_the_night": "Seventh of the night",
+        "twilight_angle": "Twilight angle"
+      }
+    },
+    "hijri_month": {
+      "options": {
+        "1": "1. Muharram",
+        "2": "2. Safar",
+        "3": "3. Rabi al-Awwal",
+        "4": "4. Rabi al-Akhir",
+        "5": "5. Jumada al-Awwal",
+        "6": "6. Jumada al-Akhir",
+        "7": "7. Rajab",
+        "8": "8. Sha'ban",
+        "9": "9. Ramadan",
+        "10": "10. Shawwal",
+        "11": "11. Dhu al-Qa'dah",
+        "12": "12. Dhu al-Hijjah"
       }
     }
   },
@@ -252,9 +288,6 @@
       "events": {
         "name": "Events"
       },
-      "makruh_ibadah": {
-        "name": "Makruh ibadah"
-      },
       "qibla_direction": {
         "name": "Qibla direction"
       },
@@ -287,10 +320,36 @@
       }
     }
   },
-  "issues": {
-    "deprecated_makruh_sensor": {
-      "title": "Makruh sensor replaced by a binary sensor",
-      "description": "`{old}` (0/1) is replaced by `{new}` (on/off), whose `current` attribute says which makruh time it is (tulu, istiwa or ghurub). Update your automations and dashboards: the old sensor will be removed in version 2.4. Disable it to hide this message."
+  "services": {
+    "set_month_start": {
+      "name": "Set the start of a Hijri month",
+      "description": "Sets the first day of a Hijri month as announced after the crescent was sighted, for example 1 Ramadan. Other months keep the calculation. Leave the date empty to go back to the calculation.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Location",
+          "description": "Entry to correct. All the entries if empty."
+        },
+        "hijri_year": {
+          "name": "Hijri year",
+          "description": "For example 1448."
+        },
+        "hijri_month": {
+          "name": "Hijri month",
+          "description": "Month that starts on that day."
+        },
+        "date": {
+          "name": "First day",
+          "description": "Gregorian day of the 1st of the month. Empty: back to the calculation."
+        }
+      }
+    }
+  },
+  "exceptions": {
+    "entry_not_found": {
+      "message": "No loaded Muslim Calendar entry matches."
+    },
+    "month_start_too_far": {
+      "message": "{date} is more than {days} days away from the calculated start ({computed}): check the year and the month."
     }
   }
 }

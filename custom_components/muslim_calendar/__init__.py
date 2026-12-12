@@ -20,12 +20,14 @@ from .const import (
     CONF_HIJRI_DAY_START,
     CONF_LEGACY_IDS,
     CONF_LOCATION,
+    CONF_METHOD,
     DAY_START_MIDNIGHT,
     DOMAIN,
     LOCATION_CUSTOM,
 )
 from .coordinator import MuslimCalendarConfigEntry, MuslimCalendarCoordinator
 from .frontend import async_register_frontend
+from .services import async_setup_services
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -35,8 +37,9 @@ CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)
 
 
 async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
-    """Load the card in the frontend."""
+    """Load the card in the frontend and register the actions."""
     await async_register_frontend(hass)
+    async_setup_services(hass)
     return True
 
 
@@ -48,37 +51,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: MuslimCalendarConfigEntr
     coordinator.async_start_clock()
     entry.async_on_unload(entry.add_update_listener(_async_reload))
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
-    _async_check_deprecated_makruh(hass, entry, coordinator)
     return True
-
-
-def _async_check_deprecated_makruh(
-    hass: HomeAssistant,
-    entry: MuslimCalendarConfigEntry,
-    coordinator: MuslimCalendarCoordinator,
-) -> None:
-    """Warn, in Repairs, that the 0/1 makruh sensor will be removed in 2.4."""
-    registry = er.async_get(hass)
-    issue_id = f"deprecated_makruh_sensor_{entry.entry_id}"
-    old = registry.async_get_entity_id(
-        "sensor", DOMAIN, coordinator.unique_id("makruh_ibadah")
-    )
-    new = registry.async_get_entity_id(
-        "binary_sensor", DOMAIN, coordinator.unique_id("makruh_time")
-    )
-    old_entry = registry.async_get(old) if old else None
-    if old_entry is None or old_entry.disabled or new is None:
-        ir.async_delete_issue(hass, DOMAIN, issue_id)
-        return
-    ir.async_create_issue(
-        hass,
-        DOMAIN,
-        issue_id,
-        is_fixable=False,
-        severity=ir.IssueSeverity.WARNING,
-        translation_key="deprecated_makruh_sensor",
-        translation_placeholders={"old": old, "new": new},
-    )
 
 
 async def _async_reload(hass: HomeAssistant, entry: MuslimCalendarConfigEntry) -> None:
@@ -92,7 +65,7 @@ async def async_unload_entry(hass: HomeAssistant, entry: MuslimCalendarConfigEnt
 
 
 async def async_migrate_entry(hass: HomeAssistant, entry: MuslimCalendarConfigEntry) -> bool:
-    """Migrate an entry of version 1.1 or 1.2.
+    """Migrate an entry of version 1.1, 1.2 or 1.3.
 
     1.1 -> 1.2. Up to 2.0.10 the options form saved its values in ``entry.options`` but
     they were never read: the times came from ``entry.data``. Now options
@@ -110,6 +83,8 @@ async def async_migrate_entry(hass: HomeAssistant, entry: MuslimCalendarConfigEn
         hass.config_entries.async_update_entry(entry, options={}, minor_version=2)
     if entry.minor_version < 3:
         _migrate_to_1_3(hass, entry)
+    if entry.minor_version < 4:
+        _migrate_to_1_4(hass, entry)
     return True
 
 
@@ -145,4 +120,30 @@ def _migrate_to_1_3(hass: HomeAssistant, entry: MuslimCalendarConfigEntry) -> No
         "Muslim Calendar: entry %s migrated to 1.3 (%s unique IDs)",
         entry.title,
         "kept" if legacy else "per entry",
+    )
+
+
+def _migrate_to_1_4(hass: HomeAssistant, entry: MuslimCalendarConfigEntry) -> None:
+    """1.3 -> 1.4 (version 2.4).
+
+    - ``koc`` was the same method as ``kuwait``: the times don't change.
+    - The 0/1 sensor ``makruh_ibadah``, replaced in 2.3 by the binary sensor
+      ``makruh_time``, is removed, with its notice in Repairs.
+    """
+    data, options = dict(entry.data), dict(entry.options)
+    for config in (data, options):
+        if config.get(CONF_METHOD) == "koc":
+            config[CONF_METHOD] = "kuwait"
+    registry = er.async_get(hass)
+    prefix = DOMAIN if data.get(CONF_LEGACY_IDS) else entry.entry_id
+    if entity_id := registry.async_get_entity_id(
+        "sensor", DOMAIN, f"{prefix}_makruh_ibadah"
+    ):
+        registry.async_remove(entity_id)
+        _LOGGER.info(
+            "Muslim Calendar: %s removed, use the binary sensor of makruh times", entity_id
+        )
+    ir.async_delete_issue(hass, DOMAIN, f"deprecated_makruh_sensor_{entry.entry_id}")
+    hass.config_entries.async_update_entry(
+        entry, data=data, options=options, minor_version=4
     )

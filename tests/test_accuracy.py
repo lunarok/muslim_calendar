@@ -9,7 +9,6 @@ from freezegun.api import FrozenDateTimeFactory
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers import entity_registry as er
-from homeassistant.helpers import issue_registry as ir
 from homeassistant.util import dt as dt_util
 from pytest_homeassistant_custom_component.common import (
     MockConfigEntry,
@@ -50,7 +49,7 @@ async def test_two_entries_side_by_side(hass: HomeAssistant, time_zone) -> None:
     new_ids = {e.unique_id for e in er.async_entries_for_config_entry(registry, new.entry_id)}
     assert "muslim_calendar_next_prayer" in old_ids
     assert f"{new.entry_id}_next_prayer" in new_ids
-    assert len(new_ids) == len(old_ids) - 1  # no deprecated makruh sensor
+    assert len(new_ids) == len(old_ids)
     devices = dr.async_get(hass)
     assert devices.async_get_device(identifiers={(DOMAIN, "muslim_calendar_custom")})
     assert devices.async_get_device(identifiers={(DOMAIN, new.entry_id)})
@@ -162,7 +161,7 @@ async def test_calendar_past_and_nights(
     assert qadr["end"].startswith("2027-03-06T0")
 
 
-async def test_makruh_binary_sensor_and_deprecation(
+async def test_makruh_binary_sensor(
     hass: HomeAssistant, time_zone, freezer: FrozenDateTimeFactory
 ) -> None:
     tz = dt_util.get_default_time_zone()
@@ -172,12 +171,6 @@ async def test_makruh_binary_sensor_and_deprecation(
     binary = hass.states.get(_entity(hass, "binary_sensor", "muslim_calendar_makruh_time"))
     assert binary.state == "on"
     assert binary.attributes["current"] == "istiwa"
-    old = hass.states.get(_entity(hass, "sensor", "muslim_calendar_makruh_ibadah"))
-    assert old.state == "1"
-    assert old.attributes["current"] == "istiwa"
-    issue = ir.async_get(hass).async_get_issue(DOMAIN, f"deprecated_makruh_sensor_{entry.entry_id}")
-    assert issue is not None
-    assert issue.translation_placeholders["new"] == binary.entity_id
 
 
 async def test_imsak_option(

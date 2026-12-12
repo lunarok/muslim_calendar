@@ -45,6 +45,7 @@ dans une autre ville.
 | **Lieu** | la maison, une personne ou un téléphone (les heures et la qibla suivent sa position et sont recalculées dès qu'elle bouge), ou des coordonnées personnalisées sur la carte |
 | **Méthode de calcul** | prenez celle de votre mosquée ou de l'organisme officiel de votre pays (en France : souvent `france`, UOIF 12°) |
 | **Asr** | chaféite, malékite, hanbalite (ombre = 1×) ou hanafite (ombre = 2×, plus tard) |
+| **Hautes latitudes** | limite du Fajr et de l'Isha quand la nuit est courte : milieu de la nuit (par défaut, comportement des versions précédentes), septième de la nuit ou angle du crépuscule. Dans les cercles polaires, les horaires du jour le plus proche avec un lever et un coucher du soleil sont utilisés |
 | **Angles Fajr / Isha** | seulement avec la méthode « Personnalisée » |
 | **Langue des noms de mois et d'événements** | voir [§ 5](#5-langue-des-noms-hégiriens) |
 | **Ajuster les heures** | minutes à ajouter ou retirer à chaque prière, pour coller à l'horaire de votre mosquée |
@@ -54,9 +55,7 @@ dans une autre ville.
 | **Iqama** | minutes entre l'adhan et l'iqama (10 ; 5 pour Maghrib et Isha) |
 | **Moments makruh** | durée des moments après le lever du soleil, avant midi et avant le coucher |
 
-Méthodes disponibles : `isna`, `mwl`, `makkah` (Umm al-Qura), `egypt`,
-`karachi`, `kuwait`, `qatar`, `singapore`, `france`, `turkey` (Diyanet),
-`jafari`, `london`, `dubai` et `custom`.
+Méthodes disponibles (angles dans le [README](../../README.md#calculation-methods)) : `isna`, `moonsighting`, `mwl`, `makkah`, `egypt`, `karachi`, `kuwait`, `qatar`, `dubai`, `singapore`, `jakim`, `kemenag`, `france`, `france_15`, `france_18`, `turkey`, `algeria`, `tunisia`, `morocco`, `russia`, `tehran`, `jafari`, `london`, `custom`.
 
 ## 3. La carte
 
@@ -91,7 +90,6 @@ La carte retrouve seule les entités de l'appareil, même renommées.
 | Prochains mois | prochain mois hégirien | attribut `month_<mois>` : date de début |
 | Événements | prochain événement | attributs `next_event_name`, `next_event_date`, `event_<événement>` ; depuis la 2.3 `next_event_start`, `next_event_end` (une nuit commence au Maghrib de la veille) et `next_event_night` |
 | Moment makruh (capteur binaire) | activé pendant un moment makruh | attribut `current` : `tulu`, `istiwa` ou `ghurub` |
-| Makruh ibadah (obsolète) | `1` pendant un moment makruh, sinon `0` | remplacé par le capteur binaire, supprimé en 2.4 ; n'existe pas pour les nouvelles entrées |
 | Direction de la qibla | degrés depuis le nord | |
 | Événements islamiques (calendrier) | événements et débuts de mois | calendrier de Home Assistant |
 
@@ -242,6 +240,24 @@ quelques minutes dans **Ajuster les heures**.
 
 **La date hégirienne a un jour d'écart.**
 Utilisez le **décalage de la date hégirienne** (±1 ou ±2 jours).
+
+**Le Ramadan (ou l'Aïd) est annoncé un autre jour que le calcul.**
+Fixez ce mois seul avec l'action `muslim_calendar.set_month_start` (Outils de
+développement → Actions) : année et mois hégiriens, et date du 1er. Les autres
+mois gardent le calcul ; sans date, retour au calcul.
+
+```yaml
+action: muslim_calendar.set_month_start
+data:
+  hijri_year: 1448
+  hijri_month: 9
+  date: "2027-02-09"
+```
+
+**L'Asr de ma mosquée est quelques minutes plus tard.**
+Certains horaires publiés donnent l'Asr 1 à 6 minutes plus tard selon la
+saison, alors que les autres prières concordent. Ajoutez quelques minutes à
+l'Asr (par exemple +3) dans **Ajuster les heures**.
 
 **Les heures suivent un téléphone mais ne bougent pas.**
 La position est suivie en direct (à partir d'un déplacement d'environ 1 km). Vérifiez que le traqueur du téléphone a

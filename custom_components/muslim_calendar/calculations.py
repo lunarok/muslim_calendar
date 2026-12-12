@@ -7,7 +7,8 @@ that sensors, the next prayer and the makruh slots work across midnight.
 from __future__ import annotations
 
 import math
-from dataclasses import dataclass
+from collections.abc import Mapping
+from dataclasses import dataclass, field
 from datetime import UTC, date, datetime, timedelta
 from typing import Any
 from zoneinfo import ZoneInfo
@@ -16,6 +17,7 @@ import hijridate
 from adhanpy.astronomy.SolarTime import SolarTime
 from adhanpy.calculation.CalculationMethod import CalculationMethod
 from adhanpy.calculation.CalculationParameters import CalculationParameters
+from adhanpy.calculation.HighLatitudeRule import HighLatitudeRule
 from adhanpy.calculation.Madhab import Madhab
 from adhanpy.calculation.PrayerAdjustments import PrayerAdjustments
 from adhanpy.PrayerTimes import PrayerTimes
@@ -25,7 +27,10 @@ from adhanpy.util.TimeComponents import TimeComponents
 from .const import (
     DAY_START_MAGHRIB,
     DAY_START_MIDNIGHT,
+    DEFAULT_HIGH_LATITUDE_RULE,
     DEFAULT_IMSAK,
+    HIGH_LAT_ANGLE,
+    HIGH_LAT_SEVENTH,
     HIJRI_MONTH_KEYS,
     HIJRI_MONTHS_EN,
     ISLAMIC_EVENTS,
@@ -41,11 +46,12 @@ KAABA = (21.4225, 39.8262)
 # Methods adhanpy knows by name.
 _ADHAN_METHODS = {
     "isna": CalculationMethod.NORTH_AMERICA,
+    "moonsighting": CalculationMethod.MOON_SIGHTING_COMMITTEE,
     "mwl": CalculationMethod.MUSLIM_WORLD_LEAGUE,
     "makkah": CalculationMethod.UMM_AL_QURA,
     "egypt": CalculationMethod.EGYPTIAN,
     "karachi": CalculationMethod.KARACHI,
-    "koc": CalculationMethod.KUWAIT,
+    "koc": CalculationMethod.KUWAIT,  # migrated to "kuwait" in 1.4
     "kuwait": CalculationMethod.KUWAIT,
     "qatar": CalculationMethod.QATAR,
     "singapore": CalculationMethod.SINGAPORE,
@@ -57,11 +63,39 @@ _ADHAN_METHODS = {
 }
 
 # Methods adhanpy doesn't have: (fajr angle, isha angle, adjustments, maghrib angle).
-# Turkey: Diyanet. Jafari: Shia Ithna Ashari, Leva Institute, Qum.
+# Angles as published by the bodies and used by Aladhan (api.aladhan.com/v1/methods).
+# Official timetables of some countries add a few minutes of precaution
+# (ihtiyat): they are left to the adjustments of each prayer.
 _ANGLE_METHODS: dict[str, tuple[float, float, dict[str, int], float | None]] = {
+    # Diyanet, Turkey
     "turkey": (18.0, 17.0, {"sunrise": -7, "dhuhr": 5, "asr": 4, "maghrib": 7}, None),
+    # Shia Ithna Ashari, Leva Institute, Qum
     "jafari": (16.0, 14.0, {}, 4.0),
+    # Institute of Geophysics, University of Tehran
+    "tehran": (17.7, 14.0, {}, 4.5),
+    # JAKIM, Malaysia
+    "jakim": (20.0, 18.0, {}, None),
+    # Kementerian Agama, Indonesia
+    "kemenag": (20.0, 18.0, {}, None),
+    # France: 15° and 18°, used by mosques that don't follow UOIF 12°
+    "france_15": (15.0, 15.0, {}, None),
+    "france_18": (18.0, 18.0, {}, None),
+    "algeria": (18.0, 17.0, {}, None),
+    "tunisia": (18.0, 18.0, {}, None),
+    # Morocco: the Habous timetables add 5 minutes to Dhuhr and Maghrib
+    "morocco": (19.0, 17.0, {"dhuhr": 5, "maghrib": 5}, None),
+    # Spiritual Administration of Muslims of Russia
+    "russia": (16.0, 15.0, {}, None),
 }
+
+_HIGH_LATITUDE_RULES = {
+    HIGH_LAT_SEVENTH: HighLatitudeRule.SEVENTH_OF_THE_NIGHT,
+    HIGH_LAT_ANGLE: HighLatitudeRule.TWILIGHT_ANGLE,
+}
+
+# In the polar circles the sun may not rise or set: the times of the
+# closest day where they exist are used (``aqrab al-ayyam``).
+MAX_POLAR_SEARCH = 190
 
 
 @dataclass(slots=True)
@@ -82,6 +116,9 @@ class Settings:
     ghurub: int = 15
     imsak: int = DEFAULT_IMSAK
     day_start: str = DAY_START_MIDNIGHT
+    high_latitude_rule: str = DEFAULT_HIGH_LATITUDE_RULE
+    # (Hijri year, month) -> first Gregorian day, set after the crescent was seen.
+    month_starts: dict[tuple[int, int], date] = field(default_factory=dict)
 
 
 def _parameters(settings: Settings) -> tuple[CalculationParameters, float | None]:
@@ -107,6 +144,8 @@ def _parameters(settings: Settings) -> tuple[CalculationParameters, float | None
         )
     if settings.asr_madhab == MADHAB_HANAFI:
         params.madhab = Madhab.HANAFI
+    if rule := _HIGH_LATITUDE_RULES.get(settings.high_latitude_rule):
+        params.high_latitude_rule = rule
     return params, maghrib_angle
 
 
@@ -115,7 +154,32 @@ def _floor_minute(value: datetime) -> datetime:
 
 
 def day_times(settings: Settings, day: date, tz: ZoneInfo) -> dict[str, datetime]:
-    """Return Fajr, Shuruq, Dhuhr, Asr, Maghrib and Isha of a day, adjusted."""
+    """Return Fajr, Shuruq, Dhuhr, Asr, Maghrib and Isha of a day, adjusted.
+
+    When the sun doesn't rise or set (polar day or night), the clock times
+    of the closest day where it does are used.
+    """
+    try:
+        return _day_times(settings, day, tz)
+    except (ArithmeticError, RuntimeError, TypeError, ValueError, AttributeError):
+        pass
+    for distance in range(1, MAX_POLAR_SEARCH):
+        for other in (day - timedelta(days=distance), day + timedelta(days=distance)):
+            try:
+                times = _day_times(settings, other, tz)
+            except (ArithmeticError, RuntimeError, TypeError, ValueError, AttributeError):
+                continue
+            shift = day - other
+            return {
+                key: datetime.combine(
+                    (value.astimezone(tz).date() + shift), value.astimezone(tz).timetz()
+                ).replace(tzinfo=tz)
+                for key, value in times.items()
+            }
+    raise ValueError(f"No prayer times near {day} at {settings.lat:.1f}°")
+
+
+def _day_times(settings: Settings, day: date, tz: ZoneInfo) -> dict[str, datetime]:
     params, maghrib_angle = _parameters(settings)
     pt = PrayerTimes(
         (settings.lat, settings.lon),
@@ -139,6 +203,10 @@ def day_times(settings: Settings, day: date, tz: ZoneInfo) -> dict[str, datetime
                 DateComponents(day.year, day.month, day.day)
             ).replace(tzinfo=UTC)
             times["maghrib"] = _floor_minute(maghrib.astimezone(tz))
+    values = list(times.values())
+    if None in values or values != sorted(values):
+        # Near the polar circles the sun may be too low for Asr, or not set.
+        raise ValueError("Sun doesn't rise, set or get high enough")
     for prayer in PRAYERS:
         times[prayer] += timedelta(minutes=settings.adjustments.get(prayer, 0))
     return times
@@ -241,15 +309,84 @@ def current_slot(slots: dict[str, datetime], now: datetime) -> str | None:
 # --------------------------------------------------------------------------
 
 
-def hijri(day: date, offset: int = 0) -> hijridate.Hijri:
-    """Hijri date of a Gregorian day (Umm al-Qura), shifted by ``offset`` days."""
+type MonthStarts = Mapping[tuple[int, int], date]
+
+
+@dataclass(frozen=True, slots=True)
+class HijriDate:
+    """A Hijri date. With corrections, a month can have 30 days or more."""
+
+    year: int
+    month: int
+    day: int
+
+
+def _previous_month(year: int, month: int) -> tuple[int, int]:
+    return (year, month - 1) if month > 1 else (year - 1, 12)
+
+
+def _next_month(year: int, month: int) -> tuple[int, int]:
+    return (year, month + 1) if month < 12 else (year + 1, 1)
+
+
+def computed_month_start(year: int, month: int, offset: int = 0) -> date:
+    """First Gregorian day of a Hijri month, from Umm al-Qura and the offset."""
+    start = hijridate.Hijri(year, month, 1).to_gregorian()
+    return date(start.year, start.month, start.day) - timedelta(days=offset)
+
+
+def hijri(day: date, offset: int = 0, month_starts: MonthStarts | None = None) -> HijriDate:
+    """Hijri date of a Gregorian day (Umm al-Qura), shifted by ``offset`` days.
+
+    ``month_starts`` holds the months whose first day was announced after the
+    crescent was sighted: they start on that day whatever the calculation.
+    """
     shifted = day + timedelta(days=offset)
-    return hijridate.Gregorian(shifted.year, shifted.month, shifted.day).to_hijri()
+    h = hijridate.Gregorian(shifted.year, shifted.month, shifted.day).to_hijri()
+    if not month_starts:
+        return HijriDate(h.year, h.month, h.day)
+    current = (h.year, h.month)
+    best: tuple[tuple[int, int], date] | None = None
+    for month in (_previous_month(*current), current, _next_month(*current)):
+        start = month_starts.get(month)
+        if start is None:
+            try:
+                start = computed_month_start(*month, offset)
+            except (OverflowError, ValueError):
+                continue
+        if start <= day and (best is None or start > best[1]):
+            best = (month, start)
+    if best is None:
+        return HijriDate(h.year, h.month, h.day)
+    (year, month), start = best
+    # A month has 30 days at most. If the next month was announced a day
+    # later than calculated, the previous one should be corrected too:
+    # meanwhile its last day is shown twice rather than as a 31st.
+    return HijriDate(year, month, min((day - start).days + 1, 30))
 
 
-def hijri_info(day: date, offset: int = 0) -> dict[str, Any]:
+def parse_month_starts(raw: Mapping[str, str] | None) -> dict[tuple[int, int], date]:
+    """Read the stored corrections: {"1448-09": "2027-02-08"}."""
+    result: dict[tuple[int, int], date] = {}
+    for key, value in (raw or {}).items():
+        try:
+            year, month = (int(part) for part in key.split("-"))
+            result[(year, month)] = date.fromisoformat(value)
+        except (TypeError, ValueError):
+            continue
+    return result
+
+
+def month_start_key(year: int, month: int) -> str:
+    """Key of a correction in the stored mapping."""
+    return f"{year}-{month:02d}"
+
+
+def hijri_info(
+    day: date, offset: int = 0, month_starts: MonthStarts | None = None
+) -> dict[str, Any]:
     """Day, month, year and English month name of the Hijri date."""
-    h = hijri(day, offset)
+    h = hijri(day, offset, month_starts)
     month = HIJRI_MONTHS_EN.get(h.month, "?")
     return {
         "day": h.day,
@@ -272,7 +409,12 @@ def hijri_day_of(day: Day, settings: Settings, now: datetime) -> date:
     return day.today
 
 
-def find_events(start: date, days: int = 400, offset: int = 0) -> list[dict[str, Any]]:
+def find_events(
+    start: date,
+    days: int = 400,
+    offset: int = 0,
+    month_starts: MonthStarts | None = None,
+) -> list[dict[str, Any]]:
     """Islamic events from ``start`` on, one entry per day of each event.
 
     ``night`` is True for the events that are a night: the night before the
@@ -282,7 +424,7 @@ def find_events(start: date, days: int = 400, offset: int = 0) -> list[dict[str,
     for i in range(days):
         day = start + timedelta(days=i)
         try:
-            h = hijri(day, offset)
+            h = hijri(day, offset, month_starts)
         except (OverflowError, ValueError):
             continue
         matches = []
@@ -306,23 +448,29 @@ def find_events(start: date, days: int = 400, offset: int = 0) -> list[dict[str,
     return events
 
 
-def _hijri_or_none(day: date, offset: int) -> hijridate.Hijri | None:
+def _hijri_or_none(
+    day: date, offset: int, month_starts: MonthStarts | None = None
+) -> HijriDate | None:
     try:
-        return hijri(day, offset)
+        return hijri(day, offset, month_starts)
     except (OverflowError, ValueError):
         return None
 
 
 def find_month_starts(
-    start: date, count: int = 12, offset: int = 0, days: int = 400
+    start: date,
+    count: int = 12,
+    offset: int = 0,
+    days: int = 400,
+    month_starts: MonthStarts | None = None,
 ) -> list[dict[str, Any]]:
     """First Gregorian day of the next ``count`` Hijri months (after ``start``)."""
     starts: list[dict[str, Any]] = []
-    previous = _hijri_or_none(start, offset)
+    previous = _hijri_or_none(start, offset, month_starts)
     day = start
     while len(starts) < count and day < start + timedelta(days=days):
         day += timedelta(days=1)
-        h = _hijri_or_none(day, offset)
+        h = _hijri_or_none(day, offset, month_starts)
         if h is None:
             previous = None
             continue
@@ -385,7 +533,7 @@ def calendar_items(
     if days <= 0:
         return [], []
     # Nights start the evening before: look one day further.
-    events = find_events(start, days + 1, settings.hijri_offset)
+    events = find_events(start, days + 1, settings.hijri_offset, settings.month_starts)
     first = datetime(start.year, start.month, start.day, tzinfo=tz)
     events = [
         ev
@@ -393,7 +541,11 @@ def calendar_items(
         if ev["start"].date() <= end and ev["end"] > first
     ]
     months = find_month_starts(
-        start - timedelta(days=1), count=days, offset=settings.hijri_offset, days=days
+        start - timedelta(days=1),
+        count=days,
+        offset=settings.hijri_offset,
+        days=days,
+        month_starts=settings.month_starts,
     )
     return events, [m for m in months if m["gregorian"] <= end.isoformat()]
 

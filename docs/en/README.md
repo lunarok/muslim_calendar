@@ -43,6 +43,7 @@ for example for your home and for a relative in another city.
 | **Location** | home, a person or a phone (times and Qibla follow its position and are recomputed as soon as it moves), or custom coordinates on the map |
 | **Calculation method** | take the one of your mosque or of the official body of your country |
 | **Asr** | Shafi'i, Maliki, Hanbali (shadow = 1×) or Hanafi (shadow = 2×, later) |
+| **High latitudes** | bound for Fajr and Isha when the night is short: middle of the night (default, as in previous versions), seventh of the night or twilight angle. In the polar circles the times of the closest day with a sunrise and a sunset are used |
 | **Fajr / Isha angle** | only with the « Custom » method |
 | **Language of month and event names** | see [§ 5](#5-language-of-hijri-names) |
 | **Adjust the times** | minutes added to or removed from each prayer, to match your mosque's timetable |
@@ -52,9 +53,7 @@ for example for your home and for a relative in another city.
 | **Iqamah** | minutes between adhan and iqamah (10; 5 for Maghrib and Isha) |
 | **Makruh times** | length of the slots after sunrise, before noon and before sunset |
 
-Available methods: `isna`, `mwl`, `makkah` (Umm al-Qura), `egypt`,
-`karachi`, `kuwait`, `qatar`, `singapore`, `france` (UOIF), `turkey`
-(Diyanet), `jafari`, `london`, `dubai` and `custom`.
+Available methods (angles in the [README](../../README.md#calculation-methods)): `isna`, `moonsighting`, `mwl`, `makkah`, `egypt`, `karachi`, `kuwait`, `qatar`, `dubai`, `singapore`, `jakim`, `kemenag`, `france`, `france_15`, `france_18`, `turkey`, `algeria`, `tunisia`, `morocco`, `russia`, `tehran`, `jafari`, `london`, `custom`.
 
 ## 3. The card
 
@@ -88,7 +87,6 @@ The card finds the device's entities by itself, even when they are renamed.
 | Next months | next Hijri month | attribute `month_<month>`: start date |
 | Events | next event | attributes `next_event_name`, `next_event_date`, `event_<event>`; since 2.3 `next_event_start`, `next_event_end` (a night starts at Maghrib the evening before) and `next_event_night` |
 | Makruh time (binary sensor) | on during a makruh time | attribute `current`: `tulu`, `istiwa` or `ghurub` |
-| Makruh ibadah (deprecated) | `1` during a makruh slot, else `0` | replaced by the binary sensor, removed in 2.4; not created for new entries |
 | Qibla direction | degrees from North | |
 | Islamic events (calendar) | events and month starts | Home Assistant calendar |
 
@@ -238,6 +236,24 @@ minutes in **Adjust the times**.
 
 **The Hijri date is one day off.**
 Use the **Hijri date offset** (±1 or ±2 days).
+
+**Ramadan (or Eid) is announced on another day than calculated.**
+Set that month only with the action `muslim_calendar.set_month_start`
+(Developer tools → Actions): Hijri year and month, and the date of the 1st.
+Other months keep the calculation; without a date, back to the calculation.
+
+```yaml
+action: muslim_calendar.set_month_start
+data:
+  hijri_year: 1448
+  hijri_month: 9
+  date: "2027-02-09"
+```
+
+**Asr at my mosque is a few minutes later.**
+Some published timetables give Asr 1 to 6 minutes later depending on the
+season, while the other prayers match. Add a few minutes to Asr (for example
++3) in **Adjust the times**.
 
 **The times follow a phone but do not move.**
 The position is followed live (from a move of about 1 km). Check that the phone's tracker has
