@@ -46,8 +46,8 @@ V2_UNIQUE_IDS = {
     "muslim_calendar_qibla_direction",
     "muslim_calendar_calendar",
 }
-# Added in 2.2.
-NEW_UNIQUE_IDS = {"muslim_calendar_hijri_month"}
+# Added in 2.2 and 2.3.
+NEW_UNIQUE_IDS = {"muslim_calendar_hijri_month", "muslim_calendar_makruh_time"}
 
 
 async def _setup(hass: HomeAssistant, entry: MockConfigEntry) -> None:
@@ -62,8 +62,11 @@ async def test_unique_ids_and_migration(
     freezer.move_to(datetime(2026, 12, 1, 20, 0, tzinfo=dt_util.get_default_time_zone()))
     await _setup(hass, v2_entry)
     assert v2_entry.state is ConfigEntryState.LOADED
-    assert v2_entry.minor_version == 2
+    assert v2_entry.minor_version == 3
     assert v2_entry.options == {}
+    # 2.3: the first entry keeps its IDs, and its Hijri day starts at midnight.
+    assert v2_entry.data["legacy_unique_ids"] is True
+    assert v2_entry.data["hijri_day_start"] == "midnight"
 
     registry = er.async_get(hass)
     entries = er.async_entries_for_config_entry(registry, v2_entry.entry_id)

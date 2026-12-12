@@ -14,7 +14,7 @@
           "isha_angle": "Isha angle"
         },
         "data_description": {
-          "location": "Home, a person or a phone: times follow its position, updated every hour. Choose “Custom coordinates” to use the map below.",
+          "location": "Home, a person or a phone: times follow its position, and are recomputed as soon as it moves. Choose “Custom coordinates” to use the map below.",
           "coordinates": "Used only with “Custom coordinates”.",
           "method": "Use the method of your mosque or of the official body of your country.",
           "asr_madhab": "Hanafi: Asr starts when shadows are twice the length of objects, later than in the other schools.",
@@ -32,10 +32,14 @@
               "adjust_asr": "Asr adjustment",
               "adjust_maghrib": "Maghrib adjustment",
               "adjust_isha": "Isha adjustment",
-              "hijri_offset": "Hijri date offset (days)"
+              "hijri_offset": "Hijri date offset (days)",
+              "hijri_day_start": "Hijri day starts at",
+              "imsak_offset": "Imsak (minutes before Fajr)"
             },
             "data_description": {
-              "hijri_offset": "The Hijri date is calculated with the Umm al-Qura calendar. Shift it by a day or two if your country follows the moon sighting."
+              "hijri_offset": "The Hijri date is calculated with the Umm al-Qura calendar. Shift it by a day or two if your country follows the moon sighting.",
+              "hijri_day_start": "In Islamic law the day starts at sunset: the Hijri date changes at Maghrib, and nights such as Laylat al-Qadr start the evening before. Choose midnight to keep the Hijri date on the Gregorian day.",
+              "imsak_offset": "Start of the fast in Ramadan. 10 minutes is a common precaution; some use 0, others 15 or 20: follow your mosque."
             }
           },
           "iqamah": {
@@ -81,7 +85,7 @@
           "isha_angle": "Isha angle"
         },
         "data_description": {
-          "location": "Home, a person or a phone: times follow its position, updated every hour. Choose “Custom coordinates” to use the map below.",
+          "location": "Home, a person or a phone: times follow its position, and are recomputed as soon as it moves. Choose “Custom coordinates” to use the map below.",
           "coordinates": "Used only with “Custom coordinates”.",
           "method": "Use the method of your mosque or of the official body of your country.",
           "asr_madhab": "Hanafi: Asr starts when shadows are twice the length of objects, later than in the other schools.",
@@ -99,10 +103,14 @@
               "adjust_asr": "Asr adjustment",
               "adjust_maghrib": "Maghrib adjustment",
               "adjust_isha": "Isha adjustment",
-              "hijri_offset": "Hijri date offset (days)"
+              "hijri_offset": "Hijri date offset (days)",
+              "hijri_day_start": "Hijri day starts at",
+              "imsak_offset": "Imsak (minutes before Fajr)"
             },
             "data_description": {
-              "hijri_offset": "The Hijri date is calculated with the Umm al-Qura calendar. Shift it by a day or two if your country follows the moon sighting."
+              "hijri_offset": "The Hijri date is calculated with the Umm al-Qura calendar. Shift it by a day or two if your country follows the moon sighting.",
+              "hijri_day_start": "In Islamic law the day starts at sunset: the Hijri date changes at Maghrib, and nights such as Laylat al-Qadr start the evening before. Choose midnight to keep the Hijri date on the Gregorian day.",
+              "imsak_offset": "Start of the fast in Ramadan. 10 minutes is a common precaution; some use 0, others 15 or 20: follow your mosque."
             }
           },
           "iqamah": {
@@ -170,6 +178,12 @@
         "ar": "Arabic",
         "fr": "French",
         "id": "Indonesian"
+      }
+    },
+    "hijri_day_start": {
+      "options": {
+        "maghrib": "Maghrib (sunset)",
+        "midnight": "Midnight"
       }
     }
   },
@@ -266,6 +280,17 @@
       "islamic_events": {
         "name": "Islamic events"
       }
+    },
+    "binary_sensor": {
+      "makruh_time": {
+        "name": "Makruh time"
+      }
+    }
+  },
+  "issues": {
+    "deprecated_makruh_sensor": {
+      "title": "Makruh sensor replaced by a binary sensor",
+      "description": "`{old}` (0/1) is replaced by `{new}` (on/off), whose `current` attribute says which makruh time it is (tulu, istiwa or ghurub). Update your automations and dashboards: the old sensor will be removed in version 2.4. Disable it to hide this message."
     }
   }
 }

@@ -42,13 +42,15 @@ dans une autre ville.
 
 | Réglage | Conseil |
 |---|---|
-| **Lieu** | la maison, une personne ou un téléphone (les heures suivent sa position, mise à jour chaque heure), ou des coordonnées personnalisées sur la carte |
+| **Lieu** | la maison, une personne ou un téléphone (les heures et la qibla suivent sa position et sont recalculées dès qu'elle bouge), ou des coordonnées personnalisées sur la carte |
 | **Méthode de calcul** | prenez celle de votre mosquée ou de l'organisme officiel de votre pays (en France : souvent `france`, UOIF 12°) |
 | **Asr** | chaféite, malékite, hanbalite (ombre = 1×) ou hanafite (ombre = 2×, plus tard) |
 | **Angles Fajr / Isha** | seulement avec la méthode « Personnalisée » |
 | **Langue des noms de mois et d'événements** | voir [§ 5](#5-langue-des-noms-hégiriens) |
 | **Ajuster les heures** | minutes à ajouter ou retirer à chaque prière, pour coller à l'horaire de votre mosquée |
 | **Décalage de la date hégirienne** | −2 à +2 jours si votre pays suit l'observation de la lune |
+| **Début du jour hégirien** | **Maghrib** (par défaut pour les nouvelles entrées) : la date hégirienne change au coucher du soleil et les nuits (Laylat al-Qadr, al-Barā'a, al-Isrā', dix dernières nuits) commencent la veille au soir. **Minuit** : comportement d'avant la 2.3, conservé pour les entrées existantes |
+| **Imsak** | minutes avant le Fajr (10 par défaut ; 0, 15 ou 20 selon les mosquées) |
 | **Iqama** | minutes entre l'adhan et l'iqama (10 ; 5 pour Maghrib et Isha) |
 | **Moments makruh** | durée des moments après le lever du soleil, avant midi et avant le coucher |
 
@@ -79,7 +81,7 @@ La carte retrouve seule les entités de l'appareil, même renommées.
 |---|---|---|
 | Fajr, Chourouq, Dhuhr, Asr, Maghrib, Isha | heure du jour | déclencher l'adhan |
 | Iqama Fajr… Isha | heure de l'iqama | rappel avant l'iqama |
-| Imsak | 10 min avant Fajr | suhur pendant le Ramadan |
+| Imsak | quelques minutes avant Fajr (réglable, 10 par défaut) | suhur pendant le Ramadan |
 | Tahajjud | début du dernier tiers de la nuit | réveil pour la prière de nuit |
 | Prochaine prière | `Fajr`… `Isha` | attributs `next_prayer_key`, `next_prayer_name`, `next_prayer_time`, `next_prayer_minutes_until`, `next_prayer_iqamah` |
 | Heure de la prochaine prière | `HH:MM` | affichage |
@@ -87,8 +89,9 @@ La carte retrouve seule les entités de l'appareil, même renommées.
 | Date hégirienne (et de demain) | `21 Joumada al-Akhira 1448` | affichage ; attributs `hijri_day`, `hijri_month`, `hijri_year`, `hijri_date_arabic`… |
 | Mois hégirien | `ramadan`, `shawwal`… (affiché traduit) | automatisations du Ramadan |
 | Prochains mois | prochain mois hégirien | attribut `month_<mois>` : date de début |
-| Événements | prochain événement | attributs `next_event_name`, `next_event_date`, `event_<événement>` |
-| Moment makruh | `1` pendant un moment makruh, sinon `0` | |
+| Événements | prochain événement | attributs `next_event_name`, `next_event_date`, `event_<événement>` ; depuis la 2.3 `next_event_start`, `next_event_end` (une nuit commence au Maghrib de la veille) et `next_event_night` |
+| Moment makruh (capteur binaire) | activé pendant un moment makruh | attribut `current` : `tulu`, `istiwa` ou `ghurub` |
+| Makruh ibadah (obsolète) | `1` pendant un moment makruh, sinon `0` | remplacé par le capteur binaire, supprimé en 2.4 ; n'existe pas pour les nouvelles entrées |
 | Direction de la qibla | degrés depuis le nord | |
 | Événements islamiques (calendrier) | événements et débuts de mois | calendrier de Home Assistant |
 
@@ -241,7 +244,7 @@ quelques minutes dans **Ajuster les heures**.
 Utilisez le **décalage de la date hégirienne** (±1 ou ±2 jours).
 
 **Les heures suivent un téléphone mais ne bougent pas.**
-La position est relue chaque heure. Vérifiez que le traqueur du téléphone a
+La position est suivie en direct (à partir d'un déplacement d'environ 1 km). Vérifiez que le traqueur du téléphone a
 des coordonnées (une zone sans GPS n'en a pas).
 
 **La carte ne s'affiche pas après une mise à jour.**

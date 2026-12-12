@@ -40,13 +40,15 @@ for example for your home and for a relative in another city.
 
 | Setting | Advice |
 |---|---|
-| **Location** | home, a person or a phone (times follow its position, updated every hour), or custom coordinates on the map |
+| **Location** | home, a person or a phone (times and Qibla follow its position and are recomputed as soon as it moves), or custom coordinates on the map |
 | **Calculation method** | take the one of your mosque or of the official body of your country |
 | **Asr** | Shafi'i, Maliki, Hanbali (shadow = 1×) or Hanafi (shadow = 2×, later) |
 | **Fajr / Isha angle** | only with the « Custom » method |
 | **Language of month and event names** | see [§ 5](#5-language-of-hijri-names) |
 | **Adjust the times** | minutes added to or removed from each prayer, to match your mosque's timetable |
 | **Hijri date offset** | −2 to +2 days if your country follows the moon sighting |
+| **Hijri day starts at** | **Maghrib** (default for new entries): the Hijri date changes at sunset and nights (Laylat al-Qadr, al-Bara'ah, al-Isra', last ten nights) start the evening before. **Midnight**: behaviour before 2.3, kept for existing entries |
+| **Imsak** | minutes before Fajr (10 by default; 0, 15 or 20 depending on the mosque) |
 | **Iqamah** | minutes between adhan and iqamah (10; 5 for Maghrib and Isha) |
 | **Makruh times** | length of the slots after sunrise, before noon and before sunset |
 
@@ -76,7 +78,7 @@ The card finds the device's entities by itself, even when they are renamed.
 |---|---|---|
 | Fajr, Shuruq, Dhuhr, Asr, Maghrib, Isha | today's time | triggering the adhan |
 | Iqamah Fajr… Isha | iqamah time | reminder before the iqamah |
-| Imsak | 10 min before Fajr | suhur in Ramadan |
+| Imsak | a few minutes before Fajr (set in the options, 10 by default) | suhur in Ramadan |
 | Tahajjud | start of the last third of the night | waking up for the night prayer |
 | Next prayer | `Fajr`… `Isha` | attributes `next_prayer_key`, `next_prayer_name`, `next_prayer_time`, `next_prayer_minutes_until`, `next_prayer_iqamah` |
 | Next prayer time | `HH:MM` | display |
@@ -84,8 +86,9 @@ The card finds the device's entities by itself, even when they are renamed.
 | Hijri date (and tomorrow's) | `21 Jumada al-Akhir 1448` | display; attributes `hijri_day`, `hijri_month`, `hijri_year`, `hijri_date_arabic`… |
 | Hijri month | `ramadan`, `shawwal`… (displayed translated) | Ramadan automations |
 | Next months | next Hijri month | attribute `month_<month>`: start date |
-| Events | next event | attributes `next_event_name`, `next_event_date`, `event_<event>` |
-| Makruh ibadah | `1` during a makruh slot, else `0` | |
+| Events | next event | attributes `next_event_name`, `next_event_date`, `event_<event>`; since 2.3 `next_event_start`, `next_event_end` (a night starts at Maghrib the evening before) and `next_event_night` |
+| Makruh time (binary sensor) | on during a makruh time | attribute `current`: `tulu`, `istiwa` or `ghurub` |
+| Makruh ibadah (deprecated) | `1` during a makruh slot, else `0` | replaced by the binary sensor, removed in 2.4; not created for new entries |
 | Qibla direction | degrees from North | |
 | Islamic events (calendar) | events and month starts | Home Assistant calendar |
 
@@ -237,7 +240,7 @@ minutes in **Adjust the times**.
 Use the **Hijri date offset** (±1 or ±2 days).
 
 **The times follow a phone but do not move.**
-The position is read again every hour. Check that the phone's tracker has
+The position is followed live (from a move of about 1 km). Check that the phone's tracker has
 coordinates (a zone-only tracker has none).
 
 **The card does not show after an update.**

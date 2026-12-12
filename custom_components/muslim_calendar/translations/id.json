@@ -14,7 +14,7 @@
           "isha_angle": "Sudut Isya"
         },
         "data_description": {
-          "location": "Rumah, seseorang, atau ponsel: jadwal mengikuti posisinya, diperbarui setiap jam. Pilih “Koordinat khusus” untuk memakai peta di bawah.",
+          "location": "Rumah, seseorang, atau ponsel: jadwal mengikuti posisinya dan dihitung ulang begitu posisinya berubah. Pilih “Koordinat khusus” untuk memakai peta di bawah.",
           "coordinates": "Hanya dipakai dengan “Koordinat khusus”.",
           "method": "Gunakan metode masjid Anda atau lembaga resmi negara Anda (Indonesia: Kemenag, sudut Subuh 20° dan Isya 18°, dengan metode Khusus).",
           "asr_madhab": "Hanafi: Asar dimulai saat bayangan dua kali panjang benda, lebih lambat daripada mazhab lain.",
@@ -32,10 +32,14 @@
               "adjust_asr": "Penyesuaian Asar",
               "adjust_maghrib": "Penyesuaian Magrib",
               "adjust_isha": "Penyesuaian Isya",
-              "hijri_offset": "Selisih tanggal Hijriah (hari)"
+              "hijri_offset": "Selisih tanggal Hijriah (hari)",
+              "hijri_day_start": "Awal hari Hijriah",
+              "imsak_offset": "Imsak (menit sebelum Subuh)"
             },
             "data_description": {
-              "hijri_offset": "Tanggal Hijriah dihitung dengan kalender Umm al-Qura. Geser satu atau dua hari jika negara Anda mengikuti rukyat."
+              "hijri_offset": "Tanggal Hijriah dihitung dengan kalender Umm al-Qura. Geser satu atau dua hari jika negara Anda mengikuti rukyat.",
+              "hijri_day_start": "Dalam fikih, hari dimulai saat matahari terbenam: tanggal Hijriah berganti saat Magrib, dan malam seperti Lailatul Qadar dimulai sejak petang sebelumnya. Pilih tengah malam agar tanggal Hijriah tetap mengikuti hari Masehi.",
+              "imsak_offset": "Awal puasa di bulan Ramadan. 10 menit adalah kehati-hatian yang umum; sebagian memakai 0, yang lain 15 atau 20: ikuti masjid Anda."
             }
           },
           "iqamah": {
@@ -81,7 +85,7 @@
           "isha_angle": "Sudut Isya"
         },
         "data_description": {
-          "location": "Rumah, seseorang, atau ponsel: jadwal mengikuti posisinya, diperbarui setiap jam. Pilih “Koordinat khusus” untuk memakai peta di bawah.",
+          "location": "Rumah, seseorang, atau ponsel: jadwal mengikuti posisinya dan dihitung ulang begitu posisinya berubah. Pilih “Koordinat khusus” untuk memakai peta di bawah.",
           "coordinates": "Hanya dipakai dengan “Koordinat khusus”.",
           "method": "Gunakan metode masjid Anda atau lembaga resmi negara Anda (Indonesia: Kemenag, sudut Subuh 20° dan Isya 18°, dengan metode Khusus).",
           "asr_madhab": "Hanafi: Asar dimulai saat bayangan dua kali panjang benda, lebih lambat daripada mazhab lain.",
@@ -99,10 +103,14 @@
               "adjust_asr": "Penyesuaian Asar",
               "adjust_maghrib": "Penyesuaian Magrib",
               "adjust_isha": "Penyesuaian Isya",
-              "hijri_offset": "Selisih tanggal Hijriah (hari)"
+              "hijri_offset": "Selisih tanggal Hijriah (hari)",
+              "hijri_day_start": "Awal hari Hijriah",
+              "imsak_offset": "Imsak (menit sebelum Subuh)"
             },
             "data_description": {
-              "hijri_offset": "Tanggal Hijriah dihitung dengan kalender Umm al-Qura. Geser satu atau dua hari jika negara Anda mengikuti rukyat."
+              "hijri_offset": "Tanggal Hijriah dihitung dengan kalender Umm al-Qura. Geser satu atau dua hari jika negara Anda mengikuti rukyat.",
+              "hijri_day_start": "Dalam fikih, hari dimulai saat matahari terbenam: tanggal Hijriah berganti saat Magrib, dan malam seperti Lailatul Qadar dimulai sejak petang sebelumnya. Pilih tengah malam agar tanggal Hijriah tetap mengikuti hari Masehi.",
+              "imsak_offset": "Awal puasa di bulan Ramadan. 10 menit adalah kehati-hatian yang umum; sebagian memakai 0, yang lain 15 atau 20: ikuti masjid Anda."
             }
           },
           "iqamah": {
@@ -170,6 +178,12 @@
         "ar": "Arab",
         "fr": "Prancis",
         "id": "Indonesia"
+      }
+    },
+    "hijri_day_start": {
+      "options": {
+        "maghrib": "Magrib (matahari terbenam)",
+        "midnight": "Tengah malam"
       }
     }
   },
@@ -266,6 +280,17 @@
       "islamic_events": {
         "name": "Hari besar Islam"
       }
+    },
+    "binary_sensor": {
+      "makruh_time": {
+        "name": "Waktu makruh"
+      }
+    }
+  },
+  "issues": {
+    "deprecated_makruh_sensor": {
+      "title": "Sensor makruh diganti sensor biner",
+      "description": "`{old}` (0/1) diganti `{new}` (aktif/nonaktif), yang atribut `current`-nya menunjukkan waktu makruh yang sedang berlangsung (tulu, istiwa, atau ghurub). Perbarui otomasi dan dasbor Anda: sensor lama akan dihapus di versi 2.4. Nonaktifkan sensor itu untuk menyembunyikan pesan ini."
     }
   }
 }
