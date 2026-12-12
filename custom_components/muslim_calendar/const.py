@@ -258,7 +258,3 @@ CONF_ADHAN_VOLUME = "adhan_volume"
 DEFAULT_ADHAN_VOLUME = 0
 # The volume is set back when the adhan ends, or after this long.
 ADHAN_MAX_SECONDS = 420
-
-# Version 2.7.1: buttons that speak an answer of Assist on the players of
-# the location (Google Home only gets entities: a button is a scene there).
-CONF_ANNOUNCE_TTS = "announce_tts"

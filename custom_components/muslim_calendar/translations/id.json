@@ -97,7 +97,6 @@
               "adhan_media_isha": "Azan Isya",
               "adhan_media_jumua": "Azan Jumat",
               "iqamah_media": "Panggilan ikamah",
-              "announce_tts": "Suara pengumuman",
               "adhan_volume": "Volume"
             },
             "data_description": {
@@ -105,7 +104,6 @@
               "adhan_media": "Satu atau beberapa berkas audio: salah satunya dipilih acak setiap azan, misalnya di Media saya.",
               "adhan_media_fajr": "Salat dengan azannya sendiri; kosong: azan di atas. Sering azan yang berbeda untuk Subuh (dengan « ash-shalatu khairun minan naum »).",
               "iqamah_media": "Diputar saat ikamah setiap salat yang sakelar Panggilan ikamah-nya aktif. Kosong: tidak ada saat ikamah.",
-              "announce_tts": "Mesin teks-ke-suara untuk tombol pengumuman (salat berikutnya, jadwal hari ini, tanggal Hijriah), diputar di pemutar di atas. Kosong: mesin pertama Home Assistant. Tampilkan tombol ini ke Google Home atau Alexa: « Hey Google, aktifkan Salat berikutnya ».",
               "adhan_volume": "Diatur untuk azan, lalu dikembalikan. 0: volume pemutar tidak diubah."
             }
           }
@@ -227,7 +225,6 @@
                 "adhan_media_isha": "Azan Isya",
                 "adhan_media_jumua": "Azan Jumat",
                 "iqamah_media": "Panggilan ikamah",
-                "announce_tts": "Suara pengumuman",
                 "adhan_volume": "Volume"
               },
               "data_description": {
@@ -235,7 +232,6 @@
                 "adhan_media": "Satu atau beberapa berkas audio: salah satunya dipilih acak setiap azan, misalnya di Media saya.",
                 "adhan_media_fajr": "Salat dengan azannya sendiri; kosong: azan di atas. Sering azan yang berbeda untuk Subuh (dengan « ash-shalatu khairun minan naum »).",
                 "iqamah_media": "Diputar saat ikamah setiap salat yang sakelar Panggilan ikamah-nya aktif. Kosong: tidak ada saat ikamah.",
-                "announce_tts": "Mesin teks-ke-suara untuk tombol pengumuman (salat berikutnya, jadwal hari ini, tanggal Hijriah), diputar di pemutar di atas. Kosong: mesin pertama Home Assistant. Tampilkan tombol ini ke Google Home atau Alexa: « Hey Google, aktifkan Salat berikutnya ».",
                 "adhan_volume": "Diatur untuk azan, lalu dikembalikan. 0: volume pemutar tidak diubah."
               }
             }
@@ -317,7 +313,6 @@
                 "adhan_media_isha": "Azan Isya",
                 "adhan_media_jumua": "Azan Jumat",
                 "iqamah_media": "Panggilan ikamah",
-                "announce_tts": "Suara pengumuman",
                 "adhan_volume": "Volume"
               },
               "data_description": {
@@ -325,7 +320,6 @@
                 "adhan_media": "Satu atau beberapa berkas audio: salah satunya dipilih acak setiap azan, misalnya di Media saya.",
                 "adhan_media_fajr": "Salat dengan azannya sendiri; kosong: azan di atas. Sering azan yang berbeda untuk Subuh (dengan « ash-shalatu khairun minan naum »).",
                 "iqamah_media": "Diputar saat ikamah setiap salat yang sakelar Panggilan ikamah-nya aktif. Kosong: tidak ada saat ikamah.",
-                "announce_tts": "Mesin teks-ke-suara untuk tombol pengumuman (salat berikutnya, jadwal hari ini, tanggal Hijriah), diputar di pemutar di atas. Kosong: mesin pertama Home Assistant. Tampilkan tombol ini ke Google Home atau Alexa: « Hey Google, aktifkan Salat berikutnya ».",
                 "adhan_volume": "Diatur untuk azan, lalu dikembalikan. 0: volume pemutar tidak diubah."
               }
             }
@@ -636,17 +630,6 @@
       "iqamah_call_isha": {
         "name": "Panggilan ikamah Isya"
       }
-    },
-    "button": {
-      "announce_next_prayer": {
-        "name": "Salat berikutnya"
-      },
-      "announce_day_times": {
-        "name": "Jadwal salat hari ini"
-      },
-      "announce_hijri_date": {
-        "name": "Tanggal Hijriah"
-      }
     }
   },
   "services": {
@@ -734,9 +717,6 @@
     },
     "adhan_not_configured": {
       "message": "Tidak ada lokasi dengan pemutar dan azan: atur di bagian « Azan » pada lokasi."
-    },
-    "announce_not_configured": {
-      "message": "Pilih pemutar di bagian « Azan » lokasi, dan tambahkan mesin teks-ke-suara di Home Assistant."
     }
   }
 }

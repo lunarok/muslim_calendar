@@ -97,7 +97,6 @@
               "adhan_media_isha": "Adhan of Isha",
               "adhan_media_jumua": "Adhan of Jumu'a",
               "iqamah_media": "Call at the iqamah",
-              "announce_tts": "Voice of the announcements",
               "adhan_volume": "Volume"
             },
             "data_description": {
@@ -105,7 +104,6 @@
               "adhan_media": "One or several audio files: one is picked at random at each adhan, for example in My media.",
               "adhan_media_fajr": "Prayers with their own adhans; empty: the adhans above. Often a different adhan for Fajr (with « as-salatu khayrun min an-nawm »).",
               "iqamah_media": "Played at the iqamah of each prayer whose Iqamah call switch is on. Empty: nothing at the iqamah.",
-              "announce_tts": "Text-to-speech engine of the announcement buttons (next prayer, times of the day, Hijri date), spoken on the players above. Empty: the first engine of Home Assistant. Expose these buttons to Google Home or Alexa: « Hey Google, activate Next prayer ».",
               "adhan_volume": "Set for the adhan, then set back. 0: the volume of the player is kept."
             }
           }
@@ -227,7 +225,6 @@
                 "adhan_media_isha": "Adhan of Isha",
                 "adhan_media_jumua": "Adhan of Jumu'a",
                 "iqamah_media": "Call at the iqamah",
-                "announce_tts": "Voice of the announcements",
                 "adhan_volume": "Volume"
               },
               "data_description": {
@@ -235,7 +232,6 @@
                 "adhan_media": "One or several audio files: one is picked at random at each adhan, for example in My media.",
                 "adhan_media_fajr": "Prayers with their own adhans; empty: the adhans above. Often a different adhan for Fajr (with « as-salatu khayrun min an-nawm »).",
                 "iqamah_media": "Played at the iqamah of each prayer whose Iqamah call switch is on. Empty: nothing at the iqamah.",
-                "announce_tts": "Text-to-speech engine of the announcement buttons (next prayer, times of the day, Hijri date), spoken on the players above. Empty: the first engine of Home Assistant. Expose these buttons to Google Home or Alexa: « Hey Google, activate Next prayer ».",
                 "adhan_volume": "Set for the adhan, then set back. 0: the volume of the player is kept."
               }
             }
@@ -317,7 +313,6 @@
                 "adhan_media_isha": "Adhan of Isha",
                 "adhan_media_jumua": "Adhan of Jumu'a",
                 "iqamah_media": "Call at the iqamah",
-                "announce_tts": "Voice of the announcements",
                 "adhan_volume": "Volume"
               },
               "data_description": {
@@ -325,7 +320,6 @@
                 "adhan_media": "One or several audio files: one is picked at random at each adhan, for example in My media.",
                 "adhan_media_fajr": "Prayers with their own adhans; empty: the adhans above. Often a different adhan for Fajr (with « as-salatu khayrun min an-nawm »).",
                 "iqamah_media": "Played at the iqamah of each prayer whose Iqamah call switch is on. Empty: nothing at the iqamah.",
-                "announce_tts": "Text-to-speech engine of the announcement buttons (next prayer, times of the day, Hijri date), spoken on the players above. Empty: the first engine of Home Assistant. Expose these buttons to Google Home or Alexa: « Hey Google, activate Next prayer ».",
                 "adhan_volume": "Set for the adhan, then set back. 0: the volume of the player is kept."
               }
             }
@@ -636,17 +630,6 @@
       "iqamah_call_isha": {
         "name": "Iqamah call Isha"
       }
-    },
-    "button": {
-      "announce_next_prayer": {
-        "name": "Next prayer"
-      },
-      "announce_day_times": {
-        "name": "Prayer times of the day"
-      },
-      "announce_hijri_date": {
-        "name": "Hijri date"
-      }
     }
   },
   "services": {
@@ -734,9 +717,6 @@
     },
     "adhan_not_configured": {
       "message": "No location has players and an adhan: set them in the « Adhan » section of the location."
-    },
-    "announce_not_configured": {
-      "message": "Set players in the « Adhan » section of the location, and a text-to-speech engine in Home Assistant."
     }
   }
 }

@@ -388,13 +388,6 @@ With several locations, the answer gives the time of each one.
 - **AI agent** (OpenAI, Anthropic, Google…): nothing to do, the questions
   are tools of the Assist API.
 
-**Google Home and Alexa** only see the entities exposed by Home Assistant,
-not these questions. Each location has three buttons, **Next prayer**,
-**Prayer times of the day** and **Hijri date**, that speak the answer on
-the players of the location (engine: **Voice of the announcements** in the
-Adhan section). Expose them (Settings → Voice assistants → Expose): a
-button is a scene for Google, so say "Hey Google, activate Next prayer".
-
 ## 8. FAQ
 
 **The times differ from my mosque's.**

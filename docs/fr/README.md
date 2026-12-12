@@ -393,14 +393,6 @@ Avec plusieurs lieux, la réponse donne l'heure de chacun.
 - **Agent IA** (OpenAI, Anthropic, Google…) : rien à faire, les questions
   sont des outils de l'API Assist.
 
-**Google Home et Alexa** ne voient que les entités exposées par Home
-Assistant, pas ces questions. Chaque lieu a trois boutons, **Prochaine
-prière**, **Horaires du jour** et **Date hégirienne**, qui lisent la réponse
-sur les lecteurs du lieu (moteur : **Voix des annonces** dans la section
-Adhan). Exposez-les (Paramètres → Assistants vocaux → Exposer) : pour
-Google, un bouton est une scène, dites « Ok Google, active Prochaine
-prière ».
-
 ## 8. Questions fréquentes
 
 **Les heures diffèrent de celles de ma mosquée.**

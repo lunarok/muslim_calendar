@@ -361,12 +361,6 @@ Tanyakan kepada Assist, dalam bahasa Indonesia, Inggris, Prancis atau Arab:
   (`# Managed by Muslim Calendar`): berkas itu tidak akan diubah lagi.
 - **Agen AI** (OpenAI, Anthropic, Google…): tidak perlu apa-apa.
 
-**Google Home dan Alexa** hanya melihat entitas yang ditampilkan Home
-Assistant. Setiap lokasi punya tiga tombol, **Salat berikutnya**, **Jadwal
-salat hari ini** dan **Tanggal Hijriah**, yang membacakan jawaban di pemutar
-lokasi. Tampilkan tombol ini (Pengaturan → Asisten suara → Tampilkan): bagi
-Google, tombol adalah adegan: « Hey Google, aktifkan Salat berikutnya ».
-
 ## 8. Pertanyaan umum
 
 **Jadwal berbeda dengan masjid saya.**

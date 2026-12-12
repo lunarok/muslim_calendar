@@ -97,7 +97,6 @@
               "adhan_media_isha": "Adhan de l'Isha",
               "adhan_media_jumua": "Adhan du Jumu'a",
               "iqamah_media": "Appel à l'iqama",
-              "announce_tts": "Voix des annonces",
               "adhan_volume": "Volume"
             },
             "data_description": {
@@ -105,7 +104,6 @@
               "adhan_media": "Un ou plusieurs fichiers audio : l'un d'eux est tiré au hasard à chaque adhan, par exemple dans Mes médias.",
               "adhan_media_fajr": "Prières avec leurs propres adhans ; vide : les adhans ci-dessus. Souvent un adhan différent pour le Fajr (avec « as-salatu khayrun min an-nawm »).",
               "iqamah_media": "Joué à l'iqama de chaque prière dont l'interrupteur Appel à l'iqama est activé. Vide : rien à l'iqama.",
-              "announce_tts": "Moteur de synthèse vocale des boutons d'annonce (prochaine prière, horaires du jour, date hégirienne), lus sur les lecteurs ci-dessus. Vide : le premier moteur de Home Assistant. Exposez ces boutons à Google Home ou Alexa : « Ok Google, active Prochaine prière ».",
               "adhan_volume": "Réglé pour l'adhan, puis rétabli. 0 : le volume du lecteur est conservé."
             }
           }
@@ -227,7 +225,6 @@
                 "adhan_media_isha": "Adhan de l'Isha",
                 "adhan_media_jumua": "Adhan du Jumu'a",
                 "iqamah_media": "Appel à l'iqama",
-                "announce_tts": "Voix des annonces",
                 "adhan_volume": "Volume"
               },
               "data_description": {
@@ -235,7 +232,6 @@
                 "adhan_media": "Un ou plusieurs fichiers audio : l'un d'eux est tiré au hasard à chaque adhan, par exemple dans Mes médias.",
                 "adhan_media_fajr": "Prières avec leurs propres adhans ; vide : les adhans ci-dessus. Souvent un adhan différent pour le Fajr (avec « as-salatu khayrun min an-nawm »).",
                 "iqamah_media": "Joué à l'iqama de chaque prière dont l'interrupteur Appel à l'iqama est activé. Vide : rien à l'iqama.",
-                "announce_tts": "Moteur de synthèse vocale des boutons d'annonce (prochaine prière, horaires du jour, date hégirienne), lus sur les lecteurs ci-dessus. Vide : le premier moteur de Home Assistant. Exposez ces boutons à Google Home ou Alexa : « Ok Google, active Prochaine prière ».",
                 "adhan_volume": "Réglé pour l'adhan, puis rétabli. 0 : le volume du lecteur est conservé."
               }
             }
@@ -317,7 +313,6 @@
                 "adhan_media_isha": "Adhan de l'Isha",
                 "adhan_media_jumua": "Adhan du Jumu'a",
                 "iqamah_media": "Appel à l'iqama",
-                "announce_tts": "Voix des annonces",
                 "adhan_volume": "Volume"
               },
               "data_description": {
@@ -325,7 +320,6 @@
                 "adhan_media": "Un ou plusieurs fichiers audio : l'un d'eux est tiré au hasard à chaque adhan, par exemple dans Mes médias.",
                 "adhan_media_fajr": "Prières avec leurs propres adhans ; vide : les adhans ci-dessus. Souvent un adhan différent pour le Fajr (avec « as-salatu khayrun min an-nawm »).",
                 "iqamah_media": "Joué à l'iqama de chaque prière dont l'interrupteur Appel à l'iqama est activé. Vide : rien à l'iqama.",
-                "announce_tts": "Moteur de synthèse vocale des boutons d'annonce (prochaine prière, horaires du jour, date hégirienne), lus sur les lecteurs ci-dessus. Vide : le premier moteur de Home Assistant. Exposez ces boutons à Google Home ou Alexa : « Ok Google, active Prochaine prière ».",
                 "adhan_volume": "Réglé pour l'adhan, puis rétabli. 0 : le volume du lecteur est conservé."
               }
             }
@@ -636,17 +630,6 @@
       "iqamah_call_isha": {
         "name": "Appel iqama Isha"
       }
-    },
-    "button": {
-      "announce_next_prayer": {
-        "name": "Prochaine prière"
-      },
-      "announce_day_times": {
-        "name": "Horaires du jour"
-      },
-      "announce_hijri_date": {
-        "name": "Date hégirienne"
-      }
     }
   },
   "services": {
@@ -734,9 +717,6 @@
     },
     "adhan_not_configured": {
       "message": "Aucun lieu n'a de lecteur ni d'adhan : réglez-les dans la section « Adhan » du lieu."
-    },
-    "announce_not_configured": {
-      "message": "Choisissez des lecteurs dans la section « Adhan » du lieu, et ajoutez un moteur de synthèse vocale à Home Assistant."
     }
   }
 }

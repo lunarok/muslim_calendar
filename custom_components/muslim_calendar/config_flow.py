@@ -50,7 +50,6 @@ from .const import (
     CONF_ADHAN_MEDIA,
     CONF_ADHAN_PLAYERS,
     CONF_ADHAN_VOLUME,
-    CONF_ANNOUNCE_TTS,
     CONF_ASR_MADHAB,
     CONF_ASSIST_SENTENCES,
     CONF_EXTRA_EVENTS,
@@ -321,9 +320,6 @@ def _adhan_fields(config: dict[str, Any]) -> dict[Any, Any]:
             MediaSelectorConfig(accept=["audio/*"], multiple=True)
         )
     fields[
-        vol.Optional(CONF_ANNOUNCE_TTS, description=suggested(CONF_ANNOUNCE_TTS))
-    ] = EntitySelector(EntitySelectorConfig(domain="tts"))
-    fields[
         vol.Required(
             CONF_ADHAN_VOLUME,
             default=int(config.get(CONF_ADHAN_VOLUME, DEFAULT_ADHAN_VOLUME)),
@@ -380,8 +376,6 @@ def parse_input(
     for key in _ADHAN_MEDIA_KEYS:
         if media := media_list(adhan.get(key)):
             data[key] = media
-    if engine := adhan.get(CONF_ANNOUNCE_TTS):
-        data[CONF_ANNOUNCE_TTS] = engine
     data[CONF_ADHAN_VOLUME] = int(adhan.get(CONF_ADHAN_VOLUME, DEFAULT_ADHAN_VOLUME))
     return data, errors
 
@@ -532,6 +526,5 @@ _FORM_KEYS = (
     CONF_ISHA_ANGLE,
     CONF_JUMUA_TIME,
     CONF_ADHAN_PLAYERS,
-    CONF_ANNOUNCE_TTS,
     *_ADHAN_MEDIA_KEYS,
 )

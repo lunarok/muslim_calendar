@@ -88,7 +88,6 @@ PRAYER_NAMES: dict[str, dict[str, str]] = {
 
 TEXTS: dict[str, dict[str, str]] = {
     "en": {
-        "day_times": "Today: {times}.",
         "ramadan_start": "Ramadan starts on {date}, in {days} days.",
         "prayer_time": "{prayer} is at {times}.",
         "tomorrow": "{time} tomorrow",
@@ -108,7 +107,6 @@ TEXTS: dict[str, dict[str, str]] = {
         "hours": "{h} h {m:02d}",
     },
     "fr": {
-        "day_times": "Aujourd'hui : {times}.",
         "ramadan_start": "Le Ramadan commence le {date}, dans {days} jours.",
         "prayer_time": "{prayer} est à {times}.",
         "tomorrow": "{time} demain",
@@ -128,7 +126,6 @@ TEXTS: dict[str, dict[str, str]] = {
         "hours": "{h} h {m:02d}",
     },
     "id": {
-        "day_times": "Hari ini: {times}.",
         "ramadan_start": "Ramadan dimulai {date}, {days} hari lagi.",
         "prayer_time": "{prayer} pukul {times}.",
         "tomorrow": "{time} besok",
@@ -148,7 +145,6 @@ TEXTS: dict[str, dict[str, str]] = {
         "hours": "{h} jam {m} menit",
     },
     "ar": {
-        "day_times": "اليوم: {times}.",
         "ramadan_start": "يبدأ رمضان يوم {date}، بعد {days} يومًا.",
         "prayer_time": "{prayer} الساعة {times}.",
         "tomorrow": "{time} غدًا",
@@ -259,17 +255,6 @@ def prayer_time_answer(
     return texts["prayer_time"].format(
         prayer=_capitalized(PRAYER_NAMES[lang][prayer]), times=", ".join(parts)
     )
-
-
-def day_times_answer(location: Location, lang: str) -> str:
-    """The times of today: ``Today: Fajr 06:58, sunrise 08:41...``."""
-    times = location.data["prayer_times"]
-    parts = [
-        f"{PRAYER_NAMES[lang][key]} {hhmm(times[key])}"
-        for key in ("fajr", "shuruq", "dhuhr", "asr", "maghrib", "isha")
-    ]
-    separator = "، " if lang == "ar" else ", "
-    return TEXTS[lang]["day_times"].format(times=separator.join(parts))
 
 
 def next_prayer_answer(locations: list[Location], now: datetime, lang: str) -> str:
