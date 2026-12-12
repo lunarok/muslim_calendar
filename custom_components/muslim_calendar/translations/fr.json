@@ -86,17 +86,26 @@
           },
           "adhan": {
             "name": "Adhan",
-            "description": "Joue l'adhan sur ces lecteurs à chaque prière dont l'interrupteur d'adhan est activé. Un lecteur qui gère les annonces (Sonos, Music Assistant, ESPHome, Cast…) met sa musique en pause et la reprend ensuite ; un autre lecteur est mis en pause et le reste. Aucun fichier audio n'est fourni : choisissez-en un dans vos médias.",
+            "description": "Joue l'adhan sur ces lecteurs à chaque prière dont l'interrupteur d'adhan est activé. Un lecteur qui gère les annonces (Sonos, Music Assistant, ESPHome, Cast…) met sa musique en pause et la reprend ensuite ; un autre lecteur est mis en pause et le reste. Aucun fichier audio n'est fourni : choisissez-en un dans vos médias. Chaque champ accepte plusieurs fichiers : l'un d'eux est tiré au hasard à chaque fois.",
             "data": {
               "adhan_players": "Lecteurs",
               "adhan_media": "Adhan",
               "adhan_media_fajr": "Adhan du Fajr",
+              "adhan_media_dhuhr": "Adhan du Dhuhr",
+              "adhan_media_asr": "Adhan de l'Asr",
+              "adhan_media_maghrib": "Adhan du Maghrib",
+              "adhan_media_isha": "Adhan de l'Isha",
+              "adhan_media_jumua": "Adhan du Jumu'a",
+              "iqamah_media": "Appel à l'iqama",
+              "announce_tts": "Voix des annonces",
               "adhan_volume": "Volume"
             },
             "data_description": {
               "adhan_players": "Vide : l'adhan n'est pas joué (les événements d'adhan sont toujours émis).",
-              "adhan_media": "Fichier audio de l'adhan, par exemple dans Mes médias.",
-              "adhan_media_fajr": "Souvent un adhan différent (avec « as-salatu khayrun min an-nawm »). Vide : l'adhan ci-dessus.",
+              "adhan_media": "Un ou plusieurs fichiers audio : l'un d'eux est tiré au hasard à chaque adhan, par exemple dans Mes médias.",
+              "adhan_media_fajr": "Prières avec leurs propres adhans ; vide : les adhans ci-dessus. Souvent un adhan différent pour le Fajr (avec « as-salatu khayrun min an-nawm »).",
+              "iqamah_media": "Joué à l'iqama de chaque prière dont l'interrupteur Appel à l'iqama est activé. Vide : rien à l'iqama.",
+              "announce_tts": "Moteur de synthèse vocale des boutons d'annonce (prochaine prière, horaires du jour, date hégirienne), lus sur les lecteurs ci-dessus. Vide : le premier moteur de Home Assistant. Exposez ces boutons à Google Home ou Alexa : « Ok Google, active Prochaine prière ».",
               "adhan_volume": "Réglé pour l'adhan, puis rétabli. 0 : le volume du lecteur est conservé."
             }
           }
@@ -207,17 +216,26 @@
             },
             "adhan": {
               "name": "Adhan",
-              "description": "Joue l'adhan sur ces lecteurs à chaque prière dont l'interrupteur d'adhan est activé. Un lecteur qui gère les annonces (Sonos, Music Assistant, ESPHome, Cast…) met sa musique en pause et la reprend ensuite ; un autre lecteur est mis en pause et le reste. Aucun fichier audio n'est fourni : choisissez-en un dans vos médias.",
+              "description": "Joue l'adhan sur ces lecteurs à chaque prière dont l'interrupteur d'adhan est activé. Un lecteur qui gère les annonces (Sonos, Music Assistant, ESPHome, Cast…) met sa musique en pause et la reprend ensuite ; un autre lecteur est mis en pause et le reste. Aucun fichier audio n'est fourni : choisissez-en un dans vos médias. Chaque champ accepte plusieurs fichiers : l'un d'eux est tiré au hasard à chaque fois.",
               "data": {
                 "adhan_players": "Lecteurs",
                 "adhan_media": "Adhan",
                 "adhan_media_fajr": "Adhan du Fajr",
+                "adhan_media_dhuhr": "Adhan du Dhuhr",
+                "adhan_media_asr": "Adhan de l'Asr",
+                "adhan_media_maghrib": "Adhan du Maghrib",
+                "adhan_media_isha": "Adhan de l'Isha",
+                "adhan_media_jumua": "Adhan du Jumu'a",
+                "iqamah_media": "Appel à l'iqama",
+                "announce_tts": "Voix des annonces",
                 "adhan_volume": "Volume"
               },
               "data_description": {
                 "adhan_players": "Vide : l'adhan n'est pas joué (les événements d'adhan sont toujours émis).",
-                "adhan_media": "Fichier audio de l'adhan, par exemple dans Mes médias.",
-                "adhan_media_fajr": "Souvent un adhan différent (avec « as-salatu khayrun min an-nawm »). Vide : l'adhan ci-dessus.",
+                "adhan_media": "Un ou plusieurs fichiers audio : l'un d'eux est tiré au hasard à chaque adhan, par exemple dans Mes médias.",
+                "adhan_media_fajr": "Prières avec leurs propres adhans ; vide : les adhans ci-dessus. Souvent un adhan différent pour le Fajr (avec « as-salatu khayrun min an-nawm »).",
+                "iqamah_media": "Joué à l'iqama de chaque prière dont l'interrupteur Appel à l'iqama est activé. Vide : rien à l'iqama.",
+                "announce_tts": "Moteur de synthèse vocale des boutons d'annonce (prochaine prière, horaires du jour, date hégirienne), lus sur les lecteurs ci-dessus. Vide : le premier moteur de Home Assistant. Exposez ces boutons à Google Home ou Alexa : « Ok Google, active Prochaine prière ».",
                 "adhan_volume": "Réglé pour l'adhan, puis rétabli. 0 : le volume du lecteur est conservé."
               }
             }
@@ -288,17 +306,26 @@
             },
             "adhan": {
               "name": "Adhan",
-              "description": "Joue l'adhan sur ces lecteurs à chaque prière dont l'interrupteur d'adhan est activé. Un lecteur qui gère les annonces (Sonos, Music Assistant, ESPHome, Cast…) met sa musique en pause et la reprend ensuite ; un autre lecteur est mis en pause et le reste. Aucun fichier audio n'est fourni : choisissez-en un dans vos médias.",
+              "description": "Joue l'adhan sur ces lecteurs à chaque prière dont l'interrupteur d'adhan est activé. Un lecteur qui gère les annonces (Sonos, Music Assistant, ESPHome, Cast…) met sa musique en pause et la reprend ensuite ; un autre lecteur est mis en pause et le reste. Aucun fichier audio n'est fourni : choisissez-en un dans vos médias. Chaque champ accepte plusieurs fichiers : l'un d'eux est tiré au hasard à chaque fois.",
               "data": {
                 "adhan_players": "Lecteurs",
                 "adhan_media": "Adhan",
                 "adhan_media_fajr": "Adhan du Fajr",
+                "adhan_media_dhuhr": "Adhan du Dhuhr",
+                "adhan_media_asr": "Adhan de l'Asr",
+                "adhan_media_maghrib": "Adhan du Maghrib",
+                "adhan_media_isha": "Adhan de l'Isha",
+                "adhan_media_jumua": "Adhan du Jumu'a",
+                "iqamah_media": "Appel à l'iqama",
+                "announce_tts": "Voix des annonces",
                 "adhan_volume": "Volume"
               },
               "data_description": {
                 "adhan_players": "Vide : l'adhan n'est pas joué (les événements d'adhan sont toujours émis).",
-                "adhan_media": "Fichier audio de l'adhan, par exemple dans Mes médias.",
-                "adhan_media_fajr": "Souvent un adhan différent (avec « as-salatu khayrun min an-nawm »). Vide : l'adhan ci-dessus.",
+                "adhan_media": "Un ou plusieurs fichiers audio : l'un d'eux est tiré au hasard à chaque adhan, par exemple dans Mes médias.",
+                "adhan_media_fajr": "Prières avec leurs propres adhans ; vide : les adhans ci-dessus. Souvent un adhan différent pour le Fajr (avec « as-salatu khayrun min an-nawm »).",
+                "iqamah_media": "Joué à l'iqama de chaque prière dont l'interrupteur Appel à l'iqama est activé. Vide : rien à l'iqama.",
+                "announce_tts": "Moteur de synthèse vocale des boutons d'annonce (prochaine prière, horaires du jour, date hégirienne), lus sur les lecteurs ci-dessus. Vide : le premier moteur de Home Assistant. Exposez ces boutons à Google Home ou Alexa : « Ok Google, active Prochaine prière ».",
                 "adhan_volume": "Réglé pour l'adhan, puis rétabli. 0 : le volume du lecteur est conservé."
               }
             }
@@ -410,6 +437,12 @@
         "maghrib": "Maghrib",
         "isha": "Isha",
         "jumua": "Jumu'a"
+      }
+    },
+    "call_kind": {
+      "options": {
+        "adhan": "Adhan",
+        "iqamah": "Iqama"
       }
     }
   },
@@ -562,6 +595,9 @@
               "maghrib": "Maghrib",
               "isha": "Isha"
             }
+          },
+          "iqamah_enabled": {
+            "name": "Appel activé"
           }
         }
       }
@@ -584,6 +620,32 @@
       },
       "adhan_jumua": {
         "name": "Adhan Jumua"
+      },
+      "iqamah_call_fajr": {
+        "name": "Appel iqama Fajr"
+      },
+      "iqamah_call_dhuhr": {
+        "name": "Appel iqama Dhuhr"
+      },
+      "iqamah_call_asr": {
+        "name": "Appel iqama Asr"
+      },
+      "iqamah_call_maghrib": {
+        "name": "Appel iqama Maghrib"
+      },
+      "iqamah_call_isha": {
+        "name": "Appel iqama Isha"
+      }
+    },
+    "button": {
+      "announce_next_prayer": {
+        "name": "Prochaine prière"
+      },
+      "announce_day_times": {
+        "name": "Horaires du jour"
+      },
+      "announce_hijri_date": {
+        "name": "Date hégirienne"
       }
     }
   },
@@ -649,6 +711,10 @@
         "prayer": {
           "name": "Prière",
           "description": "Son adhan : le Fajr peut avoir le sien."
+        },
+        "kind": {
+          "name": "Appel",
+          "description": "Adhan ou appel à l'iqama."
         }
       }
     }
@@ -668,6 +734,9 @@
     },
     "adhan_not_configured": {
       "message": "Aucun lieu n'a de lecteur ni d'adhan : réglez-les dans la section « Adhan » du lieu."
+    },
+    "announce_not_configured": {
+      "message": "Choisissez des lecteurs dans la section « Adhan » du lieu, et ajoutez un moteur de synthèse vocale à Home Assistant."
     }
   }
 }

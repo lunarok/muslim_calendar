@@ -86,17 +86,26 @@
           },
           "adhan": {
             "name": "Adhan",
-            "description": "Plays the adhan on these players at each prayer whose adhan switch is on. A player that supports announcements (Sonos, Music Assistant, ESPHome, Cast…) pauses its music and resumes it afterwards; any other is paused and stays paused. No audio file ships with the integration: choose one from your media.",
+            "description": "Plays the adhan on these players at each prayer whose adhan switch is on. A player that supports announcements (Sonos, Music Assistant, ESPHome, Cast…) pauses its music and resumes it afterwards; any other is paused and stays paused. No audio file ships with the integration: choose one from your media. Several files may be chosen in each field: one is picked at random each time.",
             "data": {
               "adhan_players": "Players",
               "adhan_media": "Adhan",
               "adhan_media_fajr": "Adhan of Fajr",
+              "adhan_media_dhuhr": "Adhan of Dhuhr",
+              "adhan_media_asr": "Adhan of Asr",
+              "adhan_media_maghrib": "Adhan of Maghrib",
+              "adhan_media_isha": "Adhan of Isha",
+              "adhan_media_jumua": "Adhan of Jumu'a",
+              "iqamah_media": "Call at the iqamah",
+              "announce_tts": "Voice of the announcements",
               "adhan_volume": "Volume"
             },
             "data_description": {
               "adhan_players": "Empty: the adhan is not played (the adhan events still fire).",
-              "adhan_media": "Audio file of the adhan, for example in My media.",
-              "adhan_media_fajr": "Often a different adhan (with « as-salatu khayrun min an-nawm »). Empty: the adhan above.",
+              "adhan_media": "One or several audio files: one is picked at random at each adhan, for example in My media.",
+              "adhan_media_fajr": "Prayers with their own adhans; empty: the adhans above. Often a different adhan for Fajr (with « as-salatu khayrun min an-nawm »).",
+              "iqamah_media": "Played at the iqamah of each prayer whose Iqamah call switch is on. Empty: nothing at the iqamah.",
+              "announce_tts": "Text-to-speech engine of the announcement buttons (next prayer, times of the day, Hijri date), spoken on the players above. Empty: the first engine of Home Assistant. Expose these buttons to Google Home or Alexa: « Hey Google, activate Next prayer ».",
               "adhan_volume": "Set for the adhan, then set back. 0: the volume of the player is kept."
             }
           }
@@ -207,17 +216,26 @@
             },
             "adhan": {
               "name": "Adhan",
-              "description": "Plays the adhan on these players at each prayer whose adhan switch is on. A player that supports announcements (Sonos, Music Assistant, ESPHome, Cast…) pauses its music and resumes it afterwards; any other is paused and stays paused. No audio file ships with the integration: choose one from your media.",
+              "description": "Plays the adhan on these players at each prayer whose adhan switch is on. A player that supports announcements (Sonos, Music Assistant, ESPHome, Cast…) pauses its music and resumes it afterwards; any other is paused and stays paused. No audio file ships with the integration: choose one from your media. Several files may be chosen in each field: one is picked at random each time.",
               "data": {
                 "adhan_players": "Players",
                 "adhan_media": "Adhan",
                 "adhan_media_fajr": "Adhan of Fajr",
+                "adhan_media_dhuhr": "Adhan of Dhuhr",
+                "adhan_media_asr": "Adhan of Asr",
+                "adhan_media_maghrib": "Adhan of Maghrib",
+                "adhan_media_isha": "Adhan of Isha",
+                "adhan_media_jumua": "Adhan of Jumu'a",
+                "iqamah_media": "Call at the iqamah",
+                "announce_tts": "Voice of the announcements",
                 "adhan_volume": "Volume"
               },
               "data_description": {
                 "adhan_players": "Empty: the adhan is not played (the adhan events still fire).",
-                "adhan_media": "Audio file of the adhan, for example in My media.",
-                "adhan_media_fajr": "Often a different adhan (with « as-salatu khayrun min an-nawm »). Empty: the adhan above.",
+                "adhan_media": "One or several audio files: one is picked at random at each adhan, for example in My media.",
+                "adhan_media_fajr": "Prayers with their own adhans; empty: the adhans above. Often a different adhan for Fajr (with « as-salatu khayrun min an-nawm »).",
+                "iqamah_media": "Played at the iqamah of each prayer whose Iqamah call switch is on. Empty: nothing at the iqamah.",
+                "announce_tts": "Text-to-speech engine of the announcement buttons (next prayer, times of the day, Hijri date), spoken on the players above. Empty: the first engine of Home Assistant. Expose these buttons to Google Home or Alexa: « Hey Google, activate Next prayer ».",
                 "adhan_volume": "Set for the adhan, then set back. 0: the volume of the player is kept."
               }
             }
@@ -288,17 +306,26 @@
             },
             "adhan": {
               "name": "Adhan",
-              "description": "Plays the adhan on these players at each prayer whose adhan switch is on. A player that supports announcements (Sonos, Music Assistant, ESPHome, Cast…) pauses its music and resumes it afterwards; any other is paused and stays paused. No audio file ships with the integration: choose one from your media.",
+              "description": "Plays the adhan on these players at each prayer whose adhan switch is on. A player that supports announcements (Sonos, Music Assistant, ESPHome, Cast…) pauses its music and resumes it afterwards; any other is paused and stays paused. No audio file ships with the integration: choose one from your media. Several files may be chosen in each field: one is picked at random each time.",
               "data": {
                 "adhan_players": "Players",
                 "adhan_media": "Adhan",
                 "adhan_media_fajr": "Adhan of Fajr",
+                "adhan_media_dhuhr": "Adhan of Dhuhr",
+                "adhan_media_asr": "Adhan of Asr",
+                "adhan_media_maghrib": "Adhan of Maghrib",
+                "adhan_media_isha": "Adhan of Isha",
+                "adhan_media_jumua": "Adhan of Jumu'a",
+                "iqamah_media": "Call at the iqamah",
+                "announce_tts": "Voice of the announcements",
                 "adhan_volume": "Volume"
               },
               "data_description": {
                 "adhan_players": "Empty: the adhan is not played (the adhan events still fire).",
-                "adhan_media": "Audio file of the adhan, for example in My media.",
-                "adhan_media_fajr": "Often a different adhan (with « as-salatu khayrun min an-nawm »). Empty: the adhan above.",
+                "adhan_media": "One or several audio files: one is picked at random at each adhan, for example in My media.",
+                "adhan_media_fajr": "Prayers with their own adhans; empty: the adhans above. Often a different adhan for Fajr (with « as-salatu khayrun min an-nawm »).",
+                "iqamah_media": "Played at the iqamah of each prayer whose Iqamah call switch is on. Empty: nothing at the iqamah.",
+                "announce_tts": "Text-to-speech engine of the announcement buttons (next prayer, times of the day, Hijri date), spoken on the players above. Empty: the first engine of Home Assistant. Expose these buttons to Google Home or Alexa: « Hey Google, activate Next prayer ».",
                 "adhan_volume": "Set for the adhan, then set back. 0: the volume of the player is kept."
               }
             }
@@ -410,6 +437,12 @@
         "maghrib": "Maghrib",
         "isha": "Isha",
         "jumua": "Jumu'a"
+      }
+    },
+    "call_kind": {
+      "options": {
+        "adhan": "Adhan",
+        "iqamah": "Iqamah"
       }
     }
   },
@@ -562,6 +595,9 @@
               "maghrib": "Maghrib",
               "isha": "Isha"
             }
+          },
+          "iqamah_enabled": {
+            "name": "Call enabled"
           }
         }
       }
@@ -584,6 +620,32 @@
       },
       "adhan_jumua": {
         "name": "Adhan Jumua"
+      },
+      "iqamah_call_fajr": {
+        "name": "Iqamah call Fajr"
+      },
+      "iqamah_call_dhuhr": {
+        "name": "Iqamah call Dhuhr"
+      },
+      "iqamah_call_asr": {
+        "name": "Iqamah call Asr"
+      },
+      "iqamah_call_maghrib": {
+        "name": "Iqamah call Maghrib"
+      },
+      "iqamah_call_isha": {
+        "name": "Iqamah call Isha"
+      }
+    },
+    "button": {
+      "announce_next_prayer": {
+        "name": "Next prayer"
+      },
+      "announce_day_times": {
+        "name": "Prayer times of the day"
+      },
+      "announce_hijri_date": {
+        "name": "Hijri date"
       }
     }
   },
@@ -649,6 +711,10 @@
         "prayer": {
           "name": "Prayer",
           "description": "Its adhan: Fajr can have its own."
+        },
+        "kind": {
+          "name": "Call",
+          "description": "Adhan or call at the iqamah."
         }
       }
     }
@@ -668,6 +734,9 @@
     },
     "adhan_not_configured": {
       "message": "No location has players and an adhan: set them in the « Adhan » section of the location."
+    },
+    "announce_not_configured": {
+      "message": "Set players in the « Adhan » section of the location, and a text-to-speech engine in Home Assistant."
     }
   }
 }

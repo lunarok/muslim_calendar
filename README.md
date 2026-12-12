@@ -22,7 +22,8 @@ It ships with its own Lovelace card, loaded automatically: no resource to add by
 - **Islamic events** and **Hijri month starts**, as sensors and as a native **calendar**, with optional additional events (Tasu'a, Tarwiyah, Tashriq, white days, Mondays and Thursdays, six days of Shawwal, odd nights)
 - **Prayer events** at each adhan and iqamah (`muslim_calendar_prayer` and event entities), and **Jumu'a**
 - **Fasting** (recommended and forbidden days, with the coming ones), **Ramadan** and **sacred nights** binary sensors, and **iftar and imsak countdowns** every day
-- **Adhan**: played by the integration on the players of each location, with an adhan for Fajr, a volume, and a switch per prayer
+- **Adhan**: played by the integration on the players of each location, several adhans picked at random, one set per prayer, a call at the iqamah, a volume, and a switch per prayer
+- **Announcement buttons** for Google Home and Alexa: next prayer, times of the day, Hijri date, spoken on your speakers
 - **Assist**: "at what time is Asr?", "when does Ramadan start?", with the local agent (English, French, Indonesian, Arabic) or an AI agent
 - **Actions** `get_times` (timetable of a day, a month or a year), `get_hijri` and `play_adhan`
 - **Qibla direction**
@@ -37,7 +38,7 @@ It ships with its own Lovelace card, loaded automatically: no resource to add by
 2. Download **Muslim Calendar**, then restart Home Assistant
 3. Settings → Devices & services → Add integration → **Muslim Calendar**
 
-Requires Home Assistant 2025.3 or later.
+Requires Home Assistant 2025.12 or later.
 
 ### Coming from the Prayer Horizon Card
 
@@ -180,6 +181,8 @@ Entity names follow the language of Home Assistant. The states of the Hijri date
 | Sacred night (binary sensor) | `on` from Maghrib to Fajr of a sacred night | `name`, `arabic`, `start`, `end`, `nights` |
 | Adhan, Iqamah (event) | last adhan or iqamah | `event_type` (`fajr` … `isha`, `jumua`), `time`, `adhan_enabled` (adhan) |
 | Adhan Fajr … Isha, Adhan Jumua (switch) | `on` when the adhan of the prayer is played (Jumu'a off by default: Dhuhr already plays on Fridays); kept after a restart | |
+| Iqamah call Fajr … Isha (switch) | `on` when the call at the iqamah is played (when the location has one) | |
+| Next prayer, Prayer times of the day, Hijri date (button) | speaks the answer on the players of the location | |
 | Qibla direction | degrees from North | `qibla_degrees`, `qibla_cardinal` |
 | Islamic events (calendar) | events and month starts, any range; nights from Maghrib to Fajr when the day starts at Maghrib | |
 
@@ -188,12 +191,15 @@ Entity names follow the language of Home Assistant. The states of the Hijri date
 In the settings of a location (⋮ → **Reconfigure**), the **Adhan** section sets:
 
 - **Players**: where the adhan plays. Empty: nothing plays, the prayer events still fire.
-- **Adhan** and **Adhan of Fajr**: audio files picked from your media (for example *My media*, the `media/` folder). No adhan ships with the integration. Fajr uses the first one when it has none.
+- **Adhan**: one or several audio files picked from your media (for example *My media*, the `media/` folder); one is picked at random at each adhan. No adhan ships with the integration.
+- **Adhan of Fajr** … **Adhan of Jumu'a**: the adhans of one prayer, for example a Fajr adhan with *as-salatu khayrun min an-nawm*. Empty: the adhans above.
+- **Call at the iqamah**: played at the iqamah of each prayer whose **Iqamah call** switch is on. Empty: nothing at the iqamah.
+- **Voice of the announcements**: the text-to-speech engine of the announcement buttons (below). Empty: the first engine of Home Assistant.
 - **Volume**: set for the adhan, then set back when it ends (at the latest after 7 minutes). 0 keeps the volume of the player.
 
 At the adhan of a prayer whose **Adhan** switch is on, it plays on every player at once. A player that supports announcements (Sonos, Music Assistant, ESPHome, Google Cast…) pauses its music and resumes it by itself; any other player that is playing is paused first and stays paused: Home Assistant has no generic way to resume it.
 
-The switches turn an adhan off from a dashboard or an automation (guests, holidays, Fajr in a bedroom). The action `muslim_calendar.play_adhan` (`device_id`, `prayer`) plays an adhan at once, whatever its switch, to test the settings.
+The switches turn an adhan or an iqamah call off from a dashboard or an automation (guests, holidays, Fajr in a bedroom). The action `muslim_calendar.play_adhan` (`device_id`, `prayer`, `kind`: `adhan` or `iqamah`) plays a call at once, whatever its switch, to test the settings.
 
 ## Assist
 
@@ -207,6 +213,10 @@ Muslim Calendar answers four questions, in the language of the question (English
 | "When does Ramadan start?" (Eids, Arafat, Islamic New Year, Ashura, Mawlid, Isra and Mi'raj, mid-Sha'ban, Laylat al-Qadr) | `MuslimCalendarNextEvent` |
 
 An **AI agent** (OpenAI, Anthropic, Google…) with the Assist API gets them as tools: nothing to set. The **local agent** of Home Assistant only knows the sentences of the files in `custom_sentences/`; Home Assistant offers no other way for a custom integration to add sentences. So with the option **Assist sentences** (on by default), the integration writes `custom_sentences/<language>/muslim_calendar.yaml` for `en`, `fr`, `id` and `ar`, updates them at each start, and removes them when the option is turned off or the integration is removed. To change the sentences, remove the first line of a file (`# Managed by Muslim Calendar`): it is then yours and never touched again.
+
+### Google Home and Alexa
+
+They only get the entities exposed by Home Assistant, not the questions of Assist. Each location has three buttons, **Next prayer**, **Prayer times of the day** and **Hijri date**, that speak the answer on the players of the location. Expose them (Settings → Voice assistants → Expose): a button is a scene for Google, so "Hey Google, activate Next prayer" presses it.
 
 ## Prayer events and actions
 

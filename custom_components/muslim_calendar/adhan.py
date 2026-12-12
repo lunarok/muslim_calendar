@@ -1,8 +1,9 @@
 """Adhan player of Muslim Calendar (2.7).
 
-Each location may have media players, a media for the adhan of Fajr and
-one for the other prayers, and a volume (section "Adhan" of its form). At
-the adhan of a prayer whose switch is on, the adhan plays on every player:
+Each location may have media players, adhans (several, one is picked at
+random each time), adhans of its own for any prayer, a call for the
+iqamah and a volume (section "Adhan" of its form). At the adhan (or the
+iqamah) of a prayer whose switch is on, it plays on every player:
 
 - the volume is set (when one is chosen), then set back when the adhan
   ends, or after ``ADHAN_MAX_SECONDS``;
@@ -19,6 +20,7 @@ from __future__ import annotations
 
 import asyncio
 import logging
+import random
 from datetime import datetime
 from typing import Any
 
@@ -42,18 +44,38 @@ from homeassistant.helpers.event import async_track_state_change_event
 
 from .const import (
     ADHAN_MAX_SECONDS,
+    ADHAN_PRAYERS,
     CONF_ADHAN_MEDIA,
-    CONF_ADHAN_MEDIA_FAJR,
     CONF_ADHAN_PLAYERS,
     CONF_ADHAN_VOLUME,
+    CONF_IQAMAH_MEDIA,
     DEFAULT_ADHAN_VOLUME,
     DOMAIN,
     KIND_ADHAN,
+    KIND_IQAMAH,
+    adhan_media_key,
 )
 
 _LOGGER = logging.getLogger(__name__)
 
 MEDIA_PLAYER = "media_player"
+
+type Media = dict[str, str]
+
+
+def media_list(value: Any) -> list[Media]:
+    """The media of a setting: a list, or a single one (2.7.0)."""
+    if not value:
+        return []
+    items = value if isinstance(value, list) else [value]
+    return [
+        {
+            "media_content_id": item["media_content_id"],
+            "media_content_type": item.get("media_content_type") or "music",
+        }
+        for item in items
+        if isinstance(item, dict) and item.get("media_content_id")
+    ]
 
 
 class AdhanPlayer:
@@ -64,41 +86,51 @@ class AdhanPlayer:
         self.hass = hass
         self.location = location
         self.players: list[str] = list(config.get(CONF_ADHAN_PLAYERS) or [])
-        self.media: dict[str, str] | None = config.get(CONF_ADHAN_MEDIA)
-        self.media_fajr: dict[str, str] | None = config.get(CONF_ADHAN_MEDIA_FAJR)
+        self.media = media_list(config.get(CONF_ADHAN_MEDIA))
+        self.prayer_media = {
+            prayer: media_list(config.get(adhan_media_key(prayer)))
+            for prayer in ADHAN_PRAYERS
+        }
+        self.iqamah_media = media_list(config.get(CONF_IQAMAH_MEDIA))
         self.volume = int(config.get(CONF_ADHAN_VOLUME, DEFAULT_ADHAN_VOLUME))
 
     @property
     def configured(self) -> bool:
-        """Whether there is something to play, and where."""
-        return bool(self.players and (self.media or self.media_fajr))
+        """Whether there is an adhan to play, and where."""
+        return bool(
+            self.players and (self.media or any(self.prayer_media.values()))
+        )
 
-    def media_for(self, prayer: str) -> dict[str, str] | None:
-        """The media of a prayer: Fajr has its own when one is chosen."""
-        if prayer == "fajr" and self.media_fajr:
-            return self.media_fajr
-        return self.media or self.media_fajr
+    def choices(self, prayer: str, kind: str = KIND_ADHAN) -> list[Media]:
+        """The media a call may play: those of the prayer, or the default ones."""
+        if kind == KIND_IQAMAH:
+            return self.iqamah_media
+        return self.prayer_media.get(prayer) or self.media
 
     @callback
     def on_prayer(self, prayer: str, kind: str, at: datetime, enabled: bool) -> None:
-        """At an adhan whose switch is on, play it in the background."""
-        if kind != KIND_ADHAN or not enabled or not self.configured:
+        """At an adhan or iqamah whose switch is on, play it in the background."""
+        if not enabled or not self.players or not self.choices(prayer, kind):
             return
         self.hass.async_create_background_task(
-            self.async_play(prayer), f"{DOMAIN} adhan {self.location} {prayer}"
+            self.async_play(prayer, kind=kind), f"{DOMAIN} {kind} {self.location} {prayer}"
         )
 
-    async def async_play(self, prayer: str, players: list[str] | None = None) -> None:
-        """Play the adhan of a prayer on every player, at the same time."""
-        media = self.media_for(prayer)
-        if media is None:
+    async def async_play(
+        self, prayer: str, players: list[str] | None = None, kind: str = KIND_ADHAN
+    ) -> None:
+        """Play the call of a prayer on every player, at the same time; the
+        media is picked at random among those of the prayer."""
+        choices = self.choices(prayer, kind)
+        if not choices:
             return
-        _LOGGER.debug("Adhan of %s in %s", prayer, self.location)
+        media = random.choice(choices)
+        _LOGGER.debug("%s of %s in %s: %s", kind, prayer, self.location, media)
         await asyncio.gather(
             *(self._play_on(player, media) for player in players or self.players)
         )
 
-    async def _play_on(self, player: str, media: dict[str, str]) -> None:
+    async def _play_on(self, player: str, media: Media) -> None:
         state = self.hass.states.get(player)
         if state is None or state.state in (STATE_UNAVAILABLE, STATE_UNKNOWN):
             _LOGGER.warning("Adhan: %s is not available", player)
@@ -120,7 +152,7 @@ class AdhanPlayer:
             data = {
                 **target,
                 ATTR_MEDIA_CONTENT_ID: media["media_content_id"],
-                ATTR_MEDIA_CONTENT_TYPE: media.get("media_content_type") or "music",
+                ATTR_MEDIA_CONTENT_TYPE: media["media_content_type"],
             }
             if announce:
                 data[ATTR_MEDIA_ANNOUNCE] = True

@@ -14,8 +14,9 @@ all of them, as a response (print a timetable, answer with Assist...).
 ``get_hijri`` (2.5): the Hijri date of a Gregorian day, its events and
 whether fasting is recommended.
 
-``play_adhan`` (2.7): plays the adhan of a prayer at once on the players of
-a location, whatever its switch, to test the settings.
+``play_adhan`` (2.7): plays the adhan of a prayer (2.7.1: or its call at the
+iqamah) at once on the players of a location, whatever its switch, to test
+the settings.
 """
 
 from __future__ import annotations
@@ -48,6 +49,8 @@ from .const import (
     DEFAULT_EXTRA_EVENTS,
     DEFAULT_MAKRUH_FASTS,
     DOMAIN,
+    KIND_ADHAN,
+    KIND_IQAMAH,
 )
 from .coordinator import (
     MuslimCalendarConfigEntry,
@@ -61,6 +64,7 @@ SERVICE_GET_TIMES = "get_times"
 SERVICE_GET_HIJRI = "get_hijri"
 SERVICE_PLAY_ADHAN = "play_adhan"
 ATTR_PRAYER = "prayer"
+ATTR_KIND = "kind"
 ATTR_DEVICE_ID = "device_id"
 ATTR_DAYS = "days"
 MAX_DAYS = 366
@@ -99,6 +103,7 @@ PLAY_ADHAN_SCHEMA = vol.Schema(
     {
         vol.Optional(ATTR_DEVICE_ID): vol.All(cv.ensure_list, [cv.string]),
         vol.Optional(ATTR_PRAYER, default="dhuhr"): vol.In(ADHAN_PRAYERS),
+        vol.Optional(ATTR_KIND, default=KIND_ADHAN): vol.In((KIND_ADHAN, KIND_IQAMAH)),
     }
 )
 
@@ -204,8 +209,11 @@ def async_setup_services(hass: HomeAssistant) -> None:
 
 
     async def play_adhan(call: ServiceCall) -> None:
+        prayer, kind = call.data[ATTR_PRAYER], call.data[ATTR_KIND]
         coordinators = [
-            c for c in _coordinators(hass, call.data.get(ATTR_DEVICE_ID)) if c.adhan.configured
+            c
+            for c in _coordinators(hass, call.data.get(ATTR_DEVICE_ID))
+            if c.adhan.players and c.adhan.choices(prayer, kind)
         ]
         if not coordinators:
             raise ServiceValidationError(
@@ -214,7 +222,7 @@ def async_setup_services(hass: HomeAssistant) -> None:
         for coordinator in coordinators:
             # The volume is set back at the end of the adhan: don't wait.
             hass.async_create_background_task(
-                coordinator.adhan.async_play(call.data[ATTR_PRAYER]),
+                coordinator.adhan.async_play(prayer, kind=kind),
                 f"{DOMAIN} adhan test {coordinator.subentry.title}",
             )
 

@@ -19,7 +19,7 @@ calculated locally: no internet service is called.
 
 ## 1. Installation
 
-Muslim Calendar needs **Home Assistant 2025.3** or later.
+Muslim Calendar needs **Home Assistant 2025.12** or later.
 
 1. Open **HACS** → ⋮ menu → **Custom repositories**.
 2. Add `https://github.com/lunarok/muslim_calendar` with the type **Integration**.
@@ -164,6 +164,11 @@ In the settings of the location (⋮ → **Reconfigure**), open the **Adhan**
 section: choose the **players**, the **adhan** (and, if you wish, a
 different **adhan of Fajr**) from your media, and a **volume** (0 keeps the
 volume of the player; otherwise it is set back when the adhan ends).
+
+Each field takes **several files**: one is picked at random each time, to
+vary the calls. **Adhan of Fajr** … **Adhan of Jumu'a** give a prayer its
+own adhans (the default ones otherwise), and **Call at the iqamah** plays
+at the iqamah, with a switch **Iqamah call Fajr** … **Isha** per prayer.
 
 Each prayer has a switch **Adhan Fajr** … **Adhan Isha** (and **Adhan
 Jumua**, off by default since Dhuhr already plays on Fridays): turn one off
@@ -382,6 +387,13 @@ With several locations, the answer gives the time of each one.
   (`# Managed by Muslim Calendar`): it will then never be changed again.
 - **AI agent** (OpenAI, Anthropic, Google…): nothing to do, the questions
   are tools of the Assist API.
+
+**Google Home and Alexa** only see the entities exposed by Home Assistant,
+not these questions. Each location has three buttons, **Next prayer**,
+**Prayer times of the day** and **Hijri date**, that speak the answer on
+the players of the location (engine: **Voice of the announcements** in the
+Adhan section). Expose them (Settings → Voice assistants → Expose): a
+button is a scene for Google, so say "Hey Google, activate Next prayer".
 
 ## 8. FAQ
 
