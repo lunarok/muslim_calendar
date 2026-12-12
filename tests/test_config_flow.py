@@ -9,14 +9,13 @@ from pytest_homeassistant_custom_component.common import MockConfigEntry
 
 from custom_components.muslim_calendar.const import DOMAIN
 
-from .conftest import V2_DATA
 
 FORM = {
+    "name": "Home",
     "location": "custom",
     "coordinates": {"latitude": 47.47098, "longitude": -0.636},
     "method": "custom",
     "asr_madhab": "hanafi",
-    "names_language": "ar",
     "fajr_angle": 12.0,
     "isha_angle": 12.0,
     "adjustments": {
@@ -25,7 +24,7 @@ FORM = {
         "adjust_asr": 0,
         "adjust_maghrib": 0,
         "adjust_isha": 0,
-        "hijri_offset": -1,
+        "imsak_offset": 10,
     },
     "iqamah": {
         "iqamah_fajr": 15,
@@ -33,59 +32,125 @@ FORM = {
         "iqamah_asr": 10,
         "iqamah_maghrib": 5,
         "iqamah_isha": 5,
+        "jumua_time": "13:30:00",
     },
     "makruh": {"tulu_offset": 20, "istiwa_offset": 10, "ghurub_offset": 15},
 }
+SHARED = {
+    "names_language": "ar",
+    "hijri_day_start": "maghrib",
+    "hijri_offset": -1,
+    "extra_events": ["white_days", "tasua"],
+}
 
 
-async def test_create_custom_location(hass: HomeAssistant) -> None:
-    """The sections are flattened into the keys of version 2.0."""
+async def _create(hass: HomeAssistant, form: dict) -> dict:
     result = await hass.config_entries.flow.async_init(
         DOMAIN, context={"source": config_entries.SOURCE_USER}
     )
     assert result["type"] is FlowResultType.FORM
-    result = await hass.config_entries.flow.async_configure(result["flow_id"], FORM)
+    assert result["step_id"] == "user"
+    result = await hass.config_entries.flow.async_configure(result["flow_id"], SHARED)
+    assert result["step_id"] == "location"
+    return await hass.config_entries.flow.async_configure(result["flow_id"], form)
+
+
+async def test_create_custom_location(hass: HomeAssistant) -> None:
+    """Shared settings, then the first location, flattened into the keys of 2.0."""
+    result = await _create(hass, FORM)
     assert result["type"] is FlowResultType.CREATE_ENTRY
-    data = result["data"]
+    assert result["title"] == "Muslim Calendar"
+    entry = result["result"]
+    assert (entry.version, entry.minor_version) == (2, 1)
+    # Extra events are stored in the order of the integration.
+    assert entry.options == {**SHARED, "extra_events": ["tasua", "white_days"]}
+    (location,) = entry.subentries.values()
+    assert location.title == "Home"
+    data = location.data
     assert data["lat"] == 47.47098
     assert data["adjust_fajr"] == 2
     assert data["iqamah_fajr"] == 15
-    assert data["hijri_offset"] == -1
+    assert data["jumua_time"] == "13:30"
     assert data["fajr_angle"] == 12.0
     assert data["asr_madhab"] == "hanafi"
-    assert data["names_language"] == "ar"
     assert "adjustments" not in data
+    assert "names_language" not in data
+
+
+async def test_single_entry(hass: HomeAssistant) -> None:
+    """A second location is a subentry, not a second entry."""
+    await _create(hass, FORM)
+    result = await hass.config_entries.flow.async_init(
+        DOMAIN, context={"source": config_entries.SOURCE_USER}
+    )
+    assert result["type"] is FlowResultType.ABORT
+    assert result["reason"] == "single_instance_allowed"
 
 
 async def test_zone_home(hass: HomeAssistant) -> None:
     """zone.home is offered and its coordinates are stored."""
     hass.states.async_set("zone.home", "0", {"latitude": 48.85, "longitude": 2.35})
-    result = await hass.config_entries.flow.async_init(
-        DOMAIN, context={"source": config_entries.SOURCE_USER}
-    )
-    result = await hass.config_entries.flow.async_configure(
-        result["flow_id"], {**FORM, "location": "zone.home", "method": "france"}
-    )
+    result = await _create(hass, {**FORM, "location": "zone.home", "method": "france"})
     assert result["type"] is FlowResultType.CREATE_ENTRY
-    assert (result["data"]["lat"], result["data"]["lon"]) == (48.85, 2.35)
-    assert "fajr_angle" not in result["data"]
+    (location,) = result["result"].subentries.values()
+    assert (location.data["lat"], location.data["lon"]) == (48.85, 2.35)
+    assert "fajr_angle" not in location.data
 
 
-async def test_options(hass: HomeAssistant) -> None:
-    entry = MockConfigEntry(domain=DOMAIN, data=V2_DATA, minor_version=2)
+async def test_options_are_shared(hass: HomeAssistant) -> None:
+    entry = MockConfigEntry(
+        domain=DOMAIN, version=2, minor_version=1, options={"hijri_day_start": "midnight"}
+    )
     entry.add_to_hass(hass)
     result = await hass.config_entries.options.async_init(entry.entry_id)
     assert result["type"] is FlowResultType.FORM
-    result = await hass.config_entries.options.async_configure(
-        result["flow_id"], {**FORM, "method": "mwl"}
+    result = await hass.config_entries.options.async_configure(result["flow_id"], SHARED)
+    assert result["type"] is FlowResultType.CREATE_ENTRY
+    assert entry.options["hijri_offset"] == -1
+    assert entry.options["names_language"] == "ar"
+
+
+async def test_add_and_change_a_location(hass: HomeAssistant) -> None:
+    """Add a person who travels, then change it: hidden keys are kept."""
+    hass.states.async_set(
+        "person.me", "home", {"latitude": 47.47, "longitude": -0.55, "friendly_name": "Me"}
+    )
+    entry = MockConfigEntry(domain=DOMAIN, version=2, minor_version=1, options=SHARED)
+    entry.add_to_hass(hass)
+    result = await hass.config_entries.subentries.async_init(
+        (entry.entry_id, "location"), context={"source": config_entries.SOURCE_USER}
+    )
+    assert result["type"] is FlowResultType.FORM
+    result = await hass.config_entries.subentries.async_configure(
+        result["flow_id"], {**FORM, "name": "", "location": "person.me", "method": "mwl"}
     )
     assert result["type"] is FlowResultType.CREATE_ENTRY
-    assert entry.options["method"] == "mwl"
-    assert entry.options["iqamah_fajr"] == 15
+    (location,) = entry.subentries.values()
+    assert location.title == "Me"
+    assert location.data["location"] == "person.me"
+
+    hass.config_entries.async_update_subentry(
+        entry, location, data={**location.data, "unique_id_prefix": "abc"}
+    )
+    result = await entry.start_subentry_reconfigure_flow(hass, location.subentry_id)
+    assert result["type"] is FlowResultType.FORM
+    result = await hass.config_entries.subentries.async_configure(
+        result["flow_id"],
+        {**FORM, "name": "Travel", "location": "person.me", "method": "kuwait",
+         # A cleared time is left out by the frontend.
+         "iqamah": {k: v for k, v in FORM["iqamah"].items() if k != "jumua_time"}},
+    )
+    assert result["type"] is FlowResultType.ABORT
+    assert result["reason"] == "reconfigure_successful"
+    location = entry.subentries[location.subentry_id]
+    assert location.title == "Travel"
+    assert location.data["method"] == "kuwait"
+    assert location.data["unique_id_prefix"] == "abc"
+    assert "jumua_time" not in location.data
 
 
 async def test_names_language_defaults(hass: HomeAssistant) -> None:
-    """A new entry follows the language of Home Assistant; an old one stays English."""
+    """A new entry follows the language of Home Assistant; a migrated one stays."""
     hass.config.language = "fr"
     result = await hass.config_entries.flow.async_init(
         DOMAIN, context={"source": config_entries.SOURCE_USER}
@@ -93,7 +158,9 @@ async def test_names_language_defaults(hass: HomeAssistant) -> None:
     schema = result["data_schema"].schema
     assert next(k for k in schema if k == "names_language").default() == "fr"
 
-    entry = MockConfigEntry(domain=DOMAIN, data=V2_DATA, minor_version=2)
+    entry = MockConfigEntry(
+        domain=DOMAIN, version=2, minor_version=1, options={"hijri_day_start": "midnight"}
+    )
     entry.add_to_hass(hass)
     result = await hass.config_entries.options.async_init(entry.entry_id)
     schema = result["data_schema"].schema

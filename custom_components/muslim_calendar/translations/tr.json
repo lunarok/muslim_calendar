@@ -3,12 +3,17 @@
     "step": {
       "user": {
         "title": "Mescit Takvimi",
-        "description": "Mescit Takvimi entegrasyonunu konumunuz icin yapilandirin.",
+        "description": "Mescit Takvimi entegrasyonunu konumunuz icin yapilandirin."
+      },
+      "location": {
         "data": {
           "location": "Konum",
           "method": "Hesaplama yontemi",
           "fajr_angle": "Sabah (Fajr) acisi (ozel)",
           "isha_angle": "Yatsi (Isha) acisi (ozel)"
+        },
+        "data_description": {
+          "method": "Namaz vakti hesaplama yontemi"
         },
         "sections": {
           "adjustments": {
@@ -29,9 +34,6 @@
               "iqamah_isha": "Yatsi vakti (dakika)"
             }
           }
-        },
-        "data_description": {
-          "method": "Namaz vakti hesaplama yontemi"
         }
       }
     },
@@ -42,34 +44,7 @@
   "options": {
     "step": {
       "init": {
-        "title": "Mescit Takvimi - Secenekler",
-        "description": "Parametreleri degistirin.",
-        "data": {
-          "location": "Konum",
-          "method": "Hesaplama yontemi",
-          "fajr_angle": "Sabah (Fajr) acisi (ozel)",
-          "isha_angle": "Yatsi (Isha) acisi (ozel)"
-        },
-        "sections": {
-          "adjustments": {
-            "data": {
-              "adjust_fajr": "Sabah duzeltmesi",
-              "adjust_dhuhr": "Ogle duzeltmesi",
-              "adjust_asr": "Ikindi duzeltmesi",
-              "adjust_maghrib": "Aksam duzeltmesi",
-              "adjust_isha": "Yatsi duzeltmesi"
-            }
-          },
-          "iqamah": {
-            "data": {
-              "iqamah_fajr": "Sabah vakti",
-              "iqamah_dhuhr": "Ogle vakti",
-              "iqamah_asr": "Ikindi vakti",
-              "iqamah_maghrib": "Aksam vakti",
-              "iqamah_isha": "Yatsi vakti"
-            }
-          }
-        }
+        "title": "Mescit Takvimi - Secenekler"
       }
     }
   }

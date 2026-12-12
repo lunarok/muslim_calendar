@@ -15,7 +15,7 @@ from homeassistant.core import HomeAssistant
 
 from .calculations import month_start_key
 from .const import CONF_LAT, CONF_LOCATION, CONF_LON, LOCATION_CUSTOM
-from .coordinator import MuslimCalendarConfigEntry
+from .coordinator import MuslimCalendarConfigEntry, MuslimCalendarCoordinator
 
 TO_REDACT = {CONF_LAT, CONF_LON}
 
@@ -34,8 +34,24 @@ def _iso(values: dict[str, Any]) -> dict[str, Any]:
 async def async_get_config_entry_diagnostics(
     hass: HomeAssistant, entry: MuslimCalendarConfigEntry
 ) -> dict[str, Any]:
-    """Return the diagnostics of an entry."""
-    coordinator = entry.runtime_data
+    """Return the diagnostics of the entry: shared settings, then each location."""
+    return {
+        "entry": {
+            "version": f"{entry.version}.{entry.minor_version}",
+            "data": async_redact_data(dict(entry.data), TO_REDACT),
+            "options": async_redact_data(dict(entry.options), TO_REDACT),
+        },
+        "locations": [
+            _location(coordinator) for coordinator in (entry.runtime_data or {}).values()
+        ],
+        "versions": {
+            "adhanpy": _version("adhanpy"),
+            "hijridate": _version("hijridate"),
+        },
+    }
+
+
+def _location(coordinator: MuslimCalendarCoordinator) -> dict[str, Any]:
     data = coordinator.data or {}
     settings = coordinator.settings
     effective = asdict(settings) if settings else {}
@@ -46,12 +62,16 @@ async def async_get_config_entry_diagnostics(
             month_start_key(*month): first.isoformat()
             for month, first in sorted(settings.month_starts.items())
         }
-    location = entry.data.get(CONF_LOCATION, LOCATION_CUSTOM)
+        effective["extra_events"] = sorted(settings.extra_events)
+        effective["jumua_time"] = (
+            settings.jumua_time.isoformat() if settings.jumua_time else None
+        )
+    subentry = coordinator.subentry
+    location = subentry.data.get(CONF_LOCATION, LOCATION_CUSTOM)
     return {
-        "entry": {
-            "version": f"{entry.version}.{entry.minor_version}",
-            "data": async_redact_data(dict(entry.data), TO_REDACT),
-            "options": async_redact_data(dict(entry.options), TO_REDACT),
+        "subentry": {
+            "title": subentry.title,
+            "data": async_redact_data(dict(subentry.data), TO_REDACT),
             "location_kind": location.split(".")[0],
             "legacy_unique_ids": coordinator.uses_legacy_ids,
         },
@@ -64,10 +84,8 @@ async def async_get_config_entry_diagnostics(
         "forbidden_slots": _iso(data.get("forbidden_slots", {})),
         "hijri": data.get("hijri_info"),
         "next_event": (data.get("next_event") or {}).get("name"),
+        "ramadan": data.get("ramadan"),
+        "jumua": data["jumua"].isoformat() if data.get("jumua") else None,
         "qibla_direction": round(data.get("qibla_direction", 0.0), 1),
         "last_update_success": coordinator.last_update_success,
-        "versions": {
-            "adhanpy": _version("adhanpy"),
-            "hijridate": _version("hijridate"),
-        },
     }

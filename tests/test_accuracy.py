@@ -9,6 +9,7 @@ from freezegun.api import FrozenDateTimeFactory
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers import entity_registry as er
+from homeassistant.setup import async_setup_component
 from homeassistant.util import dt as dt_util
 from pytest_homeassistant_custom_component.common import (
     MockConfigEntry,
@@ -37,44 +38,74 @@ def _entity(hass: HomeAssistant, domain: str, unique_id: str) -> str:
     return entity_id
 
 
-async def test_two_entries_side_by_side(hass: HomeAssistant, time_zone) -> None:
-    """The entry of 2.2 keeps its IDs and device; a new one gets its own."""
-    old = MockConfigEntry(domain=DOMAIN, data=V2_DATA, minor_version=2)
-    await _setup(hass, old)
-    new = MockConfigEntry(domain=DOMAIN, data={**NEW, "method": "mwl"}, minor_version=3)
-    await _setup(hass, new)
+async def test_two_entries_become_two_locations(hass: HomeAssistant, time_zone) -> None:
+    """2.5: two entries of 2.4 become two locations of one entry; each keeps
+    its unique IDs, entity IDs and device."""
+    old = MockConfigEntry(domain=DOMAIN, title="Home", data=V2_DATA, minor_version=2)
+    new = MockConfigEntry(
+        domain=DOMAIN, title="Travel", data={**NEW, "method": "mwl"}, minor_version=3
+    )
+    old.add_to_hass(hass)
+    new.add_to_hass(hass)
+    assert await async_setup_component(hass, DOMAIN, {})
+    await hass.async_block_till_done()
+
+    entries = hass.config_entries.async_entries(DOMAIN)
+    assert entries == [old]
+    assert (old.version, old.minor_version, old.title) == (2, 1, "Muslim Calendar")
+    locations = {sub.title: sub for sub in old.subentries.values()}
+    assert set(locations) == {"Home", "Travel"}
+    assert locations["Travel"].data["method"] == "mwl"
+    # Shared settings come from the first entry: midnight, as in 2.2.
+    assert old.options["hijri_day_start"] == "midnight"
 
     registry = er.async_get(hass)
-    old_ids = {e.unique_id for e in er.async_entries_for_config_entry(registry, old.entry_id)}
-    new_ids = {e.unique_id for e in er.async_entries_for_config_entry(registry, new.entry_id)}
-    assert "muslim_calendar_next_prayer" in old_ids
-    assert f"{new.entry_id}_next_prayer" in new_ids
-    assert len(new_ids) == len(old_ids)
+    home = registry.async_get(_entity(hass, "sensor", "muslim_calendar_next_prayer"))
+    travel = registry.async_get(_entity(hass, "sensor", f"{new.entry_id}_next_prayer"))
+    assert home.config_entry_id == travel.config_entry_id == old.entry_id
+    assert home.config_subentry_id == locations["Home"].subentry_id
+    assert travel.config_subentry_id == locations["Travel"].subentry_id
     devices = dr.async_get(hass)
-    assert devices.async_get_device(identifiers={(DOMAIN, "muslim_calendar_custom")})
-    assert devices.async_get_device(identifiers={(DOMAIN, new.entry_id)})
+    home_device = devices.async_get_device(identifiers={(DOMAIN, "muslim_calendar_custom")})
+    travel_device = devices.async_get_device(identifiers={(DOMAIN, new.entry_id)})
+    assert home_device.config_entries_subentries == {
+        old.entry_id: {locations["Home"].subentry_id}
+    }
+    assert travel_device.config_entries_subentries == {
+        old.entry_id: {locations["Travel"].subentry_id}
+    }
+    assert home.device_id == home_device.id
+    assert travel.device_id == travel_device.id
+    assert hass.states.get(home.entity_id) is not None
+    assert hass.states.get(travel.entity_id) is not None
 
 
 async def test_second_entry_of_2_2_is_migrated_to_its_own_ids(
     hass: HomeAssistant, time_zone
 ) -> None:
     """Before 2.3 a second entry shared the device and could not create its
-    entities. It now gets its own device and IDs; the first keeps its own."""
+    entities. It gets its own device and IDs; the first keeps its own."""
     first = MockConfigEntry(domain=DOMAIN, data=V2_DATA, minor_version=2)
-    await _setup(hass, first)
+    first.add_to_hass(hass)
     second = MockConfigEntry(domain=DOMAIN, data=V2_DATA, minor_version=2)
     second.add_to_hass(hass)
+    registry = er.async_get(hass)
     devices = dr.async_get(hass)
-    shared = devices.async_get_device(identifiers={(DOMAIN, "muslim_calendar_custom")})
+    shared = devices.async_get_or_create(
+        config_entry_id=first.entry_id, identifiers={(DOMAIN, "muslim_calendar_custom")}
+    )
     devices.async_update_device(shared.id, add_config_entry_id=second.entry_id)
+    registry.async_get_or_create(
+        "sensor", DOMAIN, "muslim_calendar_next_prayer", config_entry=first, device_id=shared.id
+    )
 
-    assert await hass.config_entries.async_setup(second.entry_id)
+    assert await async_setup_component(hass, DOMAIN, {})
     await hass.async_block_till_done()
-    assert first.data["legacy_unique_ids"] is True
-    assert second.data["legacy_unique_ids"] is False
+    assert hass.config_entries.async_entries(DOMAIN) == [first]
     shared = devices.async_get_device(identifiers={(DOMAIN, "muslim_calendar_custom")})
-    assert shared.config_entries == {first.entry_id}
+    assert set(shared.config_entries) == {first.entry_id}
     _entity(hass, "sensor", f"{second.entry_id}_prayer_0_prayer_times_fajr")
+    assert devices.async_get_device(identifiers={(DOMAIN, second.entry_id)})
 
 
 async def test_times_follow_a_moving_person(
@@ -187,8 +218,9 @@ async def test_diagnostics(hass: HomeAssistant, hass_client, time_zone) -> None:
     entry = MockConfigEntry(domain=DOMAIN, data=NEW, minor_version=3)
     await _setup(hass, entry)
     diag = await get_diagnostics_for_config_entry(hass, hass_client, entry)
-    assert diag["entry"]["data"]["lat"] == "**REDACTED**"
-    assert diag["settings"]["lat"] == 47.5
-    assert diag["settings"]["day_start"] == "maghrib"
-    assert set(diag["prayer_times"]) == {"fajr", "shuruq", "dhuhr", "asr", "maghrib", "isha"}
+    location = diag["locations"][0]
+    assert location["subentry"]["data"]["lat"] == "**REDACTED**"
+    assert location["settings"]["lat"] == 47.5
+    assert location["settings"]["day_start"] == "maghrib"
+    assert set(location["prayer_times"]) == {"fajr", "shuruq", "dhuhr", "asr", "maghrib", "isha"}
     assert diag["versions"]["adhanpy"]

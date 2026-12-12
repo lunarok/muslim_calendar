@@ -35,25 +35,41 @@ La carte est fournie avec l'intégration et chargée automatiquement.
 
 ## 2. Configuration
 
-Tous les réglages se modifient ensuite avec **Configurer** sur la page de
-l'intégration ; elle se recharge pour les appliquer. Vous pouvez ajouter
-l'intégration plusieurs fois, par exemple pour la maison et pour un proche
-dans une autre ville.
+Il y a une seule entrée **Muslim Calendar**, avec un **lieu** par endroit
+suivi : la maison, une personne ou un téléphone qui voyage avec vous, un
+proche dans une autre ville… Ajoutez-en un avec **Ajouter un lieu** sur la
+page de l'intégration. Chaque lieu a son appareil, à son nom
+(`sensor.maison_fajr`, `sensor.moi_fajr`), et ses réglages, modifiés depuis
+son menu ⋮ → **Reconfigurer**. **Configurer** modifie les réglages communs à
+tous les lieux : langue des noms, date hégirienne (décalage, début du jour,
+mois fixés après l'observation) et événements supplémentaires.
+L'intégration se recharge pour appliquer un changement.
 
-| Réglage | Conseil |
+> **Depuis la 2.4 ou avant** : chaque entrée devient un lieu de l'entrée
+> unique, avec son titre, ses réglages, son appareil et ses entités. Les
+> identifiants d'entité, les `unique_id` et les attributs ne changent pas.
+> Les réglages communs sont ceux de la première entrée.
+
+| Réglage d'un lieu | Conseil |
 |---|---|
+| **Nom** | par exemple *Maison*, ou votre prénom pour un téléphone ; les entités portent ce nom |
 | **Lieu** | la maison, une personne ou un téléphone (les heures et la qibla suivent sa position et sont recalculées dès qu'elle bouge), ou des coordonnées personnalisées sur la carte |
 | **Méthode de calcul** | prenez celle de votre mosquée ou de l'organisme officiel de votre pays (en France : souvent `france`, UOIF 12°) |
 | **Asr** | chaféite, malékite, hanbalite (ombre = 1×) ou hanafite (ombre = 2×, plus tard) |
 | **Hautes latitudes** | limite du Fajr et de l'Isha quand la nuit est courte : milieu de la nuit (par défaut, comportement des versions précédentes), septième de la nuit ou angle du crépuscule. Dans les cercles polaires, les horaires du jour le plus proche avec un lever et un coucher du soleil sont utilisés |
 | **Angles Fajr / Isha** | seulement avec la méthode « Personnalisée » |
-| **Langue des noms de mois et d'événements** | voir [§ 5](#5-langue-des-noms-hégiriens) |
 | **Ajuster les heures** | minutes à ajouter ou retirer à chaque prière, pour coller à l'horaire de votre mosquée |
-| **Décalage de la date hégirienne** | −2 à +2 jours si votre pays suit l'observation de la lune |
-| **Début du jour hégirien** | **Maghrib** (par défaut pour les nouvelles entrées) : la date hégirienne change au coucher du soleil et les nuits (Laylat al-Qadr, al-Barā'a, al-Isrā', dix dernières nuits) commencent la veille au soir. **Minuit** : comportement d'avant la 2.3, conservé pour les entrées existantes |
 | **Imsak** | minutes avant le Fajr (10 par défaut ; 0, 15 ou 20 selon les mosquées) |
 | **Iqama** | minutes entre l'adhan et l'iqama (10 ; 5 pour Maghrib et Isha) |
+| **Heure du Jumu'a** | heure de la prière du vendredi à votre mosquée ; vide : l'heure de Dhuhr |
 | **Moments makruh** | durée des moments après le lever du soleil, avant midi et avant le coucher |
+
+| Réglage commun (Configurer) | Conseil |
+|---|---|
+| **Langue des noms de mois et d'événements** | voir [§ 5](#5-langue-des-noms-hégiriens) |
+| **Décalage de la date hégirienne** | −2 à +2 jours si votre pays suit l'observation de la lune |
+| **Début du jour hégirien** | **Maghrib** (par défaut pour les nouvelles entrées) : la date hégirienne change au coucher du soleil et les nuits (Laylat al-Qadr, al-Barā'a, al-Isrā', dix dernières nuits) commencent la veille au soir. **Minuit** : comportement d'avant la 2.3, conservé pour les entrées existantes |
+| **Événements supplémentaires** | Tasu'a, jour de Tarwiya et jours de Tachriq (activés par défaut) ; jours blancs, lundis et jeudis, six jours de Chawwal et nuits impaires des dix dernières (désactivés par défaut, car ils reviennent chaque semaine ou chaque mois) |
 
 Méthodes disponibles (angles dans le [README](../../README.md#calculation-methods)) : `isna`, `moonsighting`, `mwl`, `makkah`, `egypt`, `karachi`, `kuwait`, `qatar`, `dubai`, `singapore`, `jakim`, `kemenag`, `france`, `france_15`, `france_18`, `turkey`, `algeria`, `tunisia`, `morocco`, `russia`, `tehran`, `jafari`, `london`, `custom`.
 
@@ -92,6 +108,12 @@ La carte retrouve seule les entités de l'appareil, même renommées.
 | Moment makruh (capteur binaire) | activé pendant un moment makruh | attribut `current` : `tulu`, `istiwa` ou `ghurub` |
 | Direction de la qibla | degrés depuis le nord | |
 | Événements islamiques (calendrier) | événements et débuts de mois | calendrier de Home Assistant |
+| Minutes avant l'iftar, Minutes avant l'imsak | minutes, pendant le Ramadan seulement (inconnu sinon) | comptes à rebours du Ramadan ; attribut `time` |
+| Jumu'a | heure de la prochaine prière du vendredi (l'heure réglée, sinon Dhuhr) | rappel le vendredi |
+| Jeûne recommandé (capteur binaire) | activé quand jeûner aujourd'hui est sunna : lundi, jeudi, jours blancs, Tasu'a, Achoura, premiers jours de Dhou al-Hijja, Arafat, six jours de Chawwal | attributs `reasons`, `tomorrow`, `tomorrow_reasons` ; désactivé pendant le Ramadan et les jours où le jeûne est interdit (Aïds, Tachriq) |
+| Ramadan (capteur binaire) | activé pendant le Ramadan, dès le Maghrib de la veille si le jour commence au Maghrib | attributs `day`, `last_ten_nights`, `fasting_today`, `fasting_tomorrow` |
+| Nuit sacrée (capteur binaire) | activé du Maghrib au Fajr de Laylat al-Qadr, al-Barā'a, al-Isrā', des dix dernières nuits (et des nuits impaires si activées) | attribut `name` |
+| Adhan, Iqama (entités événement) | se déclenchent à chaque adhan et iqama | attribut `event_type` : `fajr`… `isha`, `jumua` le vendredi |
 
 Les heures sont de vrais horodatages : utilisez-les directement dans un
 déclencheur « heure » (`at: sensor.…_fajr`), avec un décalage si besoin.
@@ -115,6 +137,76 @@ dépendent pas de la langue, et les noms arabes sont toujours dans
 Remplacez `muslim_calendar` par le nom de votre appareil dans les
 identifiants (Paramètres → Entités). Pour un fichier audio, déposez-le dans
 **Médias → Médias locaux** (dossier `media/` de Home Assistant).
+
+### Adhan avec les événements de prière (le plus simple)
+
+À chaque adhan et iqama, l'intégration émet l'événement
+`muslim_calendar_prayer` (`prayer`, `kind` : `adhan` ou `iqamah`,
+`location`, `time`) et les entités événement **Adhan** et **Iqama** du lieu
+changent. Une seule automatisation couvre toutes les prières, Fajr compris :
+
+```yaml
+alias: "Adhan"
+triggers:
+  - trigger: state
+    entity_id: event.maison_adhan
+    not_from: unavailable
+actions:
+  - action: media_player.play_media
+    target:
+      entity_id: media_player.salon
+    data:
+      media_content_id: >-
+        media-source://media_source/local/{{ 'adhan_fajr.mp3'
+        if trigger.to_state.attributes.event_type == 'fajr' else 'adhan.mp3' }}
+      media_content_type: music
+```
+
+Avec l'événement du bus, pour l'iqama de n'importe quel lieu :
+
+```yaml
+triggers:
+  - trigger: event
+    event_type: muslim_calendar_prayer
+    event_data:
+      kind: iqamah
+```
+
+### Rappel de jeûne la veille au soir
+
+```yaml
+alias: "Jeûne sunna demain"
+triggers:
+  - trigger: time
+    at: "21:00:00"
+conditions:
+  - condition: state
+    entity_id: binary_sensor.maison_jeune_recommande
+    attribute: tomorrow
+    state: true
+actions:
+  - action: notify.notify
+    data:
+      message: >-
+        Jeûne recommandé demain :
+        {{ state_attr('binary_sensor.maison_jeune_recommande', 'tomorrow_reasons') | join(', ') }}
+```
+
+### Un tableau mensuel avec `get_times`
+
+L'action `muslim_calendar.get_times` renvoie les horaires d'un ou plusieurs
+jours (jusqu'à 366), pour un lieu (`device_id`) ou tous, avec les iqamas,
+l'imsak, la date hégirienne et le Jumu'a. `muslim_calendar.get_hijri` renvoie
+la date hégirienne d'un jour, ses événements et si le jeûne est recommandé.
+
+```yaml
+action: muslim_calendar.get_times
+data:
+  date: "2027-02-01"
+  days: 28
+response_variable: horaires
+```
+
 
 ### Adhan sur une enceinte, à chaque prière
 
@@ -265,6 +357,13 @@ des coordonnées (une zone sans GPS n'en a pas).
 
 **La carte ne s'affiche pas après une mise à jour.**
 Videz le cache du navigateur (ou de l'application mobile).
+
+**Je voyage : les horaires me suivent, mais les heures semblent fausses.**
+Les horaires sont calculés pour la position de la personne ou du téléphone,
+mais affichés dans le fuseau horaire de Home Assistant. À Jakarta, un Fajr à
+5 h 30 heure locale s'affiche 23 h 30 (heure de Paris) : l'instant est juste
+et les automatisations se déclenchent au bon moment, seul l'affichage est à
+l'heure de la maison.
 
 ---
 

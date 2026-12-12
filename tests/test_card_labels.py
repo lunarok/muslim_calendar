@@ -12,7 +12,13 @@ from pathlib import Path
 
 import pytest
 
-from custom_components.muslim_calendar.const import DAY_TIMES, ISLAMIC_EVENTS, ISLAMIC_PERIODS
+from custom_components.muslim_calendar.const import (
+    DAY_TIMES,
+    EXTRA_DAY_EVENTS,
+    ISLAMIC_EVENTS,
+    ISLAMIC_PERIODS,
+    WEEKDAY_EVENTS,
+)
 from custom_components.muslim_calendar.sensor import event_attribute_key
 
 CARD = Path(__file__).parent.parent / "card/src"
@@ -35,6 +41,8 @@ def _wanted() -> set[str]:
     keys = set(re.findall(r'_t\("([\w.\-]+)"', card))
     names = [ev["name"] for ev in ISLAMIC_EVENTS.values()]
     names += [period[3]["name"] for period in ISLAMIC_PERIODS]
+    names += [p[3]["name"] for periods in EXTRA_DAY_EVENTS.values() for p in periods]
+    names += [info["name"] for info in WEEKDAY_EVENTS.values()]
     # The card turns the hyphens of the attribute key into underscores.
     keys |= {f"event.{event_attribute_key(name).replace('-', '_')}" for name in names}
     keys |= {f"month.{month}" for month in range(1, 13)}

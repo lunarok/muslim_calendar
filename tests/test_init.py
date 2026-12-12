@@ -61,15 +61,24 @@ async def test_unique_ids_and_migration(
     freezer.move_to(datetime(2026, 12, 1, 20, 0, tzinfo=dt_util.get_default_time_zone()))
     await _setup(hass, v2_entry)
     assert v2_entry.state is ConfigEntryState.LOADED
-    assert v2_entry.minor_version == 4
-    assert v2_entry.options == {}
+    # 2.5: one entry, the location is a subentry with the settings of 2.0
+    # (stale options cleared), the shared settings are in the options.
+    assert (v2_entry.version, v2_entry.minor_version) == (2, 1)
+    assert v2_entry.title == "Muslim Calendar"
+    assert v2_entry.data == {}
     # 2.3: the first entry keeps its IDs, and its Hijri day starts at midnight.
-    assert v2_entry.data["legacy_unique_ids"] is True
-    assert v2_entry.data["hijri_day_start"] == "midnight"
+    assert v2_entry.options == {"hijri_day_start": "midnight"}
+    (location,) = v2_entry.subentries.values()
+    assert location.title == "Muslim Calendar (Custom)"
+    assert location.data["method"] == "france"
+    assert location.data["unique_id_prefix"] == "muslim_calendar"
+    assert location.data["device_identifier"] == "muslim_calendar_custom"
+    assert "hijri_day_start" not in location.data
 
     registry = er.async_get(hass)
     entries = er.async_entries_for_config_entry(registry, v2_entry.entry_id)
-    assert {e.unique_id for e in entries} == V2_UNIQUE_IDS | NEW_UNIQUE_IDS
+    assert {e.unique_id for e in entries} >= V2_UNIQUE_IDS | NEW_UNIQUE_IDS
+    assert {e.config_subentry_id for e in entries} == {location.subentry_id}
 
     by_uid = {e.unique_id: e.entity_id for e in entries}
     fajr = hass.states.get(by_uid["muslim_calendar_prayer_0_prayer_times_fajr"])
@@ -108,20 +117,27 @@ async def test_next_prayer_follows_the_clock(
     assert hass.states.get(entity_id).state == "Asr"
 
 
-async def test_options_apply(hass: HomeAssistant, time_zone) -> None:
-    """Options win over data and reload the entry."""
+async def test_location_change_applies(hass: HomeAssistant, time_zone) -> None:
+    """A change of a location reloads the entry with its settings."""
     entry = MockConfigEntry(domain=DOMAIN, data=V2_DATA, minor_version=2)
     entry.add_to_hass(hass)
     await _setup(hass, entry)
+    (location,) = entry.subentries.values()
     with patch(
         "custom_components.muslim_calendar.coordinator.calc.compute_day",
         wraps=__import__(
             "custom_components.muslim_calendar.calculations", fromlist=["compute_day"]
         ).compute_day,
     ) as compute:
-        hass.config_entries.async_update_entry(entry, options={**V2_DATA, "method": "mwl"})
+        hass.config_entries.async_update_subentry(
+            entry, location, data={**location.data, "method": "mwl"}
+        )
         await hass.async_block_till_done()
     assert compute.call_args.args[0].method == "mwl"
+    # The entities are still those of version 2.0.
+    assert er.async_get(hass).async_get_entity_id(
+        "sensor", DOMAIN, "muslim_calendar_next_prayer"
+    )
 
 
 async def test_unload(hass: HomeAssistant, time_zone) -> None:
@@ -140,6 +156,7 @@ async def test_names_in_arabic(
     entry = MockConfigEntry(
         domain=DOMAIN, data={**V2_DATA, "names_language": "ar"}, minor_version=2
     )
+    # names_language is a shared setting since 2.5
     entry.add_to_hass(hass)
     await _setup(hass, entry)
     registry = er.async_get(hass)

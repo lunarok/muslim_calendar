@@ -2,12 +2,17 @@
 
 100% local calculation. The Lovelace card ships with the integration and is
 loaded automatically.
+
+Since 2.5 there is a single entry: its options hold the shared settings
+(Hijri calendar, names, additional events) and each location ("Home", a
+person who travels...) is a subentry with its own device and entities.
 """
 
 from __future__ import annotations
 
 import logging
 
+from homeassistant.config_entries import ConfigEntry, ConfigSubentry
 from homeassistant.const import Platform
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import config_validation as cv
@@ -17,21 +22,46 @@ from homeassistant.helpers import issue_registry as ir
 from homeassistant.helpers.typing import ConfigType
 
 from .const import (
+    CONF_DEVICE_IDENTIFIER,
+    CONF_EXTRA_EVENTS,
     CONF_HIJRI_DAY_START,
+    CONF_HIJRI_OFFSET,
     CONF_LEGACY_IDS,
     CONF_LOCATION,
     CONF_METHOD,
+    CONF_MONTH_STARTS,
+    CONF_NAMES_LANGUAGE,
+    CONF_UNIQUE_ID_PREFIX,
     DAY_START_MIDNIGHT,
+    DEFAULT_TITLE,
     DOMAIN,
     LOCATION_CUSTOM,
+    SUBENTRY_LOCATION,
 )
-from .coordinator import MuslimCalendarConfigEntry, MuslimCalendarCoordinator
+from .coordinator import (
+    MuslimCalendarConfigEntry,
+    MuslimCalendarCoordinator,
+    entry_config,
+)
 from .frontend import async_register_frontend
 from .services import async_setup_services
 
 _LOGGER = logging.getLogger(__name__)
 
-PLATFORMS: list[Platform] = [Platform.BINARY_SENSOR, Platform.CALENDAR, Platform.SENSOR]
+PLATFORMS: list[Platform] = [
+    Platform.BINARY_SENSOR,
+    Platform.CALENDAR,
+    Platform.EVENT,
+    Platform.SENSOR,
+]
+
+# Version of the entry since 2.5 (one entry, subentries).
+VERSION = 2
+MINOR_VERSION = 1
+# Settings shared by the locations, moved to the options of the entry.
+SHARED_KEYS = (CONF_NAMES_LANGUAGE, CONF_HIJRI_OFFSET, CONF_HIJRI_DAY_START, CONF_EXTRA_EVENTS)
+# Internal keys of an entry of 2.4 that don't go into the location.
+_ENTRY_ONLY_KEYS = (*SHARED_KEYS, CONF_MONTH_STARTS, CONF_LEGACY_IDS)
 
 CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)
 
@@ -40,15 +70,22 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
     """Load the card in the frontend and register the actions."""
     await async_register_frontend(hass)
     async_setup_services(hass)
+    await async_merge_entries(hass)
     return True
 
 
 async def async_setup_entry(hass: HomeAssistant, entry: MuslimCalendarConfigEntry) -> bool:
-    """Set up Muslim Calendar from a config entry."""
-    coordinator = MuslimCalendarCoordinator(hass, entry)
-    await coordinator.async_config_entry_first_refresh()
-    entry.runtime_data = coordinator
-    coordinator.async_start_clock()
+    """Set up Muslim Calendar: one coordinator per location."""
+    coordinators: dict[str, MuslimCalendarCoordinator] = {}
+    for subentry in entry.subentries.values():
+        if subentry.subentry_type != SUBENTRY_LOCATION:
+            continue
+        coordinator = MuslimCalendarCoordinator(hass, entry, subentry)
+        await coordinator.async_config_entry_first_refresh()
+        coordinators[subentry.subentry_id] = coordinator
+    entry.runtime_data = coordinators
+    for coordinator in coordinators.values():
+        coordinator.async_start_clock()
     entry.async_on_unload(entry.add_update_listener(_async_reload))
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
     return True
@@ -65,15 +102,149 @@ async def async_unload_entry(hass: HomeAssistant, entry: MuslimCalendarConfigEnt
 
 
 async def async_migrate_entry(hass: HomeAssistant, entry: MuslimCalendarConfigEntry) -> bool:
-    """Migrate an entry of version 1.1, 1.2 or 1.3.
+    """Entries of version 1 are merged when the integration starts.
+
+    One added later (restored from a backup) is merged here; if it goes into
+    another entry, it is set up without location, then removed.
+    """
+    if entry.version == 1:
+        await async_merge_entries(hass, locked=entry)
+        return True
+    return entry.version == VERSION and entry.minor_version <= MINOR_VERSION
+
+
+async def async_merge_entries(
+    hass: HomeAssistant, locked: ConfigEntry | None = None
+) -> None:
+    """1.x -> 2.1 (version 2.5): one entry, one subentry per location.
+
+    Each entry of 2.4 becomes a location of the first one, with its title,
+    its settings, its device and its entities: unique IDs and entity IDs
+    don't change. The shared settings (Hijri calendar, names) are those of
+    the first entry; corrections of month starts are merged.
+    """
+    # Enabled entries first: the first one is kept.
+    entries = sorted(
+        hass.config_entries.async_entries(DOMAIN),
+        key=lambda e: (e.version == 1, e.disabled_by is not None),
+    )
+    old = [entry for entry in entries if entry.version == 1]
+    if not old:
+        return
+    for entry in old:
+        _migrate_v1(hass, entry)
+    parent = entries[0]
+    # Corrections of month starts of every entry; those of the first win.
+    month_starts: dict[str, str] = {}
+    for entry in reversed(entries):
+        month_starts.update(entry.data.get(CONF_MONTH_STARTS, {}))
+    shared = {
+        key: value
+        for key, value in entry_config(parent).items()
+        if key in SHARED_KEYS
+    }
+    all_disabled = all(entry.disabled_by is not None for entry in old)
+
+    for entry in old:
+        config = entry_config(entry)
+        legacy = bool(entry.data.get(CONF_LEGACY_IDS))
+        location = entry.data.get(CONF_LOCATION, LOCATION_CUSTOM)
+        device_identifier = f"{DOMAIN}_{location}" if legacy else entry.entry_id
+        subentry = ConfigSubentry(
+            data={
+                **{k: v for k, v in config.items() if k not in _ENTRY_ONLY_KEYS},
+                CONF_UNIQUE_ID_PREFIX: DOMAIN if legacy else entry.entry_id,
+                CONF_DEVICE_IDENTIFIER: device_identifier,
+            },
+            subentry_type=SUBENTRY_LOCATION,
+            title=entry.title,
+            unique_id=None,
+        )
+        hass.config_entries.async_add_subentry(parent, subentry)
+        _move_registry_entries(
+            hass, entry, parent, subentry, device_identifier, all_disabled
+        )
+        if entry.entry_id == parent.entry_id:
+            pass
+        elif locked is not None and entry.entry_id == locked.entry_id:
+            # Its setup is in progress: remove it once it is done.
+            hass.async_create_task(hass.config_entries.async_remove(entry.entry_id))
+        else:
+            await hass.config_entries.async_remove(entry.entry_id)
+        _LOGGER.info(
+            "Muslim Calendar: entry %s is now a location of the entry %s",
+            entry.title,
+            DEFAULT_TITLE,
+        )
+
+    if parent.version == 1:
+        hass.config_entries.async_update_entry(
+            parent,
+            title=DEFAULT_TITLE,
+            data={CONF_MONTH_STARTS: month_starts} if month_starts else {},
+            options=shared,
+            version=VERSION,
+            minor_version=MINOR_VERSION,
+        )
+    elif month_starts != dict(parent.data.get(CONF_MONTH_STARTS, {})):
+        hass.config_entries.async_update_entry(
+            parent, data={**parent.data, CONF_MONTH_STARTS: month_starts}
+        )
+
+
+def _move_registry_entries(
+    hass: HomeAssistant,
+    entry: ConfigEntry,
+    parent: ConfigEntry,
+    subentry: ConfigSubentry,
+    device_identifier: str,
+    all_disabled: bool,
+) -> None:
+    """Attach the entities and the device of an entry to a location of ``parent``."""
+    entity_registry = er.async_get(hass)
+    device_registry = dr.async_get(hass)
+    device = device_registry.async_get_device(identifiers={(DOMAIN, device_identifier)})
+    for entity in er.async_entries_for_config_entry(entity_registry, entry.entry_id):
+        disabled_by = entity.disabled_by
+        # The registries enable what was disabled with its entry when it
+        # moves to an enabled entry: keep it disabled, by the user.
+        if disabled_by is er.RegistryEntryDisabler.CONFIG_ENTRY and not all_disabled:
+            disabled_by = er.RegistryEntryDisabler.USER
+        entity_registry.async_update_entity(
+            entity.entity_id,
+            config_entry_id=parent.entry_id,
+            config_subentry_id=subentry.subentry_id,
+            disabled_by=disabled_by,
+        )
+    if device is None:
+        return
+    disabled_by = device.disabled_by
+    if disabled_by is dr.DeviceEntryDisabler.CONFIG_ENTRY and not all_disabled:
+        disabled_by = dr.DeviceEntryDisabler.USER
+    device_registry.async_update_device(
+        device.id,
+        disabled_by=disabled_by,
+        add_config_entry_id=parent.entry_id,
+        add_config_subentry_id=subentry.subentry_id,
+    )
+    if entry.entry_id != parent.entry_id:
+        device_registry.async_update_device(device.id, remove_config_entry_id=entry.entry_id)
+    else:
+        device_registry.async_update_device(
+            device.id,
+            remove_config_entry_id=entry.entry_id,
+            remove_config_subentry_id=None,
+        )
+
+
+def _migrate_v1(hass: HomeAssistant, entry: ConfigEntry) -> None:
+    """Migrations of version 1, up to 1.4 (version 2.4).
 
     1.1 -> 1.2. Up to 2.0.10 the options form saved its values in ``entry.options`` but
     they were never read: the times came from ``entry.data``. Now options
     win over data. To keep the times users have today, the stale options
     are cleared: settings changed in that form must be entered again.
     """
-    if entry.version > 1:
-        return False
     if entry.minor_version < 2:
         if entry.options:
             _LOGGER.warning(
@@ -85,7 +256,6 @@ async def async_migrate_entry(hass: HomeAssistant, entry: MuslimCalendarConfigEn
         _migrate_to_1_3(hass, entry)
     if entry.minor_version < 4:
         _migrate_to_1_4(hass, entry)
-    return True
 
 
 def _migrate_to_1_3(hass: HomeAssistant, entry: MuslimCalendarConfigEntry) -> None:

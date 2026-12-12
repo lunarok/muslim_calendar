@@ -35,25 +35,40 @@ Kartu sudah disertakan dalam integrasi dan dimuat otomatis.
 
 ## 2. Pengaturan
 
-Semua pengaturan dapat diubah nanti lewat **Konfigurasi** di halaman
-integrasi; integrasi dimuat ulang untuk menerapkannya. Integrasi dapat
-ditambahkan beberapa kali, misalnya untuk rumah dan untuk keluarga di kota
-lain.
+Hanya ada satu entri **Muslim Calendar**, dengan satu **lokasi** untuk setiap
+tempat yang diikuti: rumah, orang atau ponsel yang ikut bepergian, keluarga
+di kota lain... Tambahkan lewat **Tambah lokasi** di halaman integrasi.
+Setiap lokasi punya perangkat sendiri dengan namanya (`sensor.rumah_fajr`)
+dan pengaturan sendiri, diubah dari menunya ⋮ → **Konfigurasi ulang**.
+**Konfigurasi** mengubah pengaturan bersama untuk semua lokasi: bahasa nama,
+tanggal Hijriah (selisih, awal hari, bulan yang ditetapkan setelah rukyat)
+dan peristiwa tambahan. Integrasi dimuat ulang untuk menerapkan perubahan.
 
-| Pengaturan | Saran |
+> **Dari versi 2.4 atau sebelumnya**: setiap entri menjadi lokasi dari entri
+> tunggal, dengan judul, pengaturan, perangkat, dan entitasnya. ID entitas,
+> ID unik, dan atribut tidak berubah. Pengaturan bersama diambil dari entri
+> pertama.
+
+| Pengaturan lokasi | Saran |
 |---|---|
+| **Nama** | misalnya *Rumah*, atau nama Anda untuk ponsel; entitas diberi nama ini |
 | **Lokasi** | rumah, seseorang, atau ponsel (jadwal dan kiblat mengikuti posisinya dan dihitung ulang begitu posisinya berubah), atau koordinat khusus di peta |
 | **Metode perhitungan** | pakai metode masjid Anda atau lembaga resmi negara Anda (di Indonesia, Kemenag memakai Subuh 20° / Isya 18°: pilih **Khusus** dengan sudut itu) |
 | **Asar** | Syafi'i, Maliki, Hanbali (bayangan = 1×) atau Hanafi (bayangan = 2×, lebih lambat) |
 | **Lintang tinggi** | batas Subuh dan Isya saat malam pendek: tengah malam (bawaan, seperti versi sebelumnya), sepertujuh malam, atau sudut senja. Di lingkar kutub, waktu dari hari terdekat yang memiliki matahari terbit dan terbenam digunakan |
 | **Sudut Subuh / Isya** | hanya untuk metode « Khusus » |
-| **Bahasa nama bulan dan peristiwa** | lihat [§ 5](#5-bahasa-nama-hijriah) |
 | **Sesuaikan waktu** | menit yang ditambah atau dikurangi pada setiap salat, agar sesuai jadwal masjid |
-| **Selisih tanggal Hijriah** | −2 sampai +2 hari jika negara Anda mengikuti rukyat |
-| **Awal hari Hijriah** | **Magrib** (bawaan untuk entri baru): tanggal Hijriah berganti saat matahari terbenam dan malam-malam (Lailatul Qadar, Nisfu Syakban, Isra Mikraj, sepuluh malam terakhir) dimulai sejak petang sebelumnya. **Tengah malam**: perilaku sebelum 2.3, dipertahankan untuk entri yang sudah ada |
 | **Imsak** | menit sebelum Subuh (bawaan 10; 0, 15, atau 20 tergantung masjid) |
 | **Ikamah** | menit antara azan dan ikamah (10; 5 untuk Magrib dan Isya) |
+| **Waktu Jumat** | waktu salat Jumat di masjid Anda; kosong: waktu Zuhur |
 | **Waktu makruh** | lama waktu setelah matahari terbit, sebelum tengah hari, dan sebelum terbenam |
+
+| Pengaturan bersama (Konfigurasi) | Saran |
+|---|---|
+| **Bahasa nama bulan dan peristiwa** | lihat [§ 5](#5-bahasa-nama-hijriah) |
+| **Selisih tanggal Hijriah** | −2 sampai +2 hari jika negara Anda mengikuti rukyat |
+| **Awal hari Hijriah** | **Magrib** (bawaan untuk entri baru): tanggal Hijriah berganti saat matahari terbenam dan malam-malam (Lailatul Qadar, Nisfu Syakban, Isra Mikraj, sepuluh malam terakhir) dimulai sejak petang sebelumnya. **Tengah malam**: perilaku sebelum 2.3, dipertahankan untuk entri yang sudah ada |
+| **Peristiwa tambahan** | Tasua, Hari Tarwiyah, dan Hari Tasyrik (aktif secara bawaan); Ayyamul Bidh, Senin dan Kamis, enam hari Syawal, dan malam ganjil sepuluh terakhir (nonaktif secara bawaan karena berulang setiap minggu atau bulan) |
 
 Metode yang tersedia (sudut di [README](../../README.md#calculation-methods)): `isna`, `moonsighting`, `mwl`, `makkah`, `egypt`, `karachi`, `kuwait`, `qatar`, `dubai`, `singapore`, `jakim`, `kemenag`, `france`, `france_15`, `france_18`, `turkey`, `algeria`, `tunisia`, `morocco`, `russia`, `tehran`, `jafari`, `london`, `custom`.
 
@@ -92,6 +107,12 @@ Kartu menemukan entitas perangkat sendiri, meskipun namanya diubah.
 | Waktu makruh (sensor biner) | aktif saat waktu makruh | atribut `current`: `tulu`, `istiwa`, atau `ghurub` |
 | Arah kiblat | derajat dari utara | |
 | Hari besar Islam (kalender) | hari besar dan awal bulan | kalender Home Assistant |
+| Menit menuju berbuka, Menit menuju imsak | menit, hanya saat Ramadan (tidak diketahui di luar itu) | hitung mundur Ramadan; atribut `time` |
+| Jumat | waktu salat Jumat berikutnya (waktu yang diatur, atau Zuhur) | pengingat hari Jumat |
+| Puasa sunah (sensor biner) | aktif jika puasa hari ini sunah: Senin, Kamis, Ayyamul Bidh, Tasua, Asyura, awal Zulhijah, Arafah, enam hari Syawal | atribut `reasons`, `tomorrow`, `tomorrow_reasons`; nonaktif saat Ramadan dan pada hari terlarang berpuasa (Id, Tasyrik) |
+| Ramadan (sensor biner) | aktif selama Ramadan, sejak Magrib malam sebelumnya jika hari dimulai saat Magrib | atribut `day`, `last_ten_nights`, `fasting_today`, `fasting_tomorrow` |
+| Malam mulia (sensor biner) | aktif dari Magrib sampai Subuh pada Lailatulqadar, Nisfu Syakban, Isra Mikraj, sepuluh malam terakhir (dan malam ganjil jika diaktifkan) | atribut `name` |
+| Azan, Ikamah (entitas peristiwa) | terpicu setiap azan dan ikamah | atribut `event_type`: `fajr`… `isha`, `jumua` pada hari Jumat |
 
 Waktu salat adalah *timestamp* sungguhan: pakai langsung dalam pemicu
 « waktu » (`at: sensor.…_fajr`), dengan selisih jika perlu.
@@ -115,6 +136,56 @@ bahasa, dan nama Arab selalu ada di `hijri_date_arabic`,
 Ganti `muslim_calendar` dengan nama perangkat Anda pada ID entitas
 (Pengaturan → Entitas). Untuk file audio, unggah di **Media → Media lokal**
 (folder `media/` Home Assistant).
+
+### Azan dengan peristiwa salat (paling sederhana)
+
+Setiap azan dan ikamah, integrasi memicu peristiwa `muslim_calendar_prayer`
+(`prayer`, `kind`: `adhan` atau `iqamah`, `location`, `time`) dan entitas
+peristiwa **Azan** dan **Ikamah** dari lokasi tersebut berubah. Satu otomasi
+mencakup semua salat, termasuk Subuh:
+
+```yaml
+alias: "Azan"
+triggers:
+  - trigger: state
+    entity_id: event.rumah_azan
+    not_from: unavailable
+actions:
+  - action: media_player.play_media
+    target:
+      entity_id: media_player.ruang_tamu
+    data:
+      media_content_id: >-
+        media-source://media_source/local/{{ 'adhan_fajr.mp3'
+        if trigger.to_state.attributes.event_type == 'fajr' else 'adhan.mp3' }}
+      media_content_type: music
+```
+
+Dengan peristiwa bus, untuk ikamah di lokasi mana pun:
+
+```yaml
+triggers:
+  - trigger: event
+    event_type: muslim_calendar_prayer
+    event_data:
+      kind: iqamah
+```
+
+### Jadwal bulanan dengan `get_times`
+
+Aksi `muslim_calendar.get_times` mengembalikan jadwal satu hari atau lebih
+(hingga 366), untuk satu lokasi (`device_id`) atau semua, beserta ikamah,
+imsak, tanggal Hijriah, dan Jumat. `muslim_calendar.get_hijri` mengembalikan
+tanggal Hijriah suatu hari, peristiwanya, dan apakah puasa dianjurkan.
+
+```yaml
+action: muslim_calendar.get_times
+data:
+  date: "2027-02-01"
+  days: 28
+response_variable: jadwal
+```
+
 
 ### Azan di speaker setiap waktu salat
 
@@ -265,6 +336,11 @@ Posisi diikuti secara langsung (mulai perpindahan sekitar 1 km). Pastikan pelaca
 
 **Kartu tidak muncul setelah pembaruan.**
 Bersihkan cache browser (atau aplikasi seluler).
+
+**Saya bepergian: jadwal mengikuti saya, tetapi jamnya tampak salah.**
+Jadwal dihitung untuk posisi orang atau ponsel, tetapi ditampilkan dalam zona
+waktu Home Assistant. Saat berada di zona waktu lain, waktunya tetap tepat
+dan otomasi terpicu pada saat yang benar; hanya tampilannya memakai jam rumah.
 
 ---
 
