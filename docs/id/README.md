@@ -80,7 +80,8 @@ Edit dasbor → **Tambah kartu** → **Muslim Calendar**, lalu atur semuanya di 
 
 - **Lokasi**: sejak 2.5 setiap lokasi (Rumah, Saya…) punya perangkat sendiri; pilih yang ditampilkan kartu.
 - **Waktu yang ditampilkan**: Imsak, Terbit dan Tahajud dapat ditambah atau dihapus; ikamah dapat tampil di bawah setiap salat; pada hari Jumat, salat Jumat menggantikan Zuhur.
-- **Garis waktu hari ini**: 24 jam dengan waktu salat, saat ini, dan tiga waktu makruh yang diarsir (terbit, istiwa, terbenam).
+- **Garis waktu hari ini**: 24 jam dengan waktu salat, saat ini, dan tiga waktu makruh yang diarsir (terbit, istiwa, terbenam). Sentuh garis waktu untuk melihat jam salat atau waktu makruh.
+- **Judul**: lokasi, dan zona waktunya bila berbeda dari Home Assistant (`Jakarta · UTC+7` saat bepergian). Kiblat ada di baris tanggal Hijriah (`show_qibla: false` menyembunyikannya).
 - **Ramadan**: selama Ramadan (atau setiap hari dengan `ramadan_mode: on`), hari Ramadan, hitung mundur berbuka atau imsak, dan malam mulia.
 - **Puasa**: di luar Ramadan, satu baris saat puasa sunah hari ini atau besok, haram (Id, Tasyrik) atau makruh.
 - **Tampilan bulan**: tombol di samping jam (atau `view: month`) menampilkan jadwal bulan ini dengan tanggal Hijriah, tombol bulan sebelumnya/berikutnya dan **Cetak**. Tombol **Ramadan** menampilkan jadwal dari tanggal 1 sampai akhir Ramadan. Waktu berasal dari aksi `get_times`. Pencetakan berfungsi dari peramban.

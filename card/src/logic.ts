@@ -164,6 +164,50 @@ export function inZone(date: Date): Date {
   return new Date(parts.year, parts.month - 1, parts.day, parts.hour, parts.minute, parts.second, date.getMilliseconds());
 }
 
+/**
+ * "Jakarta · UTC+7" when the location is in another time zone than the
+ * browser (2.8), for the header of the card; undefined otherwise.
+ */
+export function zoneLabel(date: Date): string | undefined {
+  if (!zone) return undefined;
+  let offset = "";
+  try {
+    const part = new Intl.DateTimeFormat("en-US", { timeZone: zone, timeZoneName: "shortOffset" })
+      .formatToParts(date)
+      .find((p) => p.type === "timeZoneName");
+    offset = (part?.value ?? "").replace(/^GMT/, "UTC") || "UTC";
+  } catch {
+    offset = "";
+  }
+  const city = zone.startsWith("Etc/") ? "" : (zone.split("/").pop() ?? "").replace(/_/g, " ");
+  return [city, offset].filter(Boolean).join(" · ") || undefined;
+}
+
+export interface TimelineItem {
+  /** Position on the day, 0 to 1. */
+  from: number;
+  /** End of a span (makruh time); a tick has none. */
+  to?: number;
+  text: string;
+}
+
+/**
+ * What a tap on the timeline at ``at`` (0 to 1) points to (2.8): a makruh
+ * span under the finger, else the nearest tick within 4 % of the day.
+ */
+export function pickTimeline(at: number, items: TimelineItem[]): TimelineItem | undefined {
+  const span = items.find((item) => item.to !== undefined && at >= item.from && at <= item.to);
+  if (span) return span;
+  let best: TimelineItem | undefined;
+  for (const item of items) {
+    if (item.to !== undefined) continue;
+    if (Math.abs(item.from - at) <= 0.04 && (!best || Math.abs(item.from - at) < Math.abs(best.from - at))) {
+      best = item;
+    }
+  }
+  return best;
+}
+
 export function parseTime(state: unknown): Date | undefined {
   if (typeof state !== "string" || !state || state === "unknown" || state === "unavailable") return undefined;
   const date = new Date(state);

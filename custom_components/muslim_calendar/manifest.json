@@ -22,5 +22,5 @@
     "tzfpy>=1.0,<3"
   ],
   "single_config_entry": true,
-  "version": "2.7.2"
+  "version": "2.8.0"
 }

@@ -39,8 +39,11 @@ import {
   parseHijri,
   inZone,
   parseTime,
+  pickTimeline,
   ramadanActive,
   setTimeZone,
+  type TimelineItem,
+  zoneLabel,
   tableColumns,
 } from "./logic";
 import { type MonthTable, cellTime, fetchMonth, hijriShort, hijriSpan, monthTitle, printHtml, printPage } from "./month";
@@ -62,6 +65,7 @@ export class MuslimCalendarCard extends LitElement {
     _shift: { state: true },
     _table: { state: true },
     _tableError: { state: true },
+    _picked: { state: true },
   };
 
   hass?: HomeAssistant;
@@ -72,6 +76,8 @@ export class MuslimCalendarCard extends LitElement {
   private _shift = 0;
   private _table?: MonthTable & { key: string };
   private _tableError?: string;
+  /** What the last tap on the timeline points to (2.8). */
+  private _picked?: TimelineItem;
   private _loading?: string;
   /** Month whose loading failed: not asked again at each update. */
   private _errorKey?: string;
@@ -210,9 +216,8 @@ export class MuslimCalendarCard extends LitElement {
         : html`
             ${config.show_timeline ? this._renderTimeline(times, config.show_makruh ? slots : [], now) : nothing}
             ${config.show_fasting && !ramadan ? this._renderFasting(state, now) : nothing}
-            ${this._renderInfo(state("hijri_date"), now)}
+            ${this._renderInfo(state("hijri_date"), now, config.show_qibla ? state("qibla_direction") : undefined)}
             ${config.show_events ? this._renderEvents(state("events"), now, config.events_count) : nothing}
-            ${config.show_qibla ? this._renderQibla(state("qibla_direction")) : nothing}
           `}
     `;
   }
@@ -220,10 +225,15 @@ export class MuslimCalendarCard extends LitElement {
   private _renderHeader(config: FullConfig, hijri: HassEntity | undefined) {
     const name = config.show_location ? locationName(this.hass!, config.device) : "";
     const hijriText = hijri ? this._hijriText(hijri) : "";
-    if (!name && !hijriText) return nothing;
+    // Away from the time zone of the browser: where, and its offset (2.8).
+    const zone = zoneLabel(new Date());
+    if (!name && !hijriText && !zone) return nothing;
     return html`
       <div class="header">
-        <span class="location">${name}</span>
+        <span class="location">
+          ${name}
+          ${zone ? html`<span class="zone small"><ha-icon icon="mdi:earth"></ha-icon>${zone}</span>` : nothing}
+        </span>
         ${hijriText ? html`<span class="hijri small">${hijriText}</span>` : nothing}
       </div>
     `;
@@ -238,9 +248,34 @@ export class MuslimCalendarCard extends LitElement {
   private _renderTimeline(times: { key: string; label: string; at?: Date }[], slots: ReturnType<typeof makruhSlots>, now: Date) {
     const pct = (at: Date) => `${(dayFraction(at, now) * 100).toFixed(2)}%`;
     const start = this._isRtl ? "right" : "left";
+    // A tap shows the time of the nearest prayer or the makruh time under
+    // the finger: there is no hover on a phone (2.8).
+    const items: TimelineItem[] = [
+      ...slots.map((slot) => ({
+        from: dayFraction(slot.start, now),
+        to: dayFraction(slot.end, now),
+        text: `${this._t(`makruh.${slot.name}`)} ${this._time(slot.start)}–${this._time(slot.end)}`,
+      })),
+      ...times
+        .filter(({ at }) => at && at.getDate() === now.getDate())
+        .map(({ label, at }) => ({ from: dayFraction(at!, now), text: `${this._t(label)} ${this._time(at)}` })),
+    ];
+    const onTap = (ev: MouseEvent) => {
+      const rect = (ev.currentTarget as HTMLElement).getBoundingClientRect();
+      if (!rect.width) return;
+      let at = (ev.clientX - rect.left) / rect.width;
+      if (this._isRtl) at = 1 - at;
+      this._picked = pickTimeline(at, items);
+    };
+    const picked = this._picked && items.find((item) => item.text === this._picked!.text);
+    const pickedAt = picked ? (picked.to !== undefined ? (picked.from + picked.to) / 2 : picked.from) : 0;
+    const align = pickedAt < 0.12 ? "start" : pickedAt > 0.88 ? "end" : "middle";
     return html`
       <div class="timeline" role="img" aria-label=${this._t("timeline")}>
-        <div class="track">
+        ${picked
+          ? html`<div class="pick-row"><span class="pick pick-${align}" style="${start}: ${(pickedAt * 100).toFixed(2)}%">${picked.text}</span></div>`
+          : nothing}
+        <div class="track" @click=${onTap}>
           ${slots.map((slot) => {
             const left = dayFraction(slot.start, now) * 100;
             const width = Math.max(0.6, dayFraction(slot.end, now) * 100 - left);
@@ -364,7 +399,8 @@ export class MuslimCalendarCard extends LitElement {
     return hijri.state ?? "";
   }
 
-  private _renderInfo(hijri: HassEntity | undefined, now: Date) {
+  /** Hijri date, Qibla (2.8: in the same row) and clock. */
+  private _renderInfo(hijri: HassEntity | undefined, now: Date, qibla?: HassEntity) {
     const text = hijri ? this._hijriText(hijri) : "";
     return html`
       <div class="info">
@@ -372,6 +408,7 @@ export class MuslimCalendarCard extends LitElement {
           <span class="section">${this._t("hijri_date")}</span>
           <span class="hijri">${text || "—"}</span>
         </div>
+        ${qibla ? this._renderQibla(qibla) : html`<span></span>`}
         <div class="info-end">
           ${this._config?.show_clock ? html`<span class="clock">${this._time(now)}</span>` : nothing}
           <button class="icon-button" title=${this._t("show_month")} @click=${() => this._setView("month")}>
@@ -881,16 +918,19 @@ export class MuslimCalendarCard extends LitElement {
       font-weight: 400;
     }
     .info,
-    .events,
-    .qibla {
+    .events {
       border-top: 1px solid var(--divider-color);
       margin-top: 8px;
       padding: 8px 4px 0;
     }
     .info {
-      display: flex;
-      justify-content: space-between;
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
       align-items: center;
+      gap: 8px;
+    }
+    .info-end {
+      justify-self: end;
     }
     .info-end {
       display: flex;
@@ -956,12 +996,58 @@ export class MuslimCalendarCard extends LitElement {
     .qibla {
       display: flex;
       align-items: center;
-      gap: 12px;
+      justify-content: center;
+      gap: 8px;
     }
     .compass {
-      width: 70px;
-      height: 70px;
+      width: 48px;
+      height: 48px;
       flex-shrink: 0;
+    }
+    .zone {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      margin-inline-start: 6px;
+      font-weight: 400;
+      white-space: nowrap;
+    }
+    .zone ha-icon {
+      --mdc-icon-size: 14px;
+    }
+    .track {
+      cursor: pointer;
+    }
+    .pick-row {
+      position: relative;
+      height: 1.6em;
+      margin-bottom: 2px;
+    }
+    .pick {
+      position: absolute;
+      bottom: 0;
+      padding: 1px 6px;
+      border-radius: 4px;
+      font-size: 0.75em;
+      white-space: nowrap;
+      background: var(--primary-color);
+      color: var(--text-primary-color, #fff);
+      transform: translateX(-50%);
+    }
+    .pick-start {
+      transform: none;
+    }
+    .pick-end {
+      transform: translateX(-100%);
+    }
+    [dir="rtl"] .pick-middle {
+      transform: translateX(50%);
+    }
+    [dir="rtl"] .pick-start {
+      transform: none;
+    }
+    [dir="rtl"] .pick-end {
+      transform: translateX(100%);
     }
     .point {
       font-size: 8px;
@@ -981,7 +1067,7 @@ export class MuslimCalendarCard extends LitElement {
       flex-direction: column;
     }
     .degrees {
-      font-size: 1.3em;
+      font-size: 1.1em;
       font-weight: 700;
     }
     .cardinal {

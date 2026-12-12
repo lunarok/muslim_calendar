@@ -11,7 +11,9 @@ import {
   DEFAULT_TIMES,
   inZone,
   parseTime,
+  pickTimeline,
   setTimeZone,
+  zoneLabel,
   currentIndex,
   currentSlot,
   dayFraction,
@@ -230,4 +232,28 @@ test("2.7.2: times of a phone in Jakarta follow the local clock", () => {
     setTimeZone(tz);
     assert.equal(parseTime("2026-12-01T08:10:00+00:00")!.getHours(), 9);
   }
+});
+
+test("2.8: time zone label of a location away from the browser", () => {
+  setTimeZone("Asia/Jakarta");
+  assert.equal(zoneLabel(new Date("2026-12-01T12:00:00Z")), "Jakarta · UTC+7");
+  setTimeZone("America/New_York");
+  assert.equal(zoneLabel(new Date("2026-12-01T12:00:00Z")), "New York · UTC-5");
+  setTimeZone("Etc/GMT+2");
+  assert.equal(zoneLabel(new Date("2026-12-01T12:00:00Z")), "UTC-2");
+  setTimeZone("Europe/Paris");
+  assert.equal(zoneLabel(new Date("2026-12-01T12:00:00Z")), undefined);
+});
+
+test("2.8: a tap on the timeline picks the makruh time or the nearest prayer", () => {
+  const items = [
+    { from: 0.3, to: 0.32, text: "Tulu" },
+    { from: 0.29, text: "Shuruq" },
+    { from: 0.53, text: "Dhuhr" },
+    { from: 0.62, text: "Asr" },
+  ];
+  assert.equal(pickTimeline(0.31, items)?.text, "Tulu");
+  assert.equal(pickTimeline(0.55, items)?.text, "Dhuhr");
+  assert.equal(pickTimeline(0.6, items)?.text, "Asr");
+  assert.equal(pickTimeline(0.9, items), undefined);
 });
