@@ -19,7 +19,7 @@ dihitung secara lokal: tidak ada layanan internet yang dipanggil.
 
 ## 1. Instalasi
 
-Muslim Calendar memerlukan **Home Assistant 2025.3** atau lebih baru.
+Muslim Calendar memerlukan **Home Assistant 2025.12** atau lebih baru.
 
 1. Buka **HACS** → menu ⋮ → **Custom repositories** (repositori khusus).
 2. Tambahkan `https://github.com/lunarok/muslim_calendar` dengan jenis **Integration**.
@@ -164,6 +164,11 @@ Di pengaturan lokasi (⋮ → **Konfigurasi ulang**), buka bagian **Azan**:
 pilih **pemutar**, **azan** (dan, jika ingin, **azan Subuh** yang berbeda)
 dari media Anda, serta **volume** (0 mempertahankan volume pemutar; jika
 tidak, volume dikembalikan setelah azan selesai).
+
+Setiap kolom menerima **beberapa berkas**: salah satunya dipilih acak
+setiap kali. **Azan Subuh** … **Azan Jumat** memberi salat azannya sendiri,
+dan **Panggilan ikamah** diputar saat ikamah, dengan sakelar **Panggilan
+ikamah Subuh** … **Isya** untuk setiap salat.
 
 Setiap salat punya sakelar **Azan Subuh** … **Azan Isya** (dan **Azan
 Jumat**, mati secara bawaan karena Zuhur sudah diputar pada hari Jumat):

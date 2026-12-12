@@ -42,11 +42,12 @@ from homeassistant.helpers.selector import (
     TimeSelector,
 )
 
+from .adhan import media_list
 from .const import (
+    ADHAN_PRAYERS,
     ASR_MADHABS,
     CALC_METHODS,
     CONF_ADHAN_MEDIA,
-    CONF_ADHAN_MEDIA_FAJR,
     CONF_ADHAN_PLAYERS,
     CONF_ADHAN_VOLUME,
     CONF_ASR_MADHAB,
@@ -58,6 +59,7 @@ from .const import (
     CONF_HIJRI_DAY_START,
     CONF_HIJRI_OFFSET,
     CONF_IMSAK_OFFSET,
+    CONF_IQAMAH_MEDIA,
     CONF_ISHA_ANGLE,
     CONF_ISTIWA_OFFSET,
     CONF_JUMUA_TIME,
@@ -93,6 +95,7 @@ from .const import (
     METHOD_CUSTOM,
     PRAYERS,
     SUBENTRY_LOCATION,
+    adhan_media_key,
     adjust_key,
     iqamah_key,
 )
@@ -104,9 +107,14 @@ SECTION_ADJUSTMENTS = "adjustments"
 SECTION_IQAMAH = "iqamah"
 SECTION_MAKRUH = "makruh"
 SECTIONS = (SECTION_ADJUSTMENTS, SECTION_IQAMAH, SECTION_MAKRUH)
-# 2.7: players and media of the adhan.
+# 2.7: players and media of the adhan; 2.7.1: one list per prayer and the
+# call at the iqamah.
 SECTION_ADHAN = "adhan"
-_ADHAN_MEDIA_KEYS = (CONF_ADHAN_MEDIA, CONF_ADHAN_MEDIA_FAJR)
+_ADHAN_MEDIA_KEYS = (
+    CONF_ADHAN_MEDIA,
+    *(adhan_media_key(prayer) for prayer in ADHAN_PRAYERS),
+    CONF_IQAMAH_MEDIA,
+)
 
 
 def _coords(state) -> tuple[float, float] | None:
@@ -298,6 +306,8 @@ def _adhan_fields(config: dict[str, Any]) -> dict[Any, Any]:
 
     def suggested(key: str) -> dict[str, Any] | None:
         value = config.get(key)
+        if key in _ADHAN_MEDIA_KEYS:
+            value = media_list(value)
         return {"suggested_value": value} if value else None
 
     fields: dict[Any, Any] = {
@@ -307,7 +317,7 @@ def _adhan_fields(config: dict[str, Any]) -> dict[Any, Any]:
     }
     for key in _ADHAN_MEDIA_KEYS:
         fields[vol.Optional(key, description=suggested(key))] = MediaSelector(
-            MediaSelectorConfig(accept=["audio/*"])
+            MediaSelectorConfig(accept=["audio/*"], multiple=True)
         )
     fields[
         vol.Required(
@@ -364,11 +374,8 @@ def parse_input(
     if players := adhan.get(CONF_ADHAN_PLAYERS):
         data[CONF_ADHAN_PLAYERS] = list(players)
     for key in _ADHAN_MEDIA_KEYS:
-        if (media := adhan.get(key)) and media.get("media_content_id"):
-            data[key] = {
-                "media_content_id": media["media_content_id"],
-                "media_content_type": media.get("media_content_type") or "music",
-            }
+        if media := media_list(adhan.get(key)):
+            data[key] = media
     data[CONF_ADHAN_VOLUME] = int(adhan.get(CONF_ADHAN_VOLUME, DEFAULT_ADHAN_VOLUME))
     return data, errors
 

@@ -238,11 +238,21 @@ DEFAULT_ASSIST_SENTENCES = True
 # Version 2.7: the integration plays the adhan itself. Settings of each
 # location (section "Adhan" of its form). No player: nothing is played.
 CONF_ADHAN_PLAYERS = "adhan_players"
-# Media of the adhan, as the media selector returns it:
-# {"media_content_id": ..., "media_content_type": ...}. Fajr has its own,
-# the adhan of the other prayers when empty.
+# Media of the adhan, as the media selector returns them: a list of
+# {"media_content_id": ..., "media_content_type": ...} (a single dict in
+# 2.7.0), one picked at random each time. Each prayer may have its own
+# (2.7.1: "adhan_media_<prayer>"), the default one otherwise.
 CONF_ADHAN_MEDIA = "adhan_media"
 CONF_ADHAN_MEDIA_FAJR = "adhan_media_fajr"
+# Call at the iqamah (2.7.1), with a switch per prayer.
+CONF_IQAMAH_MEDIA = "iqamah_media"
+ATTR_IQAMAH_ENABLED = "iqamah_enabled"
+
+
+def adhan_media_key(prayer: str) -> str:
+    """Key of the media of the adhan of a prayer."""
+    return f"adhan_media_{prayer}"
+
 # Volume of the adhan in percent; 0 keeps the volume of the player.
 CONF_ADHAN_VOLUME = "adhan_volume"
 DEFAULT_ADHAN_VOLUME = 0

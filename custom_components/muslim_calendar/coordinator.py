@@ -46,6 +46,7 @@ from .const import (
     ADHAN_DEFAULT_OFF,
     ADHAN_PRAYERS,
     ATTR_ADHAN_ENABLED,
+    ATTR_IQAMAH_ENABLED,
     CONF_ASR_MADHAB,
     CONF_DEVICE_IDENTIFIER,
     CONF_EXTRA_EVENTS,
@@ -156,6 +157,8 @@ class MuslimCalendarCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         self.adhan_enabled: dict[str, bool] = {
             prayer: prayer not in ADHAN_DEFAULT_OFF for prayer in ADHAN_PRAYERS
         }
+        # Switches of the call at the iqamah (2.7.1).
+        self.iqamah_enabled: dict[str, bool] = dict.fromkeys(PRAYERS, True)
         self.unique_id_prefix: str = subentry.data.get(
             CONF_UNIQUE_ID_PREFIX, subentry.subentry_id
         )
@@ -358,6 +361,11 @@ class MuslimCalendarCoordinator(DataUpdateCoordinator[dict[str, Any]]):
                 async_track_state_change_event(self.hass, location, self._on_move)
             )
 
+    def call_enabled(self, prayer: str, kind: str) -> bool:
+        """Whether the switch of the adhan (or of the iqamah) of a prayer is on."""
+        switches = self.adhan_enabled if kind == KIND_ADHAN else self.iqamah_enabled
+        return switches.get(prayer, True)
+
     @callback
     def async_add_prayer_listener(self, listener: PrayerListener) -> CALLBACK_TYPE:
         """Call ``listener(prayer, kind, time)`` at each adhan and iqamah."""
@@ -392,9 +400,8 @@ class MuslimCalendarCoordinator(DataUpdateCoordinator[dict[str, Any]]):
                 "kind": kind,
                 "time": at.isoformat(),
             }
-            enabled = self.adhan_enabled.get(prayer, True)
-            if kind == KIND_ADHAN:
-                data[ATTR_ADHAN_ENABLED] = enabled
+            enabled = self.call_enabled(prayer, kind)
+            data[ATTR_ADHAN_ENABLED if kind == KIND_ADHAN else ATTR_IQAMAH_ENABLED] = enabled
             self.hass.bus.async_fire(EVENT_PRAYER, data)
             self.adhan.on_prayer(prayer, kind, at, enabled)
             for listener in list(self._prayer_listeners):

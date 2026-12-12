@@ -187,7 +187,9 @@ async def test_adhan_section(hass: HomeAssistant) -> None:
             **FORM,
             "adhan": {
                 "adhan_players": ["media_player.living_room"],
-                "adhan_media": media,
+                "adhan_media": [media, {**media, "media_content_id": "media-source://media_source/local/adhan2.mp3"}],
+                "adhan_media_fajr": media,
+                "iqamah_media": [media],
                 "adhan_volume": 40,
             },
         },
@@ -195,11 +197,15 @@ async def test_adhan_section(hass: HomeAssistant) -> None:
     assert result["type"] is FlowResultType.CREATE_ENTRY
     (location,) = entry.subentries.values()
     assert location.data["adhan_players"] == ["media_player.living_room"]
-    assert location.data["adhan_media"] == {
-        "media_content_id": media["media_content_id"],
-        "media_content_type": "audio/mpeg",
-    }
-    assert "adhan_media_fajr" not in location.data
+    stored = {"media_content_id": media["media_content_id"], "media_content_type": "audio/mpeg"}
+    assert location.data["adhan_media"] == [
+        stored,
+        {**stored, "media_content_id": "media-source://media_source/local/adhan2.mp3"},
+    ]
+    # A single media (2.7.0 frontend) is stored as a list too.
+    assert location.data["adhan_media_fajr"] == [stored]
+    assert location.data["iqamah_media"] == [stored]
+    assert "adhan_media_dhuhr" not in location.data
     assert location.data["adhan_volume"] == 40
     assert "adhan" not in location.data
 
@@ -211,4 +217,5 @@ async def test_adhan_section(hass: HomeAssistant) -> None:
     data = entry.subentries[location.subentry_id].data
     assert "adhan_players" not in data
     assert "adhan_media" not in data
+    assert "iqamah_media" not in data
     assert data["adhan_volume"] == 0

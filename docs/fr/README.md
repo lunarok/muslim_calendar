@@ -19,7 +19,7 @@ qibla**. Tout est calculé localement : aucun service internet n'est appelé.
 
 ## 1. Installation
 
-Muslim Calendar demande **Home Assistant 2025.3** ou plus récent.
+Muslim Calendar demande **Home Assistant 2025.12** ou plus récent.
 
 1. Ouvrez **HACS** → menu ⋮ → **Dépôts personnalisés**.
 2. Ajoutez `https://github.com/lunarok/muslim_calendar` avec le type **Intégration**.
@@ -165,6 +165,12 @@ Dans les réglages du lieu (⋮ → **Reconfigurer**), ouvrez la section
 **Adhan** : choisissez les **lecteurs**, l'**adhan** (et, si vous le
 souhaitez, un **adhan du Fajr** différent) dans vos médias, et un **volume**
 (0 garde le volume du lecteur ; sinon il est rétabli à la fin de l'adhan).
+
+Chaque champ accepte **plusieurs fichiers** : l'un d'eux est tiré au
+hasard à chaque fois, pour varier les appels. **Adhan du Fajr** … **Adhan
+du Jumu'a** donnent à une prière ses propres adhans (sinon ceux par défaut),
+et **Appel à l'iqama** est joué à l'iqama, avec un interrupteur **Appel
+iqama Fajr** … **Isha** par prière.
 
 Chaque prière a un interrupteur **Adhan Fajr** … **Adhan Isha** (et
 **Adhan Jumua**, désactivé par défaut puisque le Dhuhr est déjà joué le

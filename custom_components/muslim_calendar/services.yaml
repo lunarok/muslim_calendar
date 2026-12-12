@@ -90,3 +90,12 @@ play_adhan:
             - maghrib
             - isha
             - jumua
+    kind:
+      required: false
+      default: adhan
+      selector:
+        select:
+          translation_key: call_kind
+          options:
+            - adhan
+            - iqamah

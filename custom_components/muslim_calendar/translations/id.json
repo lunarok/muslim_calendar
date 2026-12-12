@@ -86,17 +86,24 @@
           },
           "adhan": {
             "name": "Azan",
-            "description": "Memutar azan di pemutar ini pada setiap salat yang sakelar azannya aktif. Pemutar yang mendukung pengumuman (Sonos, Music Assistant, ESPHome, Cast…) menjeda musiknya lalu melanjutkannya; pemutar lain dijeda dan tetap dijeda. Tidak ada berkas audio bawaan: pilih dari media Anda.",
+            "description": "Memutar azan di pemutar ini pada setiap salat yang sakelar azannya aktif. Pemutar yang mendukung pengumuman (Sonos, Music Assistant, ESPHome, Cast…) menjeda musiknya lalu melanjutkannya; pemutar lain dijeda dan tetap dijeda. Tidak ada berkas audio bawaan: pilih dari media Anda. Setiap kolom menerima beberapa berkas: salah satunya dipilih acak setiap kali.",
             "data": {
               "adhan_players": "Pemutar",
               "adhan_media": "Azan",
               "adhan_media_fajr": "Azan Subuh",
+              "adhan_media_dhuhr": "Azan Zuhur",
+              "adhan_media_asr": "Azan Asar",
+              "adhan_media_maghrib": "Azan Magrib",
+              "adhan_media_isha": "Azan Isya",
+              "adhan_media_jumua": "Azan Jumat",
+              "iqamah_media": "Panggilan ikamah",
               "adhan_volume": "Volume"
             },
             "data_description": {
               "adhan_players": "Kosong: azan tidak diputar (peristiwa azan tetap dikirim).",
-              "adhan_media": "Berkas audio azan, misalnya di Media saya.",
-              "adhan_media_fajr": "Sering azan yang berbeda (dengan « ash-shalatu khairun minan naum »). Kosong: azan di atas.",
+              "adhan_media": "Satu atau beberapa berkas audio: salah satunya dipilih acak setiap azan, misalnya di Media saya.",
+              "adhan_media_fajr": "Salat dengan azannya sendiri; kosong: azan di atas. Sering azan yang berbeda untuk Subuh (dengan « ash-shalatu khairun minan naum »).",
+              "iqamah_media": "Diputar saat ikamah setiap salat yang sakelar Panggilan ikamah-nya aktif. Kosong: tidak ada saat ikamah.",
               "adhan_volume": "Diatur untuk azan, lalu dikembalikan. 0: volume pemutar tidak diubah."
             }
           }
@@ -207,17 +214,24 @@
             },
             "adhan": {
               "name": "Azan",
-              "description": "Memutar azan di pemutar ini pada setiap salat yang sakelar azannya aktif. Pemutar yang mendukung pengumuman (Sonos, Music Assistant, ESPHome, Cast…) menjeda musiknya lalu melanjutkannya; pemutar lain dijeda dan tetap dijeda. Tidak ada berkas audio bawaan: pilih dari media Anda.",
+              "description": "Memutar azan di pemutar ini pada setiap salat yang sakelar azannya aktif. Pemutar yang mendukung pengumuman (Sonos, Music Assistant, ESPHome, Cast…) menjeda musiknya lalu melanjutkannya; pemutar lain dijeda dan tetap dijeda. Tidak ada berkas audio bawaan: pilih dari media Anda. Setiap kolom menerima beberapa berkas: salah satunya dipilih acak setiap kali.",
               "data": {
                 "adhan_players": "Pemutar",
                 "adhan_media": "Azan",
                 "adhan_media_fajr": "Azan Subuh",
+                "adhan_media_dhuhr": "Azan Zuhur",
+                "adhan_media_asr": "Azan Asar",
+                "adhan_media_maghrib": "Azan Magrib",
+                "adhan_media_isha": "Azan Isya",
+                "adhan_media_jumua": "Azan Jumat",
+                "iqamah_media": "Panggilan ikamah",
                 "adhan_volume": "Volume"
               },
               "data_description": {
                 "adhan_players": "Kosong: azan tidak diputar (peristiwa azan tetap dikirim).",
-                "adhan_media": "Berkas audio azan, misalnya di Media saya.",
-                "adhan_media_fajr": "Sering azan yang berbeda (dengan « ash-shalatu khairun minan naum »). Kosong: azan di atas.",
+                "adhan_media": "Satu atau beberapa berkas audio: salah satunya dipilih acak setiap azan, misalnya di Media saya.",
+                "adhan_media_fajr": "Salat dengan azannya sendiri; kosong: azan di atas. Sering azan yang berbeda untuk Subuh (dengan « ash-shalatu khairun minan naum »).",
+                "iqamah_media": "Diputar saat ikamah setiap salat yang sakelar Panggilan ikamah-nya aktif. Kosong: tidak ada saat ikamah.",
                 "adhan_volume": "Diatur untuk azan, lalu dikembalikan. 0: volume pemutar tidak diubah."
               }
             }
@@ -288,17 +302,24 @@
             },
             "adhan": {
               "name": "Azan",
-              "description": "Memutar azan di pemutar ini pada setiap salat yang sakelar azannya aktif. Pemutar yang mendukung pengumuman (Sonos, Music Assistant, ESPHome, Cast…) menjeda musiknya lalu melanjutkannya; pemutar lain dijeda dan tetap dijeda. Tidak ada berkas audio bawaan: pilih dari media Anda.",
+              "description": "Memutar azan di pemutar ini pada setiap salat yang sakelar azannya aktif. Pemutar yang mendukung pengumuman (Sonos, Music Assistant, ESPHome, Cast…) menjeda musiknya lalu melanjutkannya; pemutar lain dijeda dan tetap dijeda. Tidak ada berkas audio bawaan: pilih dari media Anda. Setiap kolom menerima beberapa berkas: salah satunya dipilih acak setiap kali.",
               "data": {
                 "adhan_players": "Pemutar",
                 "adhan_media": "Azan",
                 "adhan_media_fajr": "Azan Subuh",
+                "adhan_media_dhuhr": "Azan Zuhur",
+                "adhan_media_asr": "Azan Asar",
+                "adhan_media_maghrib": "Azan Magrib",
+                "adhan_media_isha": "Azan Isya",
+                "adhan_media_jumua": "Azan Jumat",
+                "iqamah_media": "Panggilan ikamah",
                 "adhan_volume": "Volume"
               },
               "data_description": {
                 "adhan_players": "Kosong: azan tidak diputar (peristiwa azan tetap dikirim).",
-                "adhan_media": "Berkas audio azan, misalnya di Media saya.",
-                "adhan_media_fajr": "Sering azan yang berbeda (dengan « ash-shalatu khairun minan naum »). Kosong: azan di atas.",
+                "adhan_media": "Satu atau beberapa berkas audio: salah satunya dipilih acak setiap azan, misalnya di Media saya.",
+                "adhan_media_fajr": "Salat dengan azannya sendiri; kosong: azan di atas. Sering azan yang berbeda untuk Subuh (dengan « ash-shalatu khairun minan naum »).",
+                "iqamah_media": "Diputar saat ikamah setiap salat yang sakelar Panggilan ikamah-nya aktif. Kosong: tidak ada saat ikamah.",
                 "adhan_volume": "Diatur untuk azan, lalu dikembalikan. 0: volume pemutar tidak diubah."
               }
             }
@@ -410,6 +431,12 @@
         "maghrib": "Magrib",
         "isha": "Isya",
         "jumua": "Jumat"
+      }
+    },
+    "call_kind": {
+      "options": {
+        "adhan": "Azan",
+        "iqamah": "Ikamah"
       }
     }
   },
@@ -562,6 +589,9 @@
               "maghrib": "Magrib",
               "isha": "Isya"
             }
+          },
+          "iqamah_enabled": {
+            "name": "Panggilan aktif"
           }
         }
       }
@@ -584,6 +614,21 @@
       },
       "adhan_jumua": {
         "name": "Azan Jumat"
+      },
+      "iqamah_call_fajr": {
+        "name": "Panggilan ikamah Subuh"
+      },
+      "iqamah_call_dhuhr": {
+        "name": "Panggilan ikamah Zuhur"
+      },
+      "iqamah_call_asr": {
+        "name": "Panggilan ikamah Asar"
+      },
+      "iqamah_call_maghrib": {
+        "name": "Panggilan ikamah Magrib"
+      },
+      "iqamah_call_isha": {
+        "name": "Panggilan ikamah Isya"
       }
     }
   },
@@ -649,6 +694,10 @@
         "prayer": {
           "name": "Salat",
           "description": "Azannya: Subuh dapat memiliki azan sendiri."
+        },
+        "kind": {
+          "name": "Panggilan",
+          "description": "Azan atau panggilan ikamah."
         }
       }
     }
