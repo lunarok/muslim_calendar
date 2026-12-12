@@ -24,7 +24,7 @@ It ships with its own Lovelace card, loaded automatically: no resource to add by
 - **Fasting** (recommended and forbidden days, with the coming ones), **Ramadan** and **sacred nights** binary sensors, and **iftar and imsak countdowns** every day
 - **Actions** `get_times` (timetable of a day, a month or a year) and `get_hijri`
 - **Qibla direction**
-- **Card**: prayer times, next prayer, Hijri date, next events and Qibla compass
+- **Card**: prayer times, next prayer, timeline with the makruh times, Ramadan countdowns and fasting, Hijri date, next events, Qibla compass, and printable timetables of the month and of Ramadan
 - Configured from the UI, in English, French, Indonesian and Arabic (partly in German, Spanish, Italian, Malay, Turkish, Chinese, Urdu and Persian)
 
 ## Installation
@@ -45,17 +45,38 @@ The card of [lovelace_muslim_calendar](https://github.com/lunarok/lovelace_musli
 
 ![Muslim Calendar card](assets/card.png)
 
-Add the **Muslim Calendar** card from the card picker, or in YAML:
+Edit a dashboard → **Add card** → **Muslim Calendar**, and set everything in the visual editor:
+
+- **Location**: since 2.5 each location (Home, Me…) has its own device; pick the one the card shows. Put two cards side by side to follow home and a phone.
+- **Times shown**: Imsak, Sunrise and Tahajjud can be added or removed; the iqamah can show under each prayer; on Fridays, Jumu'a replaces Dhuhr (the time set for the location, else Dhuhr).
+- **Timeline of the day**: 24 hours with the prayers, now, and the three makruh times hatched (sunrise, zenith, sunset), as set for the location. A line tells when a makruh time is on, until when.
+- **Ramadan**: during Ramadan (or every day with `ramadan_mode: on`), the day of Ramadan, a countdown to the iftar or the imsak, the times of both, and the sacred night (Laylat al-Qadr, last ten nights…).
+- **Fasting**: outside Ramadan, a line when fasting is recommended today or tomorrow (Monday, white days, Arafat…, with the imsak of tomorrow), forbidden (Eids, Tashriq) or disliked (if counted in the settings).
+- **Month view**: the button next to the clock (or `view: month`) shows the timetable of the month, with the Hijri date, Fridays and today marked, previous and next month, and a **Print** button (A4, one page). The **Ramadan** button shows the timetable from the 1st to the last day of Ramadan, with the corrections of sightings. The times come from the action `get_times`, exactly as the sensors compute them. Printing works from a browser; the mobile app may not open the print dialog.
+- **Sizes**: compact (one row of times, the next prayer), normal, or large for a wall tablet. On a wide column, the times go on one row by themselves.
+
+The card follows the language of Home Assistant (English, French, Indonesian and Arabic in full) and its theme. It finds the entities of the location by themselves, even when they are renamed.
 
 ```yaml
 type: custom:muslim-calendar-card
-device: <device_id>   # optional: the first Muslim Calendar device by default
-show_clock: true      # optional
-show_events: true     # optional
-show_qibla: true      # optional
+device: <device id>        # location (one device per location): the first one by default
+view: day                  # day, month or ramadan (printable timetables)
+size: normal               # compact, normal or large (tablet)
+times: [fajr, shuruq, dhuhr, asr, maghrib, isha]  # also: imsak, tahajjud
+show_iqamah: false         # iqamah under each prayer
+show_jumua: true           # Jumu'a instead of Dhuhr on Fridays
+show_location: false       # name of the location at the top
+show_clock: true
+show_timeline: true        # timeline of the day
+show_makruh: true          # makruh times on the timeline, and the one now
+show_fasting: true         # recommended or forbidden fast, today and tomorrow
+ramadan_mode: auto         # auto (during Ramadan), on (every day) or off
+show_events: true
+events_count: 2            # 1 to 5
+show_qibla: true
 ```
 
-The card follows the language of Home Assistant (English, French, Indonesian and Arabic in full) and its theme. It finds the entities of the device by themselves, even when they are renamed.
+Dashboards still using `custom:prayer-horizon-card` keep working, but that name is only kept for compatibility: edit the card in YAML and replace `type: custom:prayer-horizon-card` with `type: custom:muslim-calendar-card` (same options) to get the visual editor.
 
 ## Settings
 

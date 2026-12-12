@@ -76,20 +76,38 @@ Méthodes disponibles (angles dans le [README](../../README.md#calculation-metho
 
 ## 3. La carte
 
-Modifier un tableau de bord → **Ajouter une carte** → **Muslim Calendar**.
-Elle affiche les prières du jour, la prochaine avec un compte à rebours, la
-date hégirienne, les prochains événements et une boussole de la qibla. Elle
-suit la langue et le thème de Home Assistant.
+Modifier un tableau de bord → **Ajouter une carte** → **Muslim Calendar**, puis tout se règle dans l'éditeur visuel :
+
+- **Lieu** : depuis la 2.5, chaque lieu (Maison, Moi…) a son appareil ; choisissez celui que la carte affiche. Mettez deux cartes côte à côte pour suivre la maison et un téléphone.
+- **Horaires affichés** : Imsak, Chourouq et Tahajjud s'ajoutent ou se retirent ; l'iqama peut s'afficher sous chaque prière ; le vendredi, le Jumu'a remplace Dhuhr (l'heure réglée pour le lieu, sinon Dhuhr).
+- **Frise de la journée** : 24 heures avec les prières, l'heure actuelle et les trois moments makrouh hachurés (lever, zénith, coucher), tels que réglés pour le lieu. Une ligne signale le moment makrouh en cours et jusqu'à quand.
+- **Ramadan** : pendant le Ramadan (ou tous les jours avec `ramadan_mode: on`), le jour du Ramadan, un compte à rebours de l'iftar ou de l'imsak, les deux heures, et la nuit sacrée (Laylat al-Qadr, dix dernières nuits…).
+- **Jeûne** : hors Ramadan, une ligne quand le jeûne est recommandé aujourd'hui ou demain (lundi, jours blancs, Arafat…, avec l'imsak du lendemain), interdit (Aïds, Tachriq) ou déconseillé (s'il est compté dans les réglages).
+- **Vue mois** : le bouton à côté de l'horloge (ou `view: month`) affiche le tableau des horaires du mois, avec la date hégirienne, les vendredis et le jour en cours marqués, mois précédent et suivant, et un bouton **Imprimer** (A4, une page). Le bouton **Ramadan** affiche le tableau du 1er au dernier jour du Ramadan, corrections d'observation comprises. Les horaires viennent de l'action `get_times`, exactement comme les capteurs. L'impression fonctionne depuis un navigateur ; l'application mobile peut ne pas ouvrir la fenêtre d'impression.
+- **Tailles** : compacte (une ligne d'horaires et la prochaine prière), normale, ou grande pour une tablette murale. Sur une colonne large, les horaires passent seuls sur une ligne.
+
+La carte suit la langue et le thème de Home Assistant. Elle retrouve seule les entités du lieu, même renommées.
 
 ```yaml
 type: custom:muslim-calendar-card
-device: <id de l'appareil>   # facultatif : le premier appareil Muslim Calendar
-show_clock: true             # facultatif
-show_events: true            # facultatif
-show_qibla: true             # facultatif
+device: <id de l'appareil> # lieu (un appareil par lieu) : le premier par défaut
+view: day                  # day, month ou ramadan (tableaux imprimables)
+size: normal               # compact, normal ou large (tablette)
+times: [fajr, shuruq, dhuhr, asr, maghrib, isha]  # aussi : imsak, tahajjud
+show_iqamah: false         # iqama sous chaque prière
+show_jumua: true           # Jumu'a à la place de Dhuhr le vendredi
+show_location: false       # nom du lieu en haut de la carte
+show_clock: true
+show_timeline: true        # frise de la journée
+show_makruh: true          # moments makrouh sur la frise, et celui en cours
+show_fasting: true         # jeûne recommandé ou interdit, aujourd'hui et demain
+ramadan_mode: auto         # auto (pendant le Ramadan), on (tous les jours) ou off
+show_events: true
+events_count: 2            # 1 à 5
+show_qibla: true
 ```
 
-La carte retrouve seule les entités de l'appareil, même renommées.
+Les tableaux de bord qui utilisent encore `custom:prayer-horizon-card` continuent de fonctionner, mais ce nom n'est gardé que pour la compatibilité : modifiez la carte en YAML et remplacez `type: custom:prayer-horizon-card` par `type: custom:muslim-calendar-card` (mêmes options) pour profiter de l'éditeur visuel.
 
 ## 4. Les capteurs
 

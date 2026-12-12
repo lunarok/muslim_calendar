@@ -75,20 +75,38 @@ Metode yang tersedia (sudut di [README](../../README.md#calculation-methods)): `
 
 ## 3. Kartu
 
-Edit dasbor → **Tambah kartu** → **Muslim Calendar**. Kartu menampilkan
-jadwal salat hari ini, salat berikutnya dengan hitung mundur, tanggal
-Hijriah, hari besar berikutnya, dan kompas kiblat. Kartu mengikuti bahasa
-dan tema Home Assistant.
+Edit dasbor → **Tambah kartu** → **Muslim Calendar**, lalu atur semuanya di editor visual:
+
+- **Lokasi**: sejak 2.5 setiap lokasi (Rumah, Saya…) punya perangkat sendiri; pilih yang ditampilkan kartu.
+- **Waktu yang ditampilkan**: Imsak, Terbit dan Tahajud dapat ditambah atau dihapus; ikamah dapat tampil di bawah setiap salat; pada hari Jumat, salat Jumat menggantikan Zuhur.
+- **Garis waktu hari ini**: 24 jam dengan waktu salat, saat ini, dan tiga waktu makruh yang diarsir (terbit, istiwa, terbenam).
+- **Ramadan**: selama Ramadan (atau setiap hari dengan `ramadan_mode: on`), hari Ramadan, hitung mundur berbuka atau imsak, dan malam mulia.
+- **Puasa**: di luar Ramadan, satu baris saat puasa sunah hari ini atau besok, haram (Id, Tasyrik) atau makruh.
+- **Tampilan bulan**: tombol di samping jam (atau `view: month`) menampilkan jadwal bulan ini dengan tanggal Hijriah, tombol bulan sebelumnya/berikutnya dan **Cetak**. Tombol **Ramadan** menampilkan jadwal dari tanggal 1 sampai akhir Ramadan. Waktu berasal dari aksi `get_times`. Pencetakan berfungsi dari peramban.
+- **Ukuran**: ringkas, normal, atau besar untuk tablet dinding.
+
+Kartu mengikuti bahasa dan tema Home Assistant dan menemukan entitas lokasi sendiri, meskipun namanya diubah.
 
 ```yaml
 type: custom:muslim-calendar-card
-device: <id perangkat>   # opsional: perangkat Muslim Calendar pertama
-show_clock: true         # opsional
-show_events: true        # opsional
-show_qibla: true         # opsional
+device: <id perangkat>     # lokasi (satu perangkat per lokasi): bawaan yang pertama
+view: day                  # day, month atau ramadan (jadwal yang dapat dicetak)
+size: normal               # compact, normal atau large (tablet)
+times: [fajr, shuruq, dhuhr, asr, maghrib, isha]  # juga: imsak, tahajjud
+show_iqamah: false         # ikamah di bawah setiap salat
+show_jumua: true           # Jumat menggantikan Zuhur pada hari Jumat
+show_location: false       # nama lokasi di atas
+show_clock: true
+show_timeline: true        # garis waktu hari ini
+show_makruh: true          # waktu makruh pada garis waktu
+show_fasting: true         # puasa sunah atau haram, hari ini dan besok
+ramadan_mode: auto         # auto (selama Ramadan), on (setiap hari) atau off
+show_events: true
+events_count: 2            # 1 sampai 5
+show_qibla: true
 ```
 
-Kartu menemukan entitas perangkat sendiri, meskipun namanya diubah.
+Dasbor yang masih memakai `custom:prayer-horizon-card` tetap berfungsi, tetapi nama itu hanya untuk kompatibilitas: ganti `type: custom:prayer-horizon-card` dengan `type: custom:muslim-calendar-card` (opsi sama) untuk memakai editor visual.
 
 ## 4. Sensor
 

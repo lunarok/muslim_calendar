@@ -1,13 +1,14 @@
 {
   "name": "muslim-calendar-card",
-  "version": "2.5.1",
+  "version": "2.6.0",
   "private": true,
   "description": "Lovelace card of the Muslim Calendar integration: prayer times, Hijri date, Islamic events and Qibla",
   "type": "module",
   "scripts": {
     "build": "esbuild src/muslim-calendar-card.ts --bundle --minify --format=esm --target=es2021 --legal-comments=none --outfile=../custom_components/muslim_calendar/www/muslim-calendar-card.js",
     "watch": "npm run build -- --watch",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "test": "esbuild test/card.test.ts --bundle --platform=node --format=esm --outfile=build/card.test.mjs && TZ=Europe/Paris node --test build/card.test.mjs"
   },
   "dependencies": {
     "lit": "3.3.1"

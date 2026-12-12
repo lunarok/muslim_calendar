@@ -47,6 +47,8 @@ jobs:
         working-directory: card
       - run: npm run typecheck
         working-directory: card
+      - run: npm test
+        working-directory: card
       - run: npm run build
         working-directory: card
       - name: Built card is up to date
