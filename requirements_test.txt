@@ -1,5 +1,6 @@
 pytest-homeassistant-custom-component
 adhanpy>=1.0.5,<2
 hijridate>=2.3.0
+# Versions of the conversation integration of the Home Assistant above (its manifest.json)
 hassil==3.5.0
-home-assistant-intents
+home-assistant-intents==2026.1.28
