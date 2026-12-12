@@ -232,3 +232,41 @@ def test_current_makruh_slot() -> None:
 def test_reference_places(lat, lon, method, tz, expected) -> None:
     s = calc.Settings(lat=lat, lon=lon, method=method, adjustments={}, iqamah={})
     assert hhmm(calc.day_times(s, DAY, ZoneInfo(tz))) == expected
+
+
+# A published mosque timetable (Mawaqit, 2026) near Angers, 47.46° N 0.52° W:
+# Fajr, Shuruq, Dhuhr, Maghrib, Isha on the 15th of each month. The mosque
+# uses UOIF 12° with fixed offsets (Fajr −5, Dhuhr +5, Maghrib +4, Isha +5):
+# with the same offsets the times agree within a minute all year round.
+# Asr is left out: the timetable is 1 to 5 minutes later depending on the
+# season, a difference of method that the offsets cannot reproduce.
+MOSQUE_NEAR_ANGERS = [
+    (1, ("07:27", "08:45", "13:16", "17:42", "18:56")),
+    (2, ("06:55", "08:08", "13:21", "18:29", "19:38")),
+    (3, ("06:04", "07:15", "13:16", "19:11", "20:19")),
+    (4, ("05:57", "07:14", "14:07", "20:55", "22:08")),
+    (5, ("04:57", "06:25", "14:03", "21:36", "23:01")),
+    (6, ("04:23", "06:04", "14:08", "22:05", "23:42")),
+    (7, ("04:45", "06:20", "14:13", "21:59", "23:30")),
+    (8, ("05:37", "06:58", "14:12", "21:18", "22:35")),
+    (9, ("06:27", "07:39", "14:02", "20:18", "21:27")),
+    (10, ("07:09", "08:20", "13:53", "19:18", "20:26")),
+    (11, ("06:51", "08:07", "12:52", "17:30", "18:42")),
+    (12, ("07:23", "08:43", "13:02", "17:15", "18:31")),
+]
+
+
+@pytest.mark.parametrize(("month", "expected"), MOSQUE_NEAR_ANGERS)
+def test_mosque_timetable_near_angers(month: int, expected: tuple[str, ...]) -> None:
+    s = calc.Settings(
+        lat=47.46,
+        lon=-0.52,
+        method="france",
+        adjustments={"fajr": -5, "dhuhr": 5, "maghrib": 4, "isha": 5},
+        iqamah={},
+    )
+    times = calc.day_times(s, date(2026, month, 15), TZ)
+    for key, value in zip(("fajr", "shuruq", "dhuhr", "maghrib", "isha"), expected, strict=True):
+        h, m = map(int, value.split(":"))
+        reference = times[key].replace(hour=h, minute=m)
+        assert abs((times[key] - reference).total_seconds()) <= 60, (month, key)
