@@ -1,0 +1,9 @@
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /card
+    schedule:
+      interval: monthly
+    groups:
+      card:
+        patterns: ["*"]
